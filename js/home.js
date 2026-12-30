@@ -96,6 +96,7 @@
 (function(){
 /* ── Application Form ── */
 var FORMSUBMIT_URL='https://formsubmit.co/ajax/catsmeowcatrescue@gmail.com';
+var FORMSUBMIT_APPLICATIONS_URL='https://formsubmit.co/ajax/cmcr.applications@gmail.com';
 function fieldVal(id){var el=document.getElementById(id);return el?String(el.value).trim():''}
 function showFormError(id,msg){
   var el=document.getElementById(id);
@@ -116,8 +117,8 @@ function validateStep(stepEl){
   }
   return true;
 }
-function sendToRescue(payload){
-  return fetch(FORMSUBMIT_URL,{
+function sendToRescue(payload, url){
+  return fetch(url||FORMSUBMIT_URL,{
     method:'POST',
     headers:{'Content-Type':'application/json','Accept':'application/json'},
     body:JSON.stringify(payload)
@@ -234,7 +235,8 @@ document.getElementById('contact-form').addEventListener('submit',function(e){
   btn.disabled=true;
   var prev=btn.textContent;
   btn.textContent='Sending...';
-  sendToRescue(payload).then(function(){
+  var destination=payload.subject==='Adoption Inquiry'?FORMSUBMIT_APPLICATIONS_URL:FORMSUBMIT_URL;
+  sendToRescue(payload, destination).then(function(){
     form.hidden=true;
     var ok=document.getElementById('contact-success');
     if(ok)ok.hidden=false;

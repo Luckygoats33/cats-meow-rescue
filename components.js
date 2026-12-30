@@ -119,7 +119,7 @@
 
   // === MOBILE BOTTOM BAR ===
   var stickyBarHTML = '<div class="mobile-bottom-bar" id="mobile-bottom-bar">'
-    + '<a href="' + adoptApp + '" class="btn btn--pri" target="_blank" rel="noopener">Adopt</a>'
+    + '<a href="' + href('#cats') + '" class="btn btn--pri">Cats Available</a>'
     + '<a href="' + href('#application') + '" class="btn btn--outline">How to adopt</a>'
     + '<a href="' + href('#help') + '" class="btn btn--gold">Donate</a>'
     + '</div>';
