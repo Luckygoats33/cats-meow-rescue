@@ -260,6 +260,8 @@
   }
 
   // === SITE-WIDE SEARCH ===
+  function setupSearch(){
+  if (document.getElementById('site-search')) return;
   var searchOverlay = document.createElement('div');
   searchOverlay.id = 'site-search';
   searchOverlay.className = 'search-overlay';
@@ -411,5 +413,21 @@
         + '<div class="search-result-desc">' + (it.desc || '') + '</div></a>';
     }
     searchResults.innerHTML = html;
+  });
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(setupSearch, {timeout: 2000});
+  else setTimeout(setupSearch, 200);
+  var searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) {
+    searchToggle.addEventListener('click', function(){
+      if (document.getElementById('site-search')) return;
+      setupSearch();
+      searchToggle.click();
+    });
+  }
+  document.addEventListener('keydown', function(e){
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !document.getElementById('site-search')) {
+      setupSearch();
+    }
   });
 })();

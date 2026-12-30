@@ -193,9 +193,12 @@ section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 .hero h1{margin-bottom:.5rem}
 .hero-subtitle{font-size:clamp(1rem,1.3vw,1.15rem);opacity:.8;max-width:36rem;margin-bottom:2.5rem;line-height:1.7}
 @media(min-width:961px){
-  .hero-subtitle{color:#2D1810;opacity:1;font-weight:600;text-shadow:none}
+  .hero-subtitle{color:#fff;opacity:1;font-weight:600;text-shadow:0 2px 16px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.5)}
+  .hero h1,.hero-eyebrow{text-shadow:0 2px 18px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.5)}
+  .hero-overlay{background:linear-gradient(180deg,rgba(18,10,4,.5) 0%,rgba(18,10,4,.32) 32%,rgba(18,10,4,.38) 62%,rgba(18,10,4,.62) 100%)}
 }
 .hero-folds{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:2.5rem}
+main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 640px}
 .hero-fold{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius);padding:1.75rem 1.5rem;text-align:center;cursor:default;transition:all .35s ease;position:relative;overflow:hidden;pointer-events:none}
 .hero-fold .btn{pointer-events:auto;cursor:pointer}
 .hero-fold:hover{background:rgba(255,255,255,.18)}
@@ -876,7 +879,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
       <!-- Fold 1: Adopt -->
       <div class="hero-fold" style="color:#fff">
         <img class="fold-bg" src="https://d8j0ntlcm91z4.cloudfront.net/user_3681BqEuWywySamoBS6St7ib1O7/hf_20260725_085347_aaa3abfd-cb05-4eb2-ac0b-9ad49fcaf4e4_min.webp" alt="" loading="lazy">
-        <img class="fold-cat fold-photo" src="https://images.pexels.com/photos/1170986/pexels-photo-1170986.jpeg?auto=compress&cs=tinysrgb&w=900&h=560&fit=crop" alt="Friendly cat looking at the camera" width="900" height="560">
+        <img class="fold-cat fold-photo" src="https://images.pexels.com/photos/1170986/pexels-photo-1170986.jpeg?auto=compress&cs=tinysrgb&w=900&h=560&fit=crop" alt="Friendly cat looking at the camera" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Meet Your BFF</h2>
         <p>Adorable cats &amp; kittens waiting for their forever home. Find your perfect match!</p>
         <a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener" class="btn btn--pill">Apply to Adopt</a>
@@ -887,7 +890,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
       <!-- Fold 2: Donate -->
       <div class="hero-fold" style="color:#fff">
         <img class="fold-bg" src="https://d8j0ntlcm91z4.cloudfront.net/user_3681BqEuWywySamoBS6St7ib1O7/hf_20260725_085323_ae286697-0edb-40a1-bef5-af5cb543d95f_min.webp" alt="" loading="lazy">
-        <img class="fold-cat fold-photo" src="https://images.pexels.com/photos/7725961/pexels-photo-7725961.jpeg?auto=compress&cs=tinysrgb&w=900&h=560&fit=crop" alt="Kitten held gently in someone's hands" width="900" height="560">
+        <img class="fold-cat fold-photo" src="https://images.pexels.com/photos/7725961/pexels-photo-7725961.jpeg?auto=compress&cs=tinysrgb&w=900&h=560&fit=crop" alt="Kitten held gently in someone's hands" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Help the Kitties</h2>
         <p>Every dollar goes directly to medical care, food, and shelter for cats in need. Tax-deductible!</p>
         <a href="#help" class="btn btn--pill" data-donate-trigger>Donate Now</a>
@@ -897,7 +900,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
       <!-- Fold 3: Events -->
       <div class="hero-fold" style="color:#fff">
         <img class="fold-bg" src="https://d8j0ntlcm91z4.cloudfront.net/user_3681BqEuWywySamoBS6St7ib1O7/hf_20260725_085338_b4874ae5-9e31-4527-80d8-56eb432024f7_min.webp" alt="" loading="lazy">
-        <img class="fold-cat fold-photo" src="https://images.pexels.com/photos/4587998/pexels-photo-4587998.jpeg?auto=compress&cs=tinysrgb&w=900&h=560&fit=crop" alt="Person cuddling a cat at home" width="900" height="560">
+        <img class="fold-cat fold-photo" src="https://images.pexels.com/photos/4587998/pexels-photo-4587998.jpeg?auto=compress&cs=tinysrgb&w=900&h=560&fit=crop" alt="Person cuddling a cat at home" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Join the Fun</h2>
         <p>Follow along on Facebook and Instagram. Bring the family when we post a meetup.</p>
         <a href="#events" class="btn btn--pill">Find Us Online</a>
@@ -2025,6 +2028,8 @@ updateCartBadge();
 /* ── Floating Hero Paws ── */
 (function(){
   var container=document.getElementById('hero-paws');if(!container)return;
+  if(window.matchMedia('(max-width:960px)').matches)return;
+  var start=function(){
   var pawSVG='<svg viewBox="0 0 60 56" fill="rgba(255,255,255,.8)"><path d="M30 28c-8 0-16 5-16 14 0 6 5 12 16 12s16-6 16-12c0-9-8-14-16-14z"/><ellipse cx="14" cy="16" rx="6" ry="7"/><ellipse cx="26" cy="10" rx="5.5" ry="6.5"/><ellipse cx="34" cy="10" rx="5.5" ry="6.5"/><ellipse cx="46" cy="16" rx="6" ry="7"/></svg>';
   for(var i=0;i<12;i++){
     var paw=document.createElement('div');paw.className='hero-paw';paw.innerHTML=pawSVG;
@@ -2032,6 +2037,9 @@ updateCartBadge();
     paw.style.cssText='left:'+(5+((i*17+7)%90))+'%;width:'+size+'px;animation-duration:'+(8+i%7*2)+'s;animation-delay:-'+(i*1.3)+'s;opacity:'+(0.03+i%3*0.015)+';transform:rotate('+(i*37%360)+'deg)';
     container.appendChild(paw);
   }
+  };
+  if('requestIdleCallback' in window) requestIdleCallback(start);
+  else setTimeout(start, 1);
 })();
 
 /* ── Kitten Yarn Cart Animation ── */
@@ -2139,7 +2147,7 @@ function launchConfetti(){
 }
 
 /* ── Init ── */
-renderShop(6);
+if(!document.getElementById('shop') || !document.getElementById('shop').hidden) renderShop(6);
 })();
 </script>
 
@@ -2282,15 +2290,19 @@ renderShop(6);
   if(!video)return;
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce)return;
-  var mobile=window.matchMedia('(max-width:960px)').matches;
-  var source=document.createElement('source');
-  source.src=mobile?'catsmeow-hero-mobile.mp4':'catsmeow-hero-video.mp4';
-  source.type='video/mp4';
-  video.appendChild(source);
-  video.preload='metadata';
-  video.load();
-  var play=video.play();
-  if(play&&play.catch)play.catch(function(){});
+  function startVideo(){
+    if(video.querySelector('source'))return;
+    var mobile=window.matchMedia('(max-width:960px)').matches;
+    var source=document.createElement('source');
+    source.src=mobile?'catsmeow-hero-mobile.mp4':'catsmeow-hero-video.mp4';
+    source.type='video/mp4';
+    video.appendChild(source);
+    video.preload='metadata';
+    video.load();
+    var play=video.play();
+    if(play&&play.catch)play.catch(function(){});
+  }
+  requestAnimationFrame(function(){requestAnimationFrame(startVideo);});
 })();
 </script>
 <script src="components.js" defer></script>

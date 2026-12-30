@@ -184,6 +184,9 @@
     if (partners.length) {
       partnerSection.hidden = false;
       partnerGrid.innerHTML = partners.map(cardHTML).join('');
+    } else {
+      partnerSection.hidden = true;
+      partnerGrid.innerHTML = '';
     }
     document.querySelectorAll('.sponsor-logo img').forEach(function(img){
       img.addEventListener('error', function(){ useWordmark(img); });
@@ -200,6 +203,8 @@
       render(data);
     })
     .catch(function(){
+      partnerSection.hidden = true;
+      partnerGrid.innerHTML = '';
       showMessage('The sponsor list could not be loaded. You can still email us about a sponsorship.');
     });
 })();
