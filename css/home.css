@@ -835,6 +835,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
 .adopt-steps a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
 .kicker,.news-badge,.stat-label,.mission-label,.footer-col .footer-heading,.footer-bottom,.blog-preview-card span{font-size:13px}
 @media(max-width:960px){
+  .hero-fold{content-visibility:auto;contain-intrinsic-size:auto 280px}
   .hero-fold::after{background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.88) 100%)}
   .hero-fold p{font-size:16px;opacity:1;line-height:1.5;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
   .hero-fold .btn{background:#fff;color:#2A1208;border:2px solid #fff;font-size:16px;font-weight:700;min-height:44px;padding:.7rem 1.25rem}

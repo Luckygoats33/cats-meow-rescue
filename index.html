@@ -26,8 +26,8 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="catsmeow-hero-poster-780.webp" as="image" media="(max-width:960px)">
-<link rel="preload" href="catsmeow-hero-poster.webp" as="image" media="(min-width:961px)">
+<link rel="preload" href="catsmeow-hero-poster-780.webp" as="image" media="(max-width:960px)" fetchpriority="high">
+<link rel="preload" href="catsmeow-hero-poster.webp" as="image" media="(min-width:961px)" fetchpriority="high">
 <link rel="stylesheet" href="shared.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NonprofitOrganization","name":"Cat's Meow Cat Rescue","description":"501(c)(3) cat rescue in Milwaukie & Gladstone, Oregon. Adopt cats and kittens, donate, or volunteer.","url":"https://catsmeowcatrescue.com/","email":"catsmeowcatrescue@gmail.com","telephone":"+1-503-850-6363","taxID":"83-2426815","address":{"@type":"PostalAddress","postOfficeBoxNumber":"68222","addressLocality":"Milwaukie","addressRegion":"OR","postalCode":"97268","addressCountry":"US"},"areaServed":[{"@type":"AdministrativeArea","name":"Multnomah County, Oregon"},{"@type":"AdministrativeArea","name":"Clackamas County, Oregon"}],"nonprofitStatus":"501c3","sameAs":["https://www.facebook.com/catsmeowcatrescue/","https://www.instagram.com/catsmeowcatrescue/","https://www.petfinder.com/member/us/or/gladstone/cats-meow-cat-rescue-or393/"]}</script>
 <style>
@@ -262,13 +262,13 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 .mobile-nav{opacity:0;visibility:hidden}
 .mobile-nav.is-open{opacity:1;visibility:visible}
 </style>
-<link rel="stylesheet" href="css/home.css" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="css/home.css"></noscript>
+<link rel="stylesheet" href="css/home.css">
 </head>
 <body>
 <a href="#main" class="skip-link" style="position:absolute;top:-100%;left:1rem;padding:.5rem 1rem;background:var(--pri);color:#fff;border-radius:8px;z-index:200;font-size:.85rem;font-weight:600;transition:top .2s" onfocus="this.style.top='1rem'" onblur="this.style.top='-100%'">Skip to content</a>
 
-<div id="header-mount"></div>
+<header class="site-header" id="site-header"><div class="header-inner"><a href="/" class="logo"><img src="catsm-logo.webp" alt="Cat's Meow Cat Rescue" class="logo-img" width="240" height="92"></a><nav class="main-nav"><div class="nav-dropdown"><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener" aria-haspopup="true" aria-expanded="false">Adopt</a><div class="nav-dropdown-menu"><a href="#cats">Available Cats</a><a href="#application">How to adopt</a><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener">Apply on Sparkie</a></div></div><div class="nav-dropdown"><a href="#help" aria-haspopup="true" aria-expanded="false">Get Involved</a><div class="nav-dropdown-menu"><a href="#help">Donate</a><a href="/sponsors">Sponsors</a><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_FOSTER" target="_blank" rel="noopener">Foster</a><a href="#volunteer" data-contact-subject="Volunteering">Volunteer</a><a href="#events">Events</a><a href="/working-cats">Working Cats</a></div></div><a href="/shop" class="is-dormant" hidden style="display:none">Shop</a><div class="nav-dropdown"><a href="/blog" aria-haspopup="true" aria-expanded="false">Learn</a><div class="nav-dropdown-menu"><a href="/blog">Blog</a><a href="/faq">FAQ</a><a href="/about">About</a><a href="/cat-run">Cat Run</a><a href="/laser-cats">Laser Cats</a></div></div><a href="#contact-us">Contact</a></nav><a href="#help" class="btn btn--rose btn--sm btn--pill header-cta">Donate</a><button class="search-toggle" id="search-toggle" aria-label="Search site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button><button class="cart-toggle is-dormant" id="cart-toggle" hidden style="display:none" aria-label="Shopping cart"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 01-8 0"></path></svg><span class="cart-badge" id="cart-badge">0</span></button><button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
+<div class="mobile-nav" id="mobile-nav" aria-hidden="true"><nav><div class="mobile-group"><button type="button" class="mobile-group-toggle" aria-expanded="false">Adopt</button><div class="mobile-group-panel"><a href="#cats">Available Cats</a><a href="#application">How to adopt</a><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener">Apply on Sparkie</a></div></div><div class="mobile-group"><button type="button" class="mobile-group-toggle" aria-expanded="false">Get Involved</button><div class="mobile-group-panel"><a href="#help">Donate</a><a href="/sponsors">Sponsors</a><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_FOSTER" target="_blank" rel="noopener">Foster</a><a href="#volunteer" data-contact-subject="Volunteering">Volunteer</a><a href="#events">Events</a><a href="/working-cats">Working Cats</a></div></div><a href="/shop" class="is-dormant" hidden style="display:none">Shop</a><div class="mobile-group"><button type="button" class="mobile-group-toggle" aria-expanded="false">Learn</button><div class="mobile-group-panel"><a href="/blog">Blog</a><a href="/faq">FAQ</a><a href="/about">About</a><a href="/cat-run">Cat Run</a><a href="/laser-cats">Laser Cats</a></div></div><a href="#contact-us">Contact</a></nav></div>
 
 
 <main id="main">
@@ -276,7 +276,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 <!-- Hero -->
 <section class="hero">
   <!-- Hero Video Background -->
-  <div class="hero-video"><img class="hero-poster" src="catsmeow-hero-poster.webp" srcset="catsmeow-hero-poster-780.webp 780w, catsmeow-hero-poster.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high"><video class="hero-player" muted loop playsinline preload="none" width="1280" height="720" aria-hidden="true"></video></div>
+  <div class="hero-video"><img class="hero-poster" src="catsmeow-hero-poster.webp" srcset="catsmeow-hero-poster-780.webp 780w, catsmeow-hero-poster.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high" decoding="async"><video class="hero-player" muted loop playsinline preload="none" width="1280" height="720" aria-hidden="true"></video></div>
   <div class="hero-overlay"></div>
   <!-- Floating paw prints -->
   <div class="hero-paws" aria-hidden="true" id="hero-paws" style="z-index:2"></div>
@@ -291,7 +291,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
     <div class="hero-folds">
       <!-- Fold 1: Adopt -->
       <div class="hero-fold" style="color:#fff">
-        <img class="fold-bg" src="images/hero-fold-1.webp" alt="" loading="lazy">
+        <img class="fold-bg" src="images/hero-fold-1.webp" alt="" loading="lazy" fetchpriority="low">
         <img class="fold-cat fold-photo" src="images/fold-cat-1170986.webp" alt="Friendly cat looking at the camera" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Meet Your BFF</h2>
         <p>Adorable cats &amp; kittens waiting for their forever home. Find your perfect match!</p>
@@ -302,7 +302,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 
       <!-- Fold 2: Donate -->
       <div class="hero-fold" style="color:#fff">
-        <img class="fold-bg" src="images/hero-fold-2.webp" alt="" loading="lazy">
+        <img class="fold-bg" src="images/hero-fold-2.webp" alt="" loading="lazy" fetchpriority="low">
         <img class="fold-cat fold-photo" src="images/fold-kitten-7725961.webp" alt="Kitten held gently in someone's hands" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Help the Kitties</h2>
         <p>Every dollar goes directly to medical care, food, and shelter for cats in need. Tax-deductible!</p>
@@ -312,7 +312,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 
       <!-- Fold 3: Events -->
       <div class="hero-fold" style="color:#fff">
-        <img class="fold-bg" src="images/hero-fold-3.webp" alt="" loading="lazy">
+        <img class="fold-bg" src="images/hero-fold-3.webp" alt="" loading="lazy" fetchpriority="low">
         <img class="fold-cat fold-photo" src="images/fold-cuddle-4587998.webp" alt="Person cuddling a cat at home" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Join the Fun</h2>
         <p>Follow along on Facebook and Instagram. Bring the family when we post a meetup.</p>
@@ -411,7 +411,32 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
     </div>
   </div>
 </section>
-<script src="js/petsmart-totals.js" defer></script>
+<script>
+(function(){
+  var root=document.getElementById('psc-totals');
+  if(!root)return;
+  var loaded=false;
+  function loadTotals(){
+    if(loaded)return;
+    loaded=true;
+    var s=document.createElement('script');
+    s.src='js/petsmart-totals.js';
+    s.defer=true;
+    document.body.appendChild(s);
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      if(entries.some(function(entry){return entry.isIntersecting})){
+        io.disconnect();
+        loadTotals();
+      }
+    },{rootMargin:'400px 0px'});
+    io.observe(root);
+  }else{
+    loadTotals();
+  }
+})();
+</script>
 
 <!-- Paw Divider -->
 <div class="paw-divider" aria-hidden="true"><svg viewBox="0 0 60 56" width="22" height="18" fill="var(--gold)" style="opacity:.2;transform:rotate(20deg)"><path d="M30 28c-8 0-16 5-16 14 0 6 5 12 16 12s16-6 16-12c0-9-8-14-16-14z"/><ellipse cx="14" cy="16" rx="6" ry="7"/><ellipse cx="26" cy="10" rx="5.5" ry="6.5"/><ellipse cx="34" cy="10" rx="5.5" ry="6.5"/><ellipse cx="46" cy="16" rx="6" ry="7"/></svg><svg viewBox="0 0 60 56" width="28" height="24" fill="var(--pri)" style="opacity:.25"><path d="M30 28c-8 0-16 5-16 14 0 6 5 12 16 12s16-6 16-12c0-9-8-14-16-14z"/><ellipse cx="14" cy="16" rx="6" ry="7"/><ellipse cx="26" cy="10" rx="5.5" ry="6.5"/><ellipse cx="34" cy="10" rx="5.5" ry="6.5"/><ellipse cx="46" cy="16" rx="6" ry="7"/></svg><svg viewBox="0 0 60 56" width="24" height="20" fill="var(--gold)" style="opacity:.2;transform:rotate(-12deg)"><path d="M30 28c-8 0-16 5-16 14 0 6 5 12 16 12s16-6 16-12c0-9-8-14-16-14z"/><ellipse cx="14" cy="16" rx="6" ry="7"/><ellipse cx="26" cy="10" rx="5.5" ry="6.5"/><ellipse cx="34" cy="10" rx="5.5" ry="6.5"/><ellipse cx="46" cy="16" rx="6" ry="7"/></svg></div>
@@ -477,7 +502,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
     </div>
     <div class="help-actions reveal">
       <div class="help-action-card"><img class="card-photo" src="images/help-foster-tuxedo.webp" alt="Tuxedo cat lounging on windowsill" loading="lazy"><h3>Foster a Cat</h3><p>Open your home temporarily. We provide food, litter, and vet care. You provide daily care and a safe space. Fostering uses its own application, separate from adoption.</p><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_FOSTER" target="_blank" rel="noopener" class="btn btn--pri btn--sm btn--pill">Apply to Foster</a></div>
-      <div class="help-action-card"><img class="card-photo" src="images/help-volunteer-gray.webp" alt="Senior gray cat with amber eyes" loading="lazy"><h3>Volunteer</h3><p>Drive cats to clinics, help at adoption events, photograph fosters. Flexible hours, huge impact.</p><a href="#volunteer" data-contact-subject="Volunteering" class="btn btn--pri btn--sm btn--pill">Volunteer</a></div>
+      <div class="help-action-card"><img class="card-photo" src="images/help-volunteer-gray.webp" alt="Gray cat with green eyes" loading="lazy"><h3>Volunteer</h3><p>Drive cats to clinics, help at adoption events, photograph fosters. Flexible hours, huge impact.</p><a href="#volunteer" data-contact-subject="Volunteering" class="btn btn--pri btn--sm btn--pill">Volunteer</a></div>
     </div>
     <p class="reveal" style="text-align:center;margin-top:1.25rem"><a href="/working-cats" class="btn btn--outline btn--pill">Working Cats / Barn Cats</a></p>
     <aside class="sponsor-teaser reveal" aria-labelledby="sponsor-teaser-title">
@@ -536,7 +561,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
         <a href="https://www.petsmartcharities.org/" target="_blank" rel="noopener" class="btn btn--lg" style="background:#fff;color:#1E3A2F">Visit PetSmart Charities</a>
       </div>
       <a href="https://www.petsmartcharities.org/" target="_blank" rel="noopener" class="petsmart-badge" style="text-decoration:none;color:inherit">
-        <img src="petsmart-logo.png" alt="PetSmart Logo" style="width:180px;max-width:100%;height:auto;margin-bottom:.75rem">
+        <img src="petsmart-logo.png" alt="PetSmart Logo" width="180" height="180" loading="lazy" style="width:180px;max-width:100%;height:auto;margin-bottom:.75rem">
         <span class="label">Charities Partner</span>
       </a>
     </div>
@@ -771,7 +796,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 <div class="modal-overlay" id="donate-modal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="donate-title">
     <button class="modal-close" id="donate-close" aria-label="Close">&times;</button>
-    <img class="modal-logo" src="logo-cats-128.png" alt="Cat's Meow Cat Rescue" width="64" height="64">
+    <img class="modal-logo" src="logo-cats-128.png" alt="Cat's Meow Cat Rescue" width="64" height="64" loading="lazy">
     <h2 id="donate-title">Help the Kitties</h2>
     <span class="modal-sub">100% of donations go to cat care. Tax-deductible &middot; EIN: 83-2426815</span>
     <div class="donate-amounts">
@@ -794,7 +819,8 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
   </div>
 </div>
 
-<div id="footer-mount"></div>
+<footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a href="/" class="logo"><img src="catsm-logo.webp" alt="Cat's Meow Cat Rescue" class="logo-img" width="240" height="92" loading="lazy"></a><p class="footer-tagline">Saving lives, one cat at a time.<br>Foster-based rescue in Milwaukie, Oregon.</p><div class="footer-social"><a href="https://www.facebook.com/catsmeowcatrescue/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a><a href="https://www.instagram.com/catsmeowcatrescue/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><circle cx="12" cy="12" r="5"></circle><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"></circle></svg></a><a href="mailto:catsmeowcatrescue@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></a></div></div><div class="footer-col"><p class="footer-heading">Explore</p><ul><li><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener">Apply to Adopt</a></li><li><a href="#cats">Adoptable Cats</a></li><li><a href="#application">How to adopt</a></li><li><a href="#help">Donate</a></li><li><a href="/sponsors">Sponsors</a></li><li><a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_FOSTER" target="_blank" rel="noopener">Apply to Foster</a></li><li><a href="/working-cats">Working Cats</a></li><li><a href="#events">Events</a></li><li class="is-dormant" hidden style="display:none"><a href="/shop">Shop</a></li><li><a href="/blog">Blog</a></li><li><a href="/about">About Us</a></li><li><a href="/cat-run">Cat Run</a></li><li><a href="/laser-cats">Laser Cats</a></li><li><a href="/faq">FAQ</a></li><li><a href="/privacy">Privacy</a></li><li><a href="#contact-us">Contact Us</a></li></ul></div><div class="footer-col"><p class="footer-heading">Resources</p><ul><li><a href="https://www.oregonhumane.org/" target="_blank" rel="noopener">Oregon Humane Society</a></li><li><a href="https://catadoptionteam.org/" target="_blank" rel="noopener">Cat Adoption Team</a></li><li><a href="https://www.petfinder.com/" target="_blank" rel="noopener">Petfinder</a></li></ul></div><div class="footer-col"><p class="footer-heading">Contact</p><ul><li style="margin-bottom:.5rem"><a href="mailto:catsmeowcatrescue@gmail.com">catsmeowcatrescue@gmail.com</a></li><li style="margin-bottom:.5rem"><a href="tel:+15038506363">(503) 850-6363</a></li><li>PO Box 68222<br>Milwaukie, OR 97268</li></ul></div></div><div class="footer-bottom"><span>© 2026 Cat's Meow Cat Rescue · 501(c)(3) Nonprofit · EIN: 83-2426815</span><span>Proud partner of <img src="petsmart-logo.png" alt="PetSmart Charities" width="80" height="24" loading="lazy" style="height:24px;width:auto;display:inline-block;vertical-align:middle;margin-left:4px"></span></div></div></footer>
+<div class="mobile-bottom-bar" id="mobile-bottom-bar"><a href="#cats" class="btn btn--pri">Cats Available</a><a href="#application" class="btn btn--outline">How to adopt</a><a href="#help" class="btn btn--gold">Donate</a></div>
 
 
 
@@ -825,8 +851,101 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
   </div>
 </div>
 
-<script src="js/form.js" defer></script>
-<script src="js/home.js" defer></script>
-<script src="components.js" defer></script>
+<script>
+window.cmcrLoadForm=function(){
+  if(window.cmcrSubmit)return Promise.resolve();
+  if(window._cmcrFormLoading)return window._cmcrFormLoading;
+  window._cmcrFormLoading=new Promise(function(resolve,reject){
+    var s=document.createElement('script');
+    s.src='js/form.js';
+    s.onload=function(){resolve()};
+    s.onerror=reject;
+    document.head.appendChild(s);
+  });
+  return window._cmcrFormLoading;
+};
+document.addEventListener('focusin',function(e){
+  if(e.target&&e.target.closest&&e.target.closest('form'))window.cmcrLoadForm();
+});
+document.addEventListener('submit',function(e){
+  if(e.target&&e.target.tagName==='FORM')window.cmcrLoadForm();
+},true);
+</script>
+<script>
+(function(){
+  var homeLoading=null;
+  var componentsLoaded=false;
+  function loadScript(src){
+    return new Promise(function(resolve,reject){
+      var s=document.createElement('script');
+      s.src=src;
+      s.onload=function(){resolve()};
+      s.onerror=reject;
+      document.body.appendChild(s);
+    });
+  }
+  function loadHome(){
+    if(window.__homeReady)return Promise.resolve();
+    if(homeLoading)return homeLoading;
+    homeLoading=loadScript('js/home.js').then(function(){window.__homeReady=true});
+    return homeLoading;
+  }
+  var componentsLoading=null;
+  function loadComponents(){
+    if(componentsLoading)return componentsLoading;
+    componentsLoaded=true;
+    componentsLoading=loadScript('components.js').then(function(){window.__componentsReady=true});
+    return componentsLoading;
+  }
+  function replayControl(selector){
+    var el=document.querySelector(selector);
+    if(!el)return;
+    function onEarlyClick(e){
+      if(window.__componentsReady)return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      loadComponents().then(function(){
+        el.removeEventListener('click', onEarlyClick, true);
+        el.click();
+      });
+    }
+    el.addEventListener('click', onEarlyClick, true);
+  }
+  replayControl('#nav-toggle');
+  replayControl('#search-toggle');
+  function needsHome(e){
+    var t=e.target;
+    if(!t||!t.closest)return false;
+    if(t.closest('form')||t.closest('#donate-modal')||t.closest('#nl-overlay'))return true;
+    var a=t.closest('a');
+    if(!a)return false;
+    var href=a.getAttribute('href')||'';
+    return href.charAt(0)==='#'||a.hasAttribute('data-donate-trigger');
+  }
+  document.addEventListener('pointerdown',function(e){
+    loadComponents();
+    if(needsHome(e))loadHome();
+  },{capture:true,passive:true});
+  document.addEventListener('keydown',function(){loadComponents();loadHome()},{once:true});
+  document.addEventListener('focusin',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('form'))loadHome();
+  });
+  document.addEventListener('click',function(e){
+    if(window.__homeReady||!needsHome(e))return;
+    var a=e.target.closest&&e.target.closest('a');
+    if(!a)return;
+    e.preventDefault();
+    e.stopPropagation();
+    loadHome().then(function(){a.click()});
+  },true);
+  if(location.hash||/[?&]donate=1(?:&|$)/.test(location.search)){
+    loadHome();
+  }
+  window.addEventListener('load',function(){
+    setTimeout(loadComponents,30000);
+    setTimeout(loadHome,30000);
+  });
+})();
+</script>
 </body>
 </html>

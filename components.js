@@ -138,7 +138,7 @@
   if (!document.querySelector('.skip-link')) {
     skipLinkHTML = '<a href="#main" class="skip-link" style="position:absolute;top:-100%;left:1rem;padding:.5rem 1rem;background:var(--pri,#B22222);color:#fff;border-radius:8px;z-index:500;font-size:.85rem;font-weight:600" onfocus="this.style.top=\'1rem\'" onblur="this.style.top=\'-100%\'">Skip to content</a>';
   }
-  if (headerMount) {
+  if (headerMount && !document.getElementById('site-header')) {
     headerMount.outerHTML = skipLinkHTML + headerHTML + mobileNavHTML;
   }
   var mainEl = document.getElementById('main') || document.querySelector('main');
@@ -161,7 +161,7 @@
   if (!mainEl.hasAttribute('tabindex')) mainEl.setAttribute('tabindex', '-1');
   var skipEl = document.querySelector('a.skip-link');
   if (skipEl) skipEl.setAttribute('href', '#' + mainEl.id);
-  if (footerMount) {
+  if (footerMount && !document.querySelector('.site-footer')) {
     footerMount.outerHTML = footerHTML + stickyBarHTML;
   }
 
@@ -420,13 +420,13 @@
     }
     searchResults.innerHTML = html;
   });
+    openSearch();
   }
   var searchToggle = document.getElementById('search-toggle');
   if (searchToggle) {
     searchToggle.addEventListener('click', function(){
       if (document.getElementById('site-search')) return;
       setupSearch();
-      searchToggle.click();
     });
   }
   document.addEventListener('keydown', function(e){

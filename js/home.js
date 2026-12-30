@@ -1,5 +1,6 @@
 function sendToRescue(payload, form){
-  return window.cmcrSubmit(payload, form).then(function(r){
+  var ready=window.cmcrSubmit?Promise.resolve():(window.cmcrLoadForm?window.cmcrLoadForm():Promise.reject(new Error('Form helper missing')));
+  return ready.then(function(){return window.cmcrSubmit(payload, form)}).then(function(r){
     return r.text().then(function(text){
       var data={};
       try{data=JSON.parse(text)}catch(err){data={message:text}}
@@ -109,10 +110,6 @@ function handleIncomingHash(){
       }
       if(location.hash === '#cats') loadPetfinder();
       window.addEventListener('hashchange', maybeLoad);
-      window.addEventListener('load', function(){
-        if('requestIdleCallback' in window) requestIdleCallback(maybeLoad, {timeout: 2000});
-        else setTimeout(maybeLoad, 800);
-      });
       if('IntersectionObserver' in window){
         var section=document.getElementById('cats');
         if(section){
@@ -610,20 +607,18 @@ function launchConfetti(){
     var play=video.play();
     if(play&&play.catch)play.catch(function(){});
   }
-  var poster=document.querySelector('.hero-video .hero-poster');
-  function startAfterPoster(){
-    requestAnimationFrame(function(){
-      requestAnimationFrame(startVideo);
-    });
+  var started=false;
+  function go(){
+    if(started)return;
+    started=true;
+    startVideo();
   }
-  function queueVideo(){
-    if('requestIdleCallback' in window) requestIdleCallback(startAfterPoster, {timeout: 1800});
-    else setTimeout(startAfterPoster, 900);
+  ['pointerdown','keydown','touchstart','scroll'].forEach(function(evt){
+    window.addEventListener(evt, go, {once:true, passive:true});
+  });
+  function armFallback(){
+    setTimeout(go, 8000);
   }
-  if(poster && !poster.complete){
-    poster.addEventListener('load', queueVideo, {once:true});
-    poster.addEventListener('error', queueVideo, {once:true});
-  }else{
-    queueVideo();
-  }
+  if(document.readyState==='complete') armFallback();
+  else window.addEventListener('load', armFallback, {once:true});
 })();
