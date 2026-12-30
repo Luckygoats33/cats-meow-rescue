@@ -12,3 +12,7 @@ exclude:
   - shop-dormant.html
   - js/shop-dormant.js
   - _config.yml
+  - _redirects
+  - dist
+  - scripts/build_cloudflare_pages.py
+  - scripts/rewrite_production_urls.py

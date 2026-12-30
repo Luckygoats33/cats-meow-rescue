@@ -28,7 +28,7 @@
   var SINK = 0.6;
 
   var ADOPT = 'https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT';
-  var DONATE = 'index.html#help';
+  var DONATE = '/#help';
   var FOSTER = 'https://app.sparkie.io/application?m=CAT_FOSTER&t=5fab11fbb83c8e002ea3b873';
 
   var LEVELS = [

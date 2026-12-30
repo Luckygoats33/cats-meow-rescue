@@ -2,7 +2,7 @@
 
 Branded HTML mini-game for **Cat's Meow Cat Rescue** (Milwaukie / Portland metro, OR · 501(c)(3)).
 
-**Intended live URL (after merge):** https://luckygoats33.github.io/cats-meow-rescue/game/
+**Intended live URL (after merge):** https://catsmeowcatrescue.com/game/
 
 ## How to play
 

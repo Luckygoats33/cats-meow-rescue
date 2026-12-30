@@ -3,17 +3,23 @@
    All pages reference this file. Changes here update every page. */
 
 (function(){
-  var isIndex = location.pathname.endsWith('index.html') || location.pathname.endsWith('/cats-meow-rescue/') || location.pathname === '/';
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  var isIndex = path === '/' || path === '/index' || path === '/index.html';
   var isSubdir = location.pathname.includes('/blog/');
   var prefix = isSubdir ? '../' : '';
+  function prettyPage(anchor) {
+    if (anchor === 'index.html' || anchor === '/') return '/';
+    if (anchor === 'game/' || anchor === 'game/index.html') return '/game/';
+    return '/' + String(anchor).replace(/\.html$/, '');
+  }
   function href(anchor) {
-    if (anchor.startsWith('#')) return isIndex ? anchor : prefix + 'index.html' + anchor;
+    if (anchor.startsWith('#')) return isIndex ? anchor : '/' + anchor;
     if (anchor.startsWith('http')) return anchor;
-    return prefix + anchor;
+    return prettyPage(anchor);
   }
   function contactHref(hash, subject) {
     if (isIndex) return hash;
-    return prefix + 'index.html?subject=' + encodeURIComponent(subject) + hash;
+    return '/?subject=' + encodeURIComponent(subject) + hash;
   }
   var fosterApp = 'https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_FOSTER';
   var adoptApp = 'https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT';
@@ -396,18 +402,18 @@
         if (cat.indexOf(w) !== -1) score += 3;
       }
       return { item: item, score: score };
-    }).filter(function(x){ return x.score > 0 && x.item.url !== 'shop.html'; })
+    }).filter(function(x){ return x.score > 0 && x.item.url !== '/shop' && x.item.url !== 'shop.html'; })
       .sort(function(a,b){ return b.score - a.score; })
       .slice(0, 12);
 
     if (scored.length === 0) {
-      searchResults.innerHTML = '<div class="search-no-results"><strong>No results found</strong>Try a different search term or browse our <a href="' + prefix + 'blog.html" style="color:var(--pri);text-decoration:underline">blog</a>.</div>';
+      searchResults.innerHTML = '<div class="search-no-results"><strong>No results found</strong>Try a different search term or browse our <a href="/blog" style="color:var(--pri);text-decoration:underline">blog</a>.</div>';
       return;
     }
     var html = '';
     for (var i = 0; i < scored.length; i++) {
       var it = scored[i].item;
-      html += '<a href="' + prefix + it.url + '" class="search-result">'
+      html += '<a href="' + (it.url.charAt(0) === '/' ? it.url : prefix + it.url) + '" class="search-result">'
         + '<div class="search-result-cat">' + (it.cat || '') + '</div>'
         + '<div class="search-result-title">' + (it.title || '') + '</div>'
         + '<div class="search-result-desc">' + (it.desc || '') + '</div></a>';

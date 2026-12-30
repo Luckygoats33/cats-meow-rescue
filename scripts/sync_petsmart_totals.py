@@ -31,7 +31,7 @@ LOOKUP_PAGE = (
 )
 USER_AGENT = (
     "CatsMeowCatRescue-totals-sync/1.0 "
-    "(+https://luckygoats33.github.io/cats-meow-rescue/; public look-up sync)"
+    "(+https://catsmeowcatrescue.com/; public look-up sync)"
 )
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "petsmart-adoption-totals.json"
