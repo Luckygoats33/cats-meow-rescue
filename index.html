@@ -161,7 +161,7 @@ section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 .cal-card{padding:1rem 1rem 1.15rem}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
 .cal-head h3{font-family:var(--serif);font-size:1.2rem;font-weight:700;margin:0}
-.cal-nav{width:36px;height:36px;border-radius:50%;border:1px solid #E8DDD2;background:#fff;color:#2D1810;font-size:1.25rem;line-height:1;display:grid;place-items:center}
+.cal-nav{width:44px;height:44px;border-radius:50%;border:1px solid #E8DDD2;background:#fff;color:#2D1810;font-size:1.25rem;line-height:1;display:grid;place-items:center}
 .cal-nav:hover{border-color:var(--pri);color:var(--pri)}
 .cal-weekdays,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .cal-weekdays span{font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#746758;padding:.2rem 0 .35rem}
@@ -209,7 +209,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 .fold-paws{position:absolute;bottom:8px;left:50%;transform:translateX(-50%) translateY(8px);opacity:0;transition:all .4s ease .1s;display:flex;gap:6px}
 .fold-paws svg{width:18px;height:18px}
 .hero-fold h3{font-size:1.15rem;font-weight:700;margin-bottom:.4rem}
-.hero-fold p{font-size:.85rem;opacity:.75;line-height:1.5;margin-bottom:1rem}
+.hero-fold p{font-size:1rem;opacity:1;line-height:1.5;margin-bottom:1rem}
 .hero-fold .btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:.82rem}
 .hero-fold .btn:hover{background:rgba(255,255,255,.35)}
 .hero-fold .fold-secondary{pointer-events:auto;position:relative;z-index:2;margin:.7rem 0 0;display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap;font-size:.78rem}
@@ -249,7 +249,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
   .hero-news{background:rgba(0,0,0,.05);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink)}
   .fold-bg{display:block}
   .hero-fold{background:none;border:none;color:#fff!important;backdrop-filter:none;-webkit-backdrop-filter:none;min-height:180px}
-  .hero-fold::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.5) 50%,rgba(0,0,0,.2) 100%);border-radius:var(--radius);pointer-events:none}
+  .hero-fold::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.88) 100%);border-radius:var(--radius);pointer-events:none}
   .hero-fold .fold-cat,.hero-fold img.fold-photo{display:none}
   .hero-fold h2,.hero-fold h3,.hero-fold p,.hero-fold .btn{position:relative;z-index:2}
   .hero-folds{grid-template-columns:1fr}
@@ -423,11 +423,11 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
     <h2 class="heading-lg reveal">Your Support Saves Lives</h2>
     <div class="reveal" style="margin-top:2rem;background:linear-gradient(135deg,#B22222,#D43030);color:#fff;border:none;border-radius:var(--radius);padding:2.5rem 2rem;max-width:40rem;margin-left:auto;margin-right:auto;box-shadow:0 8px 32px rgba(178,34,34,.3)">
       <h3 style="font-family:var(--serif);font-size:1.4rem;text-align:center;margin-bottom:.5rem;color:#fff">Ways to Give</h3>
-      <p style="font-size:.85rem;color:rgba(255,255,255,.85);text-align:center;margin-bottom:1.5rem">100% of donations go to cat care. Tax-deductible &middot; EIN: 83-2426815</p>
+      <p style="font-size:16px;color:#fff;text-align:center;margin-bottom:1.5rem">100% of donations go to cat care. Tax-deductible &middot; EIN: 83-2426815</p>
       <a href="https://catsmeowcatrescue.networkforgood.com/projects/177158-saving-lives-one-cat-at-a-time" target="_blank" rel="noopener" class="btn btn--lg btn--pill" style="width:100%;justify-content:center;background:#fff;color:#B22222;font-weight:700;border:none;margin-bottom:.75rem">Donate on Network for Good</a>
       <div class="give-methods">
-        <a href="https://venmo.com/CatsMeowCatRescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill" style="background:#008CFF;color:#fff">Venmo<br>@CatsMeowCatRescue</a>
-        <a href="https://cash.app/$catsmeowcatrescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill" style="background:#00C244;color:#fff">Cash App<br>$catsmeowcatrescue</a>
+        <a href="https://venmo.com/CatsMeowCatRescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill give-venmo" style="background:#0063B2;color:#fff">Venmo<br>@CatsMeowCatRescue</a>
+        <a href="https://cash.app/$catsmeowcatrescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill give-cash" style="background:#007A2B;color:#fff">Cash App<br>$catsmeowcatrescue</a>
       </div>
       <div class="wishlist-block" id="shop-wishlists">
         <h4>Shop Our Wishlists</h4>
@@ -507,7 +507,8 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
         </div>
         <div class="cal-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
         <div id="cal-grid" class="cal-grid" role="group" aria-label="Month calendar"></div>
-        <p class="cal-note">Today is marked on the grid. We don't type event dates into these squares. Facebook's list beside this calendar is the live schedule.</p>
+        <p class="cal-note">Today is marked on this calendar. See upcoming adoption events on Facebook.</p>
+        <a class="btn btn--pri btn--pill cal-events-link" href="https://www.facebook.com/catsmeowcatrescue/events" target="_blank" rel="noopener">View Facebook Events</a>
       </div>
       <div class="fb-events">
         <h3>From our Facebook page</h3>
@@ -555,7 +556,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
       </a>
       <a href="/blog/fiv-felv-explained" class="blog-preview-card" style="background:var(--ground);border-radius:var(--radius);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s">
         <img src="images/card-vet-2558605.webp" alt="Tabby cat at veterinary checkup" loading="lazy" style="width:100%;height:180px;object-fit:cover">
-        <div style="padding:1.25rem"><span style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)">Cat Health</span><h3 style="font-size:1.05rem;margin:.4rem 0;color:var(--ink)">FIV and FeLV: What Every Cat Owner Should Know</h3><p style="font-size:.82rem;color:var(--stone);line-height:1.5">These common conditions don't have to be a dealbreaker. Here's what the science says.</p></div>
+        <div style="padding:1.25rem"><span style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#6F5208">Cat Health</span><h3 style="font-size:1.05rem;margin:.4rem 0;color:var(--ink)">FIV and FeLV: What Every Cat Owner Should Know</h3><p style="font-size:.82rem;color:var(--stone);line-height:1.5">These common conditions don't have to be a dealbreaker. Here's what the science says.</p></div>
       </a>
       <a href="/blog/foster-care-basics" class="blog-preview-card" style="background:var(--ground);border-radius:var(--radius);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s">
         <img src="images/fold-kitten-7725961.webp" alt="Person fostering a kitten at home" loading="lazy" style="width:100%;height:180px;object-fit:cover">
@@ -768,10 +769,10 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 
 <!-- Donate Modal -->
 <div class="modal-overlay" id="donate-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="donate-title">
     <button class="modal-close" id="donate-close" aria-label="Close">&times;</button>
-    <img src="logo-cats-128.png" alt="Cat's Meow Cat Rescue" width="64" height="64" style="margin-bottom:.75rem;border-radius:50%">
-    <h2>Help the Kitties</h2>
+    <img class="modal-logo" src="logo-cats-128.png" alt="Cat's Meow Cat Rescue" width="64" height="64">
+    <h2 id="donate-title">Help the Kitties</h2>
     <span class="modal-sub">100% of donations go to cat care. Tax-deductible &middot; EIN: 83-2426815</span>
     <div class="donate-amounts">
       <button class="donate-amt" data-amt="10">$10</button>
@@ -782,14 +783,14 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
     <div class="field" style="margin-bottom:1rem"><label for="custom-amount">Or enter your own amount</label><input type="text" id="custom-amount" placeholder="$___" inputmode="numeric"></div>
     <div class="field"><label for="donate-fund">Dedicate to a fund (optional)</label><select id="donate-fund"><option>Where it's needed most</option><option>Medical Fund</option><option>Supplies (Fill their belly)</option><option>Spay/Neuter</option><option>Cat Colonies / Local Colony Care</option><option>TNR Feed / Community Care</option></select></div>
     <a href="https://catsmeowcatrescue.networkforgood.com/projects/177158-saving-lives-one-cat-at-a-time" target="_blank" rel="noopener" class="btn btn--pri btn--lg btn--pill" style="width:100%;justify-content:center;margin-top:1rem">Donate on Network for Good</a>
-    <p style="font-size:.72rem;color:var(--stone);text-align:center;margin-top:.6rem">On Network for Good, add the fund name in your donation note so the gift is directed there.</p>
-    <a href="https://venmo.com/CatsMeowCatRescue?txn=pay&amp;amount=50&amp;note=Donation%20to%20Cat%27s%20Meow%20Cat%20Rescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill" id="donate-venmo" style="width:100%;justify-content:center;margin-top:.5rem;background:#008CFF;color:#fff;border:none;font-weight:700">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" style="margin-right:6px"><path d="M19.27 2c.8 1.32 1.16 2.68 1.16 4.4 0 5.48-4.68 12.6-8.48 17.6H5.18L2.57 3.36l5.76-.52 1.6 12.8C11.73 12.4 13.97 7.56 13.97 4.8c0-1.68-.52-2.84-1.2-3.72L19.27 2z"/></svg>Venmo @CatsMeowCatRescue</a>
-    <a href="https://cash.app/$catsmeowcatrescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill" style="width:100%;justify-content:center;margin-top:.5rem;background:#00C244;color:#fff;border:none;font-weight:700">Cash App $catsmeowcatrescue</a>
+    <p class="modal-note">On Network for Good, add the fund name in your donation note so the gift is directed there.</p>
+    <a href="https://venmo.com/CatsMeowCatRescue?txn=pay&amp;amount=50&amp;note=Donation%20to%20Cat%27s%20Meow%20Cat%20Rescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill" id="donate-venmo" style="width:100%;justify-content:center;margin-top:.5rem;background:#0063B2;color:#fff;border:none;font-weight:700">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" style="margin-right:6px;flex-shrink:0;width:18px;height:18px"><path d="M19.27 2c.8 1.32 1.16 2.68 1.16 4.4 0 5.48-4.68 12.6-8.48 17.6H5.18L2.57 3.36l5.76-.52 1.6 12.8C11.73 12.4 13.97 7.56 13.97 4.8c0-1.68-.52-2.84-1.2-3.72L19.27 2z"/></svg>Venmo @CatsMeowCatRescue</a>
+    <a href="https://cash.app/$catsmeowcatrescue" target="_blank" rel="noopener" class="btn btn--lg btn--pill cash-app" style="width:100%;justify-content:center;margin-top:.5rem;background:#007A2B;color:#fff;border:none;font-weight:700">Cash App $catsmeowcatrescue</a>
     <div style="display:flex;gap:.5rem;margin-top:.75rem">
       <a href="mailto:catsmeowcatrescue@gmail.com?subject=Donation" class="btn btn--outline btn--sm btn--pill" style="flex:1;justify-content:center;font-size:.78rem">Email Us</a>
     </div>
-    <p style="font-size:.72rem;color:var(--stone);text-align:center;margin-top:.75rem">Mail: PO Box 68222, Milwaukie, OR 97268</p>
+    <p class="modal-note">Mail: PO Box 68222, Milwaukie, OR 97268</p>
   </div>
 </div>
 

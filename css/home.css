@@ -176,7 +176,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 .fold-paws{position:absolute;bottom:8px;left:50%;transform:translateX(-50%) translateY(8px);opacity:0;transition:all .4s ease .1s;display:flex;gap:6px}
 .fold-paws svg{width:18px;height:18px}
 .hero-fold h3{font-size:1.15rem;font-weight:700;margin-bottom:.4rem}
-.hero-fold p{font-size:.85rem;opacity:.75;line-height:1.5;margin-bottom:1rem}
+.hero-fold p{font-size:1rem;opacity:1;line-height:1.5;margin-bottom:1rem}
 .hero-fold .btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:.82rem}
 .hero-fold .btn:hover{background:rgba(255,255,255,.35)}
 .hero-fold .fold-secondary{pointer-events:auto;position:relative;z-index:2;margin:.7rem 0 0;display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap;font-size:.78rem}
@@ -738,7 +738,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
   .product-img{height:200px}
   .cats-grid{grid-template-columns:1fr 1fr}
   .heading-xl{font-size:clamp(1.8rem,9vw,2.4rem)}
-  .hero-fold p{font-size:.8rem}
+  .hero-fold p{font-size:16px}
 }
 
 /* Confetti Celebration */
@@ -805,6 +805,63 @@ img,video,svg,iframe{max-width:100%;height:auto}
 .nl-ok h4{font-family:var(--serif);font-size:1.3rem;color:var(--pri);margin-bottom:.35rem}
 .nl-ok p{font-size:.88rem;color:var(--stone);line-height:1.55}
 @media(max-width:640px){.nl-popup{max-width:340px;border-radius:20px}.nl-head{padding:1.75rem 1.25rem 1.25rem;border-radius:20px 20px 0 0}.nl-head h3{font-size:1.3rem}.nl-body{padding:1.25rem}.nl-ears{gap:36px;top:-20px}.nl-ear{border-left-width:15px;border-right-width:15px;border-bottom-width:22px}}
+
+/* Mobile UI fixes: these rules load after the inline homepage CSS and win. */
+.modal-overlay{padding:8px;align-items:center;overflow:hidden}
+.modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#donate-close.modal-close{position:sticky;top:0;float:right;width:48px;height:48px;min-width:48px;min-height:48px;margin:-4px -4px 8px 8px;background:var(--surface);z-index:3}
+.modal .modal-logo{width:64px;height:64px;margin:0 auto .75rem;border-radius:50%;display:block}
+.donate-amt{min-height:44px}
+#custom-amount,#donate-fund{font-size:16px;min-height:44px}
+.modal .field label,.modal .modal-sub,.modal-note{font-size:14px}
+.modal-note{color:var(--stone);text-align:center;margin-top:.6rem;line-height:1.45}
+#donate-venmo,.give-venmo{background:#0063B2!important;color:#fff!important;border:none}
+#donate-modal .cash-app,.give-cash{background:#007A2B!important;color:#fff!important;border:none}
+#donate-venmo svg,.give-venmo svg{flex-shrink:0;width:18px;height:18px}
+.field input,.field select,.field textarea,.nl-form input[type="email"],.nl-email{font-size:16px;min-height:44px}
+.nl-form input[type="email"]{background:#fff;color:#2A1208}
+.nl-form input::placeholder,.nl-email::placeholder{color:#555;opacity:1}
+.nl-email{background:#fff;color:#2A1208;padding-left:2.75rem}
+.nl-input-wrap::before{left:16px}
+.nl-close{width:44px;height:44px;top:6px;right:8px}
+.nl-age{min-height:44px;align-items:center;font-size:15px}
+.nl-dismiss{min-height:44px;padding:.6rem 1rem;font-size:15px}
+.cal-head .cal-nav,.cal-nav{width:44px;height:44px;display:grid;place-items:center}
+.cal-note{font-size:15px;color:#2A1208}
+.cal-events-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:.75rem}
+.petsmart-badge .label{opacity:1;color:#2A1208;font-size:13px}
+.social-link--fb{background:#0B5FCC;border-color:#0B5FCC}
+.social-link--ig{background:#9B2C6F;border-color:#9B2C6F}
+.adopt-steps a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.kicker,.news-badge,.stat-label,.mission-label,.footer-col .footer-heading,.footer-bottom,.blog-preview-card span{font-size:13px}
+@media(max-width:960px){
+  .hero-fold::after{background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.88) 100%)}
+  .hero-fold p{font-size:16px;opacity:1;line-height:1.5;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+  .hero-fold .btn{background:#fff;color:#2A1208;border:2px solid #fff;font-size:16px;font-weight:700;min-height:44px;padding:.7rem 1.25rem}
+  .hero-fold .fold-secondary{font-size:14px}
+  .hero-fold .fold-secondary a{color:#fff;font-size:14px;font-weight:700;min-height:44px;display:inline-flex;align-items:center;padding:.5rem .35rem;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .back-to-top{width:44px;height:44px}
+  .footer-social a{width:44px;height:44px}
+  .footer-col a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+  .body-lg,.section p,.hero-fold p{font-size:16px}
+}
+@media(max-width:640px){
+  .modal{padding:16px 20px;width:calc(100% - 16px)}
+  .modal .modal-logo{width:48px;height:48px}
+  .donate-amounts{grid-template-columns:repeat(2,1fr)}
+  .donate-amt{min-height:44px;font-size:16px}
+}
+@media(max-width:380px){
+  .hero-fold p{font-size:16px}
+  .mobile-bottom-bar .btn{font-size:13px}
+}
+@media (hover:hover){
+  .mobile-bottom-bar .btn--outline:hover{border-color:var(--pri);color:var(--pri)}
+}
+.mobile-bottom-bar .btn--outline:hover{border-color:var(--mist);color:var(--ink)}
+@media (hover:hover){
+  .mobile-bottom-bar .btn--outline:hover{border-color:var(--pri);color:var(--pri)}
+}
 
 .mobile-nav::before{content:'';position:absolute;bottom:5%;right:5%;width:200px;height:200px;background:url('../logo-cats-nav.webp') no-repeat center/contain;opacity:.06;pointer-events:none;z-index:0}
 .mobile-nav nav{position:relative;z-index:1}

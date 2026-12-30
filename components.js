@@ -295,7 +295,7 @@
     + '.search-icon{width:20px;height:20px;flex-shrink:0;opacity:.4}'
     + '.search-input{flex:1;border:none;outline:none;font-size:1.1rem;font-family:inherit;background:transparent;color:var(--ink,#2D1810);padding:.25rem 0}'
     + '.search-input::placeholder{color:var(--stone,#746758);opacity:.6}'
-    + '.search-close{width:32px;height:32px;display:grid;place-items:center;font-size:1.5rem;border-radius:50%;border:none;background:transparent;color:var(--stone,#746758);cursor:pointer;transition:background .15s}'
+    + '.search-close{width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;font-size:1.5rem;border-radius:50%;border:none;background:transparent;color:var(--stone,#746758);cursor:pointer;transition:background .15s}'
     + '.search-close:hover{background:var(--mist,#E8DDD2)}'
     + '.search-results{flex:1;overflow-y:auto;padding:.5rem}'
     + '.search-hint{text-align:center;padding:2rem 1rem;color:var(--stone,#746758);font-size:.9rem}'
