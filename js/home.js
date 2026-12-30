@@ -1,3 +1,15 @@
+/* FormSubmit destinations. FORM_TEST_MODE sends every form to the test inbox.
+   Set FORM_TEST_MODE to false to restore real routing:
+   Adoption Inquiry -> cmcr.applications@gmail.com
+   everything else, including both newsletter forms -> catsmeowcatrescue@gmail.com */
+var FORM_TEST_MODE=true;
+var FORMSUBMIT_TEST_URL='https://formsubmit.co/ajax/will@supportwellnessglobal.com';
+var FORMSUBMIT_URL='https://formsubmit.co/ajax/catsmeowcatrescue@gmail.com';
+var FORMSUBMIT_APPLICATIONS_URL='https://formsubmit.co/ajax/cmcr.applications@gmail.com';
+function formSubmitDestination(realUrl){
+  return FORM_TEST_MODE?FORMSUBMIT_TEST_URL:(realUrl||FORMSUBMIT_URL);
+}
+
 (function(){
       var loaded=false;
       function loadPetfinder(){
@@ -95,8 +107,6 @@
 
 (function(){
 /* ── Application Form ── */
-var FORMSUBMIT_URL='https://formsubmit.co/ajax/catsmeowcatrescue@gmail.com';
-var FORMSUBMIT_APPLICATIONS_URL='https://formsubmit.co/ajax/cmcr.applications@gmail.com';
 function fieldVal(id){var el=document.getElementById(id);return el?String(el.value).trim():''}
 function showFormError(id,msg){
   var el=document.getElementById(id);
@@ -118,7 +128,7 @@ function validateStep(stepEl){
   return true;
 }
 function sendToRescue(payload, url){
-  return fetch(url||FORMSUBMIT_URL,{
+  return fetch(formSubmitDestination(url),{
     method:'POST',
     headers:{'Content-Type':'application/json','Accept':'application/json'},
     body:JSON.stringify(payload)
@@ -481,7 +491,7 @@ function launchConfetti(){
     btn.textContent='Sending...';
     btn.disabled=true;
 
-    fetch('https://formsubmit.co/ajax/catsmeowcatrescue@gmail.com',{
+    fetch(formSubmitDestination(FORMSUBMIT_URL),{
       method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({email:email,age_confirmed:'13 or older',_honey:honey,_subject:'New Newsletter Subscriber - Cat\'s Meow Website!'})
