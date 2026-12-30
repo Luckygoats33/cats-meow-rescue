@@ -57,34 +57,16 @@
   w.CFGuard = { version: 1 };
 })(window, document);
 
-/* Cat's Meow form transport: POSTs JSON to the Cloudflare Worker (POST /api/contact).
-   Default API: https://cats-meow-api.calluncgta-ask.workers.dev
-   Override for testing: add ?api=http://127.0.0.1:PORT to any page URL (kept for the browser session). */
+/* Cat's Meow form transport: POSTs JSON to the Cloudflare Worker (POST /api/contact). */
 (function () {
-  var DEFAULT_API = "https://cats-meow-api.calluncgta-ask.workers.dev";
-  function okOverride(u) {
-    try {
-      var x = new URL(u);
-      if (x.protocol === "https:" && /\.workers\.dev$/.test(x.hostname)) return true;
-      return x.hostname === "localhost" || x.hostname === "127.0.0.1";
-    } catch (e) { return false; }
-  }
-  function apiBase() {
-    try {
-      var q = new URLSearchParams(location.search).get("api");
-      if (q && okOverride(q)) { sessionStorage.setItem("cmcr_api", q); return q.replace(/\/+$/, ""); }
-      var s = sessionStorage.getItem("cmcr_api");
-      if (s && okOverride(s)) return s.replace(/\/+$/, "");
-    } catch (e) {}
-    return DEFAULT_API;
-  }
+  var API = "https://cats-meow-api.calluncgta-ask.workers.dev";
   window.cmcrSubmit = function (payload, form) {
     var o = {};
     for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k) && typeof payload[k] === "string") o[k] = payload[k];
     o.form_name = (form && form.id) || "contact-form";
     o.page = location.pathname;
     if (typeof o._honey !== "string") o._honey = "";
-    return fetch(apiBase() + "/api/contact", {
+    return fetch(API + "/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(o)
