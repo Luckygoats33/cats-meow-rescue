@@ -94,7 +94,9 @@ def assert_clean(copied: list[str]) -> None:
         "robots.txt",
         "sitemap.xml",
         "_redirects",
+        "_headers",
         "js/home.js",
+        "js/form.js",
         "components.js",
     ]
     missing = [name for name in required if name not in copied]
@@ -114,6 +116,7 @@ def assert_clean(copied: list[str]) -> None:
         raise SystemExit(f"Internal files leaked into dist/: {', '.join(leaked)}")
 
     leftovers = []
+    form_leaks = []
     for path in DIST.rglob("*"):
         if not path.is_file():
             continue
@@ -123,10 +126,18 @@ def assert_clean(copied: list[str]) -> None:
         rel = path.relative_to(DIST).as_posix()
         if "luckygoats33.github.io" in text or "/cats-meow-rescue/" in text:
             leftovers.append(rel)
+        lowered = text.lower()
+        if "formsubmit" in lowered or "form_test_mode" in lowered or "gettis" in lowered:
+            form_leaks.append(rel)
     if leftovers:
         raise SystemExit(
             "Deployed output still references the GitHub Pages URL: "
             + ", ".join(leftovers)
+        )
+    if form_leaks:
+        raise SystemExit(
+            "Deployed output still references FormSubmit, FORM_TEST_MODE, or Gettis Bros: "
+            + ", ".join(form_leaks)
         )
 
 
@@ -135,6 +146,9 @@ def main() -> None:
     redirects = ROOT / "_redirects"
     if not redirects.exists():
         raise SystemExit("Missing _redirects")
+    headers = ROOT / "_headers"
+    if not headers.exists():
+        raise SystemExit("Missing _headers")
     assert_clean(copied)
     print(f"Built {len(copied)} files into {DIST}")
     print("Cloudflare Pages build command: python3 scripts/build_cloudflare_pages.py")
