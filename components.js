@@ -41,13 +41,13 @@
   }
 
   // Logo (base64 inline for instant render, no flash)
-  var logoSrc = prefix + 'catsm-logo.png';
+  var logoSrc = prefix + 'catsm-logo.webp';
 
   // === HEADER ===
   var headerHTML = '<header class="site-header" id="site-header">'
     + '<div class="header-inner">'
     + '<a href="' + href('#') + '" class="logo">'
-    + '<img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img">'
+    + '<img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img" width="240" height="92">'
     + '</a>'
     + '<nav class="main-nav">'
     + desktopDrop('Adopt', adoptApp, adoptItems, ' target="_blank" rel="noopener"')
@@ -76,14 +76,14 @@
   var footerHTML = '<footer class="site-footer">'
     + '<div class="container"><div class="footer-grid">'
     + '<div class="footer-brand">'
-    + '<a href="' + href('#') + '" class="logo"><img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img"></a>'
+    + '<a href="' + href('#') + '" class="logo"><img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img" width="240" height="92"></a>'
     + '<p class="footer-tagline">Saving lives, one cat at a time.<br>Foster-based rescue in Milwaukie, Oregon.</p>'
     + '<div class="footer-social">'
     + '<a href="https://www.facebook.com/catsmeowcatrescue/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>'
     + '<a href="https://www.instagram.com/catsmeowcatrescue/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg></a>'
     + '<a href="mailto:catsmeowcatrescue@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>'
     + '</div></div>'
-    + '<div class="footer-col"><h4>Explore</h4><ul>'
+    + '<div class="footer-col"><p class="footer-heading">Explore</p><ul>'
     + '<li><a href="' + adoptApp + '" target="_blank" rel="noopener">Apply to Adopt</a></li>'
     + '<li><a href="' + href('#cats') + '">Adoptable Cats</a></li>'
     + '<li><a href="' + href('#application') + '">How to adopt</a></li>'
@@ -98,14 +98,15 @@
     + '<li><a href="' + href('cat-run.html') + '">Cat Run</a></li>'
     + '<li><a href="' + href('laser-cats.html') + '">Laser Cats</a></li>'
     + '<li><a href="' + href('faq.html') + '">FAQ</a></li>'
+    + '<li><a href="' + href('privacy.html') + '">Privacy</a></li>'
     + '<li><a href="' + href('#contact-us') + '">Contact Us</a></li>'
     + '</ul></div>'
-    + '<div class="footer-col"><h4>Resources</h4><ul>'
+    + '<div class="footer-col"><p class="footer-heading">Resources</p><ul>'
     + '<li><a href="https://www.oregonhumane.org/" target="_blank" rel="noopener">Oregon Humane Society</a></li>'
     + '<li><a href="https://catadoptionteam.org/" target="_blank" rel="noopener">Cat Adoption Team</a></li>'
     + '<li><a href="https://www.petfinder.com/" target="_blank" rel="noopener">Petfinder</a></li>'
     + '</ul></div>'
-    + '<div class="footer-col"><h4>Contact</h4><ul style="opacity:.6">'
+    + '<div class="footer-col"><p class="footer-heading">Contact</p><ul>'
     + '<li style="margin-bottom:.5rem"><a href="mailto:catsmeowcatrescue@gmail.com">catsmeowcatrescue@gmail.com</a></li>'
     + '<li style="margin-bottom:.5rem"><a href="tel:+15038506363">(503) 850-6363</a></li>'
     + '<li>PO Box 68222<br>Milwaukie, OR 97268</li>'
@@ -118,7 +119,7 @@
 
   // === MOBILE BOTTOM BAR ===
   var stickyBarHTML = '<div class="mobile-bottom-bar" id="mobile-bottom-bar">'
-    + '<a href="' + adoptApp + '" class="btn btn--pri" target="_blank" rel="noopener">Adopt</a>'
+    + '<a href="' + href('#cats') + '" class="btn btn--pri">Cats Available</a>'
     + '<a href="' + href('#application') + '" class="btn btn--outline">How to adopt</a>'
     + '<a href="' + href('#help') + '" class="btn btn--gold">Donate</a>'
     + '</div>';
@@ -134,16 +135,26 @@
   if (headerMount) {
     headerMount.outerHTML = skipLinkHTML + headerHTML + mobileNavHTML;
   }
-  if (!document.getElementById('main')) {
+  var mainEl = document.getElementById('main') || document.querySelector('main');
+  if (!mainEl) {
+    mainEl = document.createElement('main');
+    mainEl.id = 'main';
+    var footerMountEl = document.getElementById('footer-mount');
     var mobileNavEl = document.getElementById('mobile-nav');
-    var skipTarget = mobileNavEl ? mobileNavEl.nextElementSibling : document.querySelector('main');
-    if (skipTarget) {
-      if (!skipTarget.id) skipTarget.id = 'main';
-      if (!skipTarget.hasAttribute('tabindex')) skipTarget.setAttribute('tabindex', '-1');
-      var skipEl = document.querySelector('a.skip-link');
-      if (skipEl) skipEl.setAttribute('href', '#' + skipTarget.id);
+    var startNode = mobileNavEl ? mobileNavEl.nextSibling : document.body.firstChild;
+    var nodes = [];
+    while (startNode && startNode !== footerMountEl) {
+      nodes.push(startNode);
+      startNode = startNode.nextSibling;
     }
+    nodes.forEach(function(node){ mainEl.appendChild(node); });
+    if (footerMountEl) document.body.insertBefore(mainEl, footerMountEl);
+    else document.body.appendChild(mainEl);
   }
+  if (!mainEl.id) mainEl.id = 'main';
+  if (!mainEl.hasAttribute('tabindex')) mainEl.setAttribute('tabindex', '-1');
+  var skipEl = document.querySelector('a.skip-link');
+  if (skipEl) skipEl.setAttribute('href', '#' + mainEl.id);
   if (footerMount) {
     footerMount.outerHTML = footerHTML + stickyBarHTML;
   }
@@ -249,6 +260,8 @@
   }
 
   // === SITE-WIDE SEARCH ===
+  function setupSearch(){
+  if (document.getElementById('site-search')) return;
   var searchOverlay = document.createElement('div');
   searchOverlay.id = 'site-search';
   searchOverlay.className = 'search-overlay';
@@ -400,5 +413,21 @@
         + '<div class="search-result-desc">' + (it.desc || '') + '</div></a>';
     }
     searchResults.innerHTML = html;
+  });
+  }
+  var searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) {
+    searchToggle.addEventListener('click', function(){
+      if (document.getElementById('site-search')) return;
+      setupSearch();
+      searchToggle.click();
+    });
+  }
+  document.addEventListener('keydown', function(e){
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !document.getElementById('site-search')) {
+      setupSearch();
+      var ev = new KeyboardEvent('keydown', {key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, bubbles: true});
+      document.dispatchEvent(ev);
+    }
   });
 })();

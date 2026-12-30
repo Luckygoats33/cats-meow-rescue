@@ -1,0 +1,83 @@
+<!-- Dormant homepage shop markup. Kept in the repo and not loaded while the shop is closed. -->
+<!-- Shop (closed for now; markup kept dormant) -->
+<section class="section is-dormant" id="shop" hidden>
+  <div class="container">
+    <span class="kicker reveal">Cat's Meow Shop</span>
+    <h2 class="heading-lg reveal">Rep the Rescue</h2>
+    <div class="shop-tabs reveal" id="shop-tabs">
+      <button class="shop-tab active" data-tab="all">All</button>
+      <button class="shop-tab" data-tab="tees">Tees</button>
+      <button class="shop-tab" data-tab="sweats">Sweatshirts</button>
+      <button class="shop-tab" data-tab="stickers">Stickers</button>
+      <button class="shop-tab" data-tab="magnets">Magnets</button>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+    <div class="shop-all-wrap"><a href="shop.html" class="btn btn--pri btn--pill" id="shop-all-btn" style="display:none">Shop All Merch</a></div>
+  </div>
+</section>
+
+
+<!-- Product Detail Overlay -->
+<!-- Cart Drawer -->
+<div class="cart-overlay is-dormant" id="cart-overlay" hidden>
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="cart-drawer-head">
+      <h3>Your Cart (<span id="cart-count">0</span>)</h3>
+      <button class="cart-drawer-close" id="cart-close" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-footer" id="cart-footer" style="display:none">
+      <div class="cart-subtotal"><span>Subtotal</span><span id="cart-subtotal">$0</span></div>
+      <div class="cart-total"><span>Total</span><span class="total-amt" id="cart-total">$0</span></div>
+      <div class="cart-note">100% of proceeds support Cat's Meow Cat Rescue</div>
+      <button class="btn btn--pri btn--lg btn--pill" id="cart-checkout-btn" style="width:100%;justify-content:center">Checkout</button>
+      <button class="btn btn--outline btn--sm btn--pill" id="cart-clear" style="width:100%;justify-content:center;margin-top:.5rem">Clear Cart</button>
+    </div>
+    <div class="checkout-view" id="checkout-view">
+      <span class="checkout-back" id="checkout-back">&larr; Back to cart</span>
+      <h4>Checkout</h4>
+      <div class="checkout-field"><label for="co-name">Full Name</label><input type="text" id="co-name" placeholder="Jane Smith" required></div>
+      <div class="checkout-field"><label for="co-email">Email</label><input type="email" id="co-email" placeholder="jane@email.com" required></div>
+      <div class="checkout-field"><label for="co-phone">Phone</label><input type="tel" id="co-phone" placeholder="(503) 555-0123"></div>
+      <div class="checkout-field"><label for="co-address">Street Address</label><input type="text" id="co-address" placeholder="123 Main St"></div>
+      <div class="checkout-row">
+        <div class="checkout-field"><label for="co-city">City</label><input type="text" id="co-city" placeholder="Milwaukie"></div>
+        <div class="checkout-field" style="max-width:5rem"><label for="co-state">State</label><input type="text" id="co-state" value="OR" maxlength="2"></div>
+        <div class="checkout-field" style="max-width:6rem"><label for="co-zip">ZIP</label><input type="text" id="co-zip" placeholder="97222" maxlength="10"></div>
+      </div>
+      <div class="checkout-field"><label for="co-notes">Order Notes (optional)</label><textarea id="co-notes" rows="2" placeholder="Any special requests..."></textarea></div>
+      <div class="checkout-summary" id="checkout-summary"></div>
+      <button class="btn btn--pri btn--lg btn--pill" id="checkout-submit" style="width:100%;justify-content:center">Place Order</button>
+      <div class="cart-note" style="margin-top:.75rem">Placing an order opens an email to the rescue with your details. Payment is via Venmo, PayPal, check, or pickup — we do not charge a card here.</div>
+    </div>
+    <div class="order-success" id="order-success" style="display:none">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+      <h4>Order Submitted!</h4>
+      <p>Thank you for supporting Cat's Meow Cat Rescue! Your email app should open with the order details addressed to <strong>catsmeowcatrescue@gmail.com</strong>. If it did not, please email those details so we can fulfill your order. We will reply with payment instructions.</p>
+      <button class="btn btn--pri btn--pill" onclick="closeCart()">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+<div class="cart-toast" id="cart-toast"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="toast-text">Added to cart</span></div>
+
+<!-- Back to Top -->
+<button class="back-to-top" id="back-to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>
+
+<div class="product-detail-overlay" id="product-detail">
+  <div class="product-detail">
+    <button class="modal-close" id="product-close" aria-label="Close" style="z-index:5;color:#fff">&times;</button>
+    <div class="pd-image" id="pd-image"></div>
+    <div class="pd-body">
+      <h2 id="pd-name"></h2>
+      <span class="pd-price" id="pd-price"></span>
+      <p class="pd-desc" id="pd-desc"></p>
+      <div class="pd-sizes" id="pd-sizes"></div>
+      <div class="pd-qty" style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem"><label style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--stone)">Qty</label><div class="qty-control"><button class="qty-btn" onclick="var v=document.getElementById('pd-qty-val');v.textContent=Math.max(1,+v.textContent-1)">−</button><span class="qty-val" id="pd-qty-val">1</span><button class="qty-btn" onclick="var v=document.getElementById('pd-qty-val');v.textContent=Math.min(10,+v.textContent+1)">+</button></div></div>
+      <div class="pd-actions">
+        <button id="pd-add-cart" class="btn btn--pri btn--lg btn--pill" style="flex:1;justify-content:center">Add to Cart</button>
+        <button class="btn btn--outline btn--lg btn--pill" onclick="document.getElementById('product-detail').classList.remove('is-open');document.body.style.overflow=''">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
