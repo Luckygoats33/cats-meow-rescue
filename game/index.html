@@ -6,11 +6,10 @@
 <meta name="theme-color" content="#B22222">
 <meta name="description" content="Play for fun · support Cat's Meow Cat Rescue — a foster-based 501(c)(3) in Milwaukie / Portland metro, OR.">
 <title>Rescue Dash — Cat's Meow Cat Rescue</title>
+<link rel="canonical" href="https://luckygoats33.github.io/cats-meow-rescue/game/">
+<meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="assets/logo-48.png">
 <link rel="apple-touch-icon" href="assets/logo-128.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --pri:#B22222;--pri-h:#8B1A1A;--pri-l:#D43030;
@@ -120,9 +119,11 @@ canvas#game{display:block;width:100%;height:100%;cursor:pointer}
   .topbar img.logo{height:46px}
 }
 </style>
+<link rel="stylesheet" href="../fonts.css">
 </head>
 <body>
-<div class="shell">
+<a href="#main" class="skip-link" style="position:absolute;top:-100%;left:1rem;padding:.5rem 1rem;background:#B22222;color:#fff;border-radius:8px;z-index:500;font-size:.85rem;font-weight:600" onfocus="this.style.top='1rem'" onblur="this.style.top='-100%'">Skip to content</a>
+<main id="main" class="shell" tabindex="-1">
   <header class="topbar">
     <img class="logo" src="assets/catsm-logo.png" alt="Cat's Meow Cat Rescue" width="140" height="54">
     <div class="brand">
@@ -203,7 +204,7 @@ canvas#game{display:block;width:100%;height:100%;cursor:pointer}
     · <a href="mailto:catsmeowcatrescue@gmail.com">Email</a>
     · <a href="tel:+15038506363">(503) 850-6363</a>
   </footer>
-</div>
+</main>
 
 <script>
 (function(){

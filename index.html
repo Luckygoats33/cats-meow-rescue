@@ -23,15 +23,18 @@
 <link rel="icon" type="image/png" sizes="32x32" href="logo-cats-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="logo-cats-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="catsmeow-hero-poster.webp" as="image">
 <link rel="stylesheet" href="shared.css">
 <link rel="preconnect" href="https://d8j0ntlcm91z4.cloudfront.net">
 <link rel="preconnect" href="https://images.pexels.com">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NonprofitOrganization","name":"Cat's Meow Cat Rescue","description":"501(c)(3) cat rescue in Milwaukie & Gladstone, Oregon. Adopt cats and kittens, donate, or volunteer.","url":"https://luckygoats33.github.io/cats-meow-rescue/","email":"catsmeowcatrescue@gmail.com","telephone":"+1-503-850-6363","taxID":"83-2426815","address":{"@type":"PostalAddress","postOfficeBoxNumber":"68222","addressLocality":"Milwaukie","addressRegion":"OR","postalCode":"97268","addressCountry":"US"},"areaServed":[{"@type":"AdministrativeArea","name":"Multnomah County, Oregon"},{"@type":"AdministrativeArea","name":"Clackamas County, Oregon"}],"nonprofitStatus":"501c3","sameAs":["https://www.facebook.com/catsmeowcatrescue/","https://www.instagram.com/catsmeowcatrescue/","https://www.petfinder.com/member/us/or/gladstone/cats-meow-cat-rescue-or393/"]}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --pri:#B22222;--pri-h:#8B1A1A;--pri-l:#D43030;
-  --gold:#D4A017;--gold-h:#B8890F;--gold-l:#E8B830;
+  --gold:#D4A017;--gold-h:#B8890F;--gold-l:#E8B830;--gold-ink:#6F5208;
   --teal:#D4A017;--teal-h:#B8890F;
   --amber:#D4A017;--purple:#B22222;--rose:#B22222;
   --moss:#2A1208;--sage:#A09080;
@@ -72,7 +75,7 @@ input,select,textarea{font-family:inherit;font-size:1rem}
 .btn:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
 .btn--pri{background:var(--pri);color:#fff}.btn--pri:hover{background:var(--pri-h)}
 .btn--rose{background:var(--pri);color:#fff}.btn--rose:hover{background:var(--pri-h)}
-.btn--gold{background:var(--gold);color:#fff}.btn--gold:hover{background:var(--gold-h)}
+.btn--gold{background:var(--gold);color:#2A1208}.btn--gold:hover{background:var(--gold-h);color:#2A1208}
 .btn--teal{background:var(--teal);color:#fff}.btn--teal:hover{background:var(--teal-h)}
 .btn--outline{border:1.5px solid var(--mist);color:var(--ink)}.btn--outline:hover{border-color:var(--pri);color:var(--pri)}
 .btn--ghost{color:var(--pri);background:rgba(196,133,59,.1)}.btn--ghost:hover{background:rgba(196,133,59,.18)}
@@ -80,7 +83,7 @@ input,select,textarea{font-family:inherit;font-size:1rem}
 .btn--sm{padding:.45rem 1rem;font-size:.8rem}
 .btn--pill{border-radius:var(--radius-pill)}
 
-.kicker{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;display:block}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:.75rem;display:block}
 .heading-xl{font-family:var(--serif);font-size:clamp(2.8rem,6vw,4.8rem);font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 .heading-lg{font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-weight:700;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .heading-md{font-family:var(--serif);font-size:clamp(1.2rem,2.2vw,1.5rem);font-weight:700;line-height:1.25}
@@ -139,9 +142,9 @@ input,select,textarea{font-family:inherit;font-size:1rem}
 .hero h1,.hero-subtitle,.hero-eyebrow{text-shadow:0 2px 16px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3)}
 .hero-video{position:absolute;inset:0;z-index:0}
 .hero-video video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.hero-video .desktop-video{z-index:2;transition:opacity 1.5s ease}
-.hero-video .desktop-video.fade-out{opacity:0}
-.hero-video .mobile-video{z-index:1}
+.hero-video .hero-poster,.hero-video .hero-player{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-video .hero-poster{z-index:1}
+.hero-video .hero-player{z-index:2;background:transparent}
 .hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(18,10,4,.2) 0%,rgba(18,10,4,0) 20%,rgba(18,10,4,0) 55%,rgba(18,10,4,.4) 78%,rgba(18,10,4,.7) 100%)}
 .hero::before,.hero::after{content:'';position:absolute;border-radius:50%;filter:blur(120px);opacity:.2;pointer-events:none}
 .hero::before{width:500px;height:500px;background:#D4A017;top:-100px;right:-60px;animation:heroBlob 25s ease-in-out infinite}
@@ -234,8 +237,8 @@ section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 .mission-divider{width:1px;align-self:stretch;background:rgba(255,255,255,.2)}
 .mission-block{padding:0 clamp(1.5rem,3vw,2.5rem)}
 .mission-stat{font-family:var(--serif);font-size:clamp(2rem,3.5vw,2.8rem);color:#FFDD44;line-height:1;margin-bottom:.4rem;font-weight:700}
-.mission-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:.6rem}
-.mission-text{font-size:.88rem;line-height:1.65;opacity:.85}
+.mission-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff;margin-bottom:.6rem}
+.mission-text{font-size:.88rem;line-height:1.65;color:#fff}
 .scroll-hint{position:absolute;bottom:1.5rem;right:clamp(2rem,6vw,5rem);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.4rem;color:rgba(255,255,255,.45);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase}
 .scroll-arrow{width:1px;height:28px;background:linear-gradient(to bottom,rgba(255,255,255,.4),transparent);animation:scrollPulse 2s ease-in-out infinite}
 @keyframes scrollPulse{0%,100%{opacity:1;transform:scaleY(1)}50%{opacity:.3;transform:scaleY(.6)}}
@@ -513,8 +516,13 @@ section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 .newsletter{background:linear-gradient(135deg,#D4A017,#E8B830);color:#2A1208;border-radius:var(--radius);padding:clamp(2rem,4vw,3rem);text-align:center;margin-top:clamp(3rem,6vw,5rem)}
 .newsletter h2{font-size:clamp(1.5rem,3vw,2rem);margin-bottom:.5rem;font-family:var(--serif)}
 .newsletter p{opacity:.8;margin-bottom:1.5rem;max-width:28rem;margin-left:auto;margin-right:auto}
-.nl-form{display:flex;gap:.5rem;max-width:26rem;margin:0 auto}
-.nl-form input{flex:1;padding:.7rem 1rem;border:none;border-radius:var(--radius-sm);font-size:.9rem;background:rgba(42,18,8,.15);color:#2A1208;backdrop-filter:blur(4px)}
+.nl-form{display:flex;flex-wrap:wrap;gap:.5rem;max-width:28rem;margin:0 auto;justify-content:center}
+.nl-age,.nl-privacy{flex:1 0 100%;font-size:.82rem;line-height:1.45;text-align:left}
+.nl-age{display:flex;gap:.5rem;align-items:flex-start;color:#2A1208}
+.nl-privacy{margin:.35rem 0 0;opacity:.9}
+.nl-privacy a{text-decoration:underline}
+.nl-form input[type="email"]{flex:1;padding:.7rem 1rem;border:none;border-radius:var(--radius-sm);font-size:.9rem;background:rgba(42,18,8,.15);color:#2A1208;backdrop-filter:blur(4px)}
+.nl-form input[type="checkbox"]{width:1.1rem;height:1.1rem;margin-top:.15rem;flex:none;accent-color:#B22222}
 .nl-form input::placeholder{color:rgba(42,18,8,.5)}
 .nl-form input:focus{outline:none;background:rgba(42,18,8,.2)}
 .nl-form .btn{background:#B22222;color:#fff}
@@ -539,15 +547,16 @@ section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:2.5rem}
 .footer-brand .logo{color:#2D1810;margin-bottom:.75rem}
 .footer-brand .logo-img{height:50px;width:auto;mix-blend-mode:multiply}
-.footer-tagline{font-size:.9rem;opacity:.6;margin-bottom:1rem;line-height:1.6}
+.footer-tagline{font-size:.9rem;color:#5C4E45;margin-bottom:1rem;line-height:1.6}
 .footer-social{display:flex;gap:.6rem}
 .footer-social a{width:2rem;height:2rem;border:1px solid rgba(0,0,0,.12);border-radius:50%;display:grid;place-items:center;transition:all .2s}
 .footer-social a:hover{border-color:var(--pri);background:rgba(0,0,0,.05)}
 .footer-social svg{width:.9rem;height:.9rem}
-.footer-col h4{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;opacity:.4}
+.footer-col h4,.footer-col .footer-heading{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;color:#5C4E45}
 .footer-col li{margin-bottom:.4rem}
-.footer-col a{font-size:.85rem;opacity:.6;transition:opacity .2s}
-.footer-col a:hover{opacity:1}
+.footer-col a{font-size:.85rem;color:#5C4E45;transition:color .2s}
+.footer-col a:hover{color:var(--pri)}
+.hp-field{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 .footer-bottom{border-top:1px solid rgba(0,0,0,.08);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--stone);flex-wrap:wrap;gap:.5rem}
 
 /* Donate Modal */
@@ -656,8 +665,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
   .hero{min-height:auto;padding:0 0 2rem;background:var(--ground);color:var(--ink);justify-content:flex-start}
   .hero h1,.hero-subtitle,.hero-eyebrow{text-shadow:none}
   .hero-video{position:relative;inset:auto;width:100%;margin:0 0 1rem;height:40vh;border-radius:0;overflow:hidden;order:-1}
-  .hero-video .desktop-video{display:block}
-  .hero-video .mobile-video{display:block}
+  .hero-video .hero-player{display:block}
   .hero-overlay{display:none}
   .hero::before,.hero::after{display:none}
   .hero-paws{display:none}
@@ -675,6 +683,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
   .hero-fold .btn{background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.4);pointer-events:auto}
   .hero-fold:hover{background:none}
   .mission{background:var(--ground);color:var(--ink)}
+  .mission-label,.mission-text{color:var(--ink)}
   .mission-stat{color:var(--pri)}
   .mission-label{color:var(--ink)}
   .mission-text{color:var(--stone)}
@@ -813,7 +822,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
 .nl-email{width:100%;padding:.8rem 1rem .8rem 2.5rem;border:2px solid var(--mist);border-radius:var(--radius-pill);font-size:.92rem;outline:none;transition:border-color .2s,box-shadow .2s;background:var(--ground);color:var(--ink);font-family:var(--sans)}
 .nl-email:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(178,34,34,.12)}
 .nl-email::placeholder{color:var(--stone);opacity:.7}
-.nl-submit{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#fff;border:none;padding:.8rem 1.5rem;border-radius:var(--radius-pill);font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--sans);box-shadow:0 4px 14px rgba(212,160,23,.3)}
+.nl-submit{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#2A1208;border:none;padding:.8rem 1.5rem;border-radius:var(--radius-pill);font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--sans);box-shadow:0 4px 14px rgba(212,160,23,.3)}
 .nl-submit:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(212,160,23,.4)}
 .nl-submit:active{transform:translateY(0)}
 .nl-dismiss{background:none;border:none;color:var(--stone);font-size:.8rem;cursor:pointer;margin-top:.5rem;font-family:var(--sans);transition:color .2s}
@@ -851,7 +860,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
 <!-- Hero -->
 <section class="hero">
   <!-- Hero Video Background -->
-  <div class="hero-video"><video class="desktop-video" autoplay muted loop playsinline><source src="catsmeow-hero-video.mp4" type="video/mp4"></video><video class="mobile-video" autoplay muted loop playsinline><source src="https://d8j0ntlcm91z4.cloudfront.net/user_3681BqEuWywySamoBS6St7ib1O7/hf_20260725_205015_e28ed8be-4e74-44eb-856b-b034f9d301eb.mp4" type="video/mp4"></video></div>
+  <div class="hero-video"><img class="hero-poster" src="catsmeow-hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high"><video class="hero-player" muted loop playsinline preload="none" poster="catsmeow-hero-poster.webp" width="1280" height="720" aria-hidden="true"></video></div>
   <div class="hero-overlay"></div>
   <!-- Floating paw prints -->
   <div class="hero-paws" aria-hidden="true" id="hero-paws" style="z-index:2"></div>
@@ -860,7 +869,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
       <div class="hero-eyebrow">Portland, Oregon &middot; 501(c)(3) Nonprofit</div>
       <h1 class="heading-xl">Meet Your Next<br>Best Friend</h1>
       <p class="hero-subtitle">A foster-based, all-volunteer rescue. 4,500 cats helped across the Portland metro area.</p>
-      <a href="#events" class="hero-news" id="hero-news" style="margin-bottom:1.5rem;text-decoration:none;color:inherit;cursor:pointer"><span class="news-badge" style="animation:pulse 2s ease-in-out infinite">Upcoming</span> Events are listed from our Facebook page <span style="font-size:.7rem;opacity:.7;margin-left:.25rem">View &rarr;</span></a>
+      <a href="#events" class="hero-news" id="hero-news" style="margin-bottom:1.5rem;text-decoration:none;color:inherit;cursor:pointer"><span class="news-badge">Upcoming</span> Events are listed from our Facebook page <span style="font-size:.7rem;opacity:.7;margin-left:.25rem">View &rarr;</span></a>
     </div>
 
     <div class="hero-folds">
@@ -952,7 +961,6 @@ img,video,svg,iframe{max-width:100%;height:auto}
       </div>
     </div>
     <!-- Pet List Widget - Start -->
-    <script src="https://www.petfinder.com/pet-scroller.bundle.js"></script>
     <pet-scroller
         s3Url="https://dbw3zep4prcju.cloudfront.net/"
         apiBase="https://psl.petfinder.com/graphql"
@@ -965,6 +973,47 @@ img,video,svg,iframe{max-width:100%;height:auto}
         petListTitle="">
     </pet-scroller>
     <!-- Pet List Widget - End -->
+    <script>
+    (function(){
+      var loaded=false;
+      function loadPetfinder(){
+        if(loaded)return;
+        loaded=true;
+        var widget=document.querySelector('#cats pet-scroller');
+        if(!widget)return;
+        var s=document.createElement('script');
+        s.src='https://www.petfinder.com/pet-scroller.bundle.js';
+        widget.parentNode.insertBefore(s, widget);
+      }
+      function catsNearViewport(){
+        var section=document.getElementById('cats');
+        if(!section)return false;
+        var rect=section.getBoundingClientRect();
+        return rect.top < (window.innerHeight + 500) && rect.bottom > -200;
+      }
+      function maybeLoad(){
+        if(location.hash === '#cats' || catsNearViewport()) loadPetfinder();
+      }
+      maybeLoad();
+      window.addEventListener('hashchange', maybeLoad);
+      window.addEventListener('load', maybeLoad);
+      if('IntersectionObserver' in window){
+        var section=document.getElementById('cats');
+        if(section){
+          var io=new IntersectionObserver(function(entries){
+            if(entries.some(function(entry){return entry.isIntersecting;})){
+              io.disconnect();
+              loadPetfinder();
+            }
+          },{rootMargin:'500px 0px'});
+          io.observe(section);
+        }
+      }
+      ['pointerdown','keydown','touchstart'].forEach(function(evt){
+        window.addEventListener(evt, loadPetfinder, {once:true, passive:true});
+      });
+    })();
+    </script>
     <div class="cats-more reveal">
       <a href="https://www.petfinder.com/member/us/or/gladstone/cats-meow-cat-rescue-or393/" target="_blank" rel="noopener" class="btn btn--pri btn--lg btn--pill">View All Cats on Petfinder</a>
     </div>
@@ -1082,7 +1131,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
           <button type="button" class="cal-nav" id="cal-next" aria-label="Next month">&rsaquo;</button>
         </div>
         <div class="cal-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-        <div id="cal-grid" class="cal-grid" role="grid" aria-label="Month calendar"></div>
+        <div id="cal-grid" class="cal-grid" aria-label="Month calendar"></div>
         <p class="cal-note">Today is marked on the grid. We don't type event dates into these squares. Facebook's list beside this calendar is the live schedule.</p>
       </div>
       <div class="fb-events">
@@ -1094,7 +1143,33 @@ img,video,svg,iframe{max-width:100%;height:auto}
         </div>
       </div>
     </div>
-    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v26.0"></script>
+    <script>
+    (function(){
+      var target=document.getElementById('events')||document.querySelector('.fb-page');
+      var loaded=false;
+      function loadFacebook(){
+        if(loaded)return;
+        loaded=true;
+        var s=document.createElement('script');
+        s.src='https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v26.0';
+        s.async=true;
+        s.defer=true;
+        s.crossOrigin='anonymous';
+        document.body.appendChild(s);
+      }
+      if('IntersectionObserver' in window && target){
+        var io=new IntersectionObserver(function(entries){
+          if(entries.some(function(entry){return entry.isIntersecting})){
+            io.disconnect();
+            loadFacebook();
+          }
+        },{rootMargin:'300px 0px'});
+        io.observe(target);
+      }else{
+        loadFacebook();
+      }
+    })();
+    </script>
     <script>
     (function(){
       var grid=document.getElementById('cal-grid');
@@ -1116,7 +1191,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
         for(i=0;i<firstDow;i++) html+='<span class="cal-day" aria-hidden="true"></span>';
         for(var d=1;d<=days;d++){
           var isToday=year===today.getFullYear()&&month===today.getMonth()&&d===today.getDate();
-          html+='<span class="cal-day'+(isToday?' is-today':'')+'" role="gridcell"'+(isToday?' aria-current="date"':'')+'>'+d+'</span>';
+          html+='<span class="cal-day'+(isToday?' is-today':'')+'"'+(isToday?' aria-current="date"':'')+'>'+d+'</span>';
         }
         grid.innerHTML=html;
       }
@@ -1288,6 +1363,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
       <div class="field-row"><div class="field"><label for="c-name">Name <span class="req" aria-hidden="true">*</span></label><input type="text" id="c-name" name="name" required autocomplete="name" placeholder="Your name"></div><div class="field"><label for="c-email">Email <span class="req" aria-hidden="true">*</span></label><input type="email" id="c-email" name="email" required autocomplete="email" placeholder="your@email.com"></div></div>
       <div class="field"><label for="c-subject">Subject <span class="req" aria-hidden="true">*</span></label><select id="c-subject" name="_subject" required><option value="">Select a topic...</option><option value="Adoption Inquiry">Adoption Inquiry</option><option value="Foster Application">Foster Application</option><option value="Volunteering">Volunteering</option><option value="Donation Question">Donation Question</option><option value="Event Info">Event Info</option><option value="Working Cats">Working Cats</option><option value="Requesting Rescue Help">Requesting Rescue Help</option><option value="Requesting TNR">Requesting TNR</option><option value="Other">Other</option></select></div>
       <div class="field"><label for="c-message">Message <span class="req" aria-hidden="true">*</span></label><textarea id="c-message" name="message" rows="4" required placeholder="Tell us what's on your mind..."></textarea></div>
+      <div class="hp-field" aria-hidden="true"><label for="c-company">Company</label><input type="text" id="c-company" name="_honey" tabindex="-1" autocomplete="off"></div>
       <p class="form-error" id="contact-error" role="alert"></p>
       <button type="submit" class="btn btn--pri btn--lg btn--pill" id="contact-submit" style="width:100%;justify-content:center">Send Message</button>
     </form>
@@ -1350,7 +1426,13 @@ img,video,svg,iframe{max-width:100%;height:auto}
     <div class="newsletter reveal">
       <h2>Stay in the Loop</h2>
       <p>Get rescue stories, event announcements, and the best cat content in Portland delivered to your inbox.</p>
-      <form class="nl-form" id="page-nl-form"><input type="email" id="page-nl-email" required autocomplete="email" placeholder="Your email address" aria-label="Email for newsletter"><button type="submit" class="btn" style="background:#B22222;color:#fff;font-weight:700">Subscribe</button></form>
+      <form class="nl-form" id="page-nl-form">
+        <input type="email" id="page-nl-email" required autocomplete="email" placeholder="Your email address" aria-label="Email for newsletter">
+        <button type="submit" class="btn" style="background:#B22222;color:#fff;font-weight:700">Subscribe</button>
+        <label class="nl-age" for="page-nl-age"><input type="checkbox" id="page-nl-age" required> I am 13 or older</label>
+        <p class="nl-privacy">We use your email for rescue updates. See our <a href="privacy.html">privacy page</a>.</p>
+        <div class="hp-field" aria-hidden="true"><label for="page-nl-company">Company</label><input type="text" id="page-nl-company" name="_honey" tabindex="-1" autocomplete="off"></div>
+      </form>
       <p class="form-error" id="page-nl-error" role="alert" style="max-width:26rem;margin:.75rem auto 0"></p>
     </div>
   </div>
@@ -1661,8 +1743,10 @@ document.getElementById('contact-form').addEventListener('submit',function(e){
     subject:fieldVal('c-subject'),
     message:fieldVal('c-message'),
     _replyto:fieldVal('c-email'),
-    _subject:fieldVal('c-subject')
+    _subject:fieldVal('c-subject'),
+    _honey:fieldVal('c-company')
   };
+  if(payload._honey){return}
   btn.disabled=true;
   var prev=btn.textContent;
   btn.textContent='Sending...';
@@ -1684,11 +1768,17 @@ if(pageNl){
     showFormError('page-nl-error','');
     if(!pageNl.checkValidity()){pageNl.reportValidity();return}
     var email=fieldVal('page-nl-email');
+    var honey=fieldVal('page-nl-company');
+    if(honey)return;
+    if(!document.getElementById('page-nl-age').checked){
+      showFormError('page-nl-error','Please confirm you are 13 or older.');
+      return;
+    }
     var btn=pageNl.querySelector('button[type="submit"]');
     btn.disabled=true;
     var prev=btn.textContent;
     btn.textContent='Sending...';
-    sendToRescue({email:email,_subject:'New Newsletter Subscriber - Cat\'s Meow Website!'}).then(function(){
+    sendToRescue({email:email,age_confirmed:'13 or older',_honey:honey,_subject:'New Newsletter Subscriber - Cat\'s Meow Website!'}).then(function(){
       btn.textContent='Subscribed!';
     }).catch(function(){
       showFormError('page-nl-error','We could not subscribe you. Please try again or email catsmeowcatrescue@gmail.com.');
@@ -2068,6 +2158,9 @@ renderShop(6);
         <div class="nl-input-wrap">
           <input type="email" class="nl-email" id="nl-email" placeholder="your-email@meow.com" required autocomplete="email">
         </div>
+        <label class="nl-age" for="nl-age"><input type="checkbox" id="nl-age" required> I am 13 or older</label>
+        <p class="nl-privacy">We use your email for rescue updates. See our <a href="privacy.html">privacy page</a>.</p>
+        <div class="hp-field" aria-hidden="true"><label for="nl-company">Company</label><input type="text" id="nl-company" name="_honey" tabindex="-1" autocomplete="off"></div>
         <button type="submit" class="nl-submit">Subscribe Meow! 🐱</button>
       </form>
       <button class="nl-dismiss" onclick="closeNewsletter()">Not right meow, thanks 😿</button>
@@ -2122,19 +2215,26 @@ renderShop(6);
 
   var nlStart=Date.now();
   var nlShown=false;
+  function heroStillVisible(){
+    var hero=document.querySelector('.hero');
+    if(!hero)return window.scrollY<120;
+    return hero.getBoundingClientRect().bottom>80;
+  }
   function maybeShowNewsletter(){
     if(nlShown)return;
     var elapsed=Date.now()-nlStart;
-    if(elapsed<5000)return;
-    if(window.scrollY>120||elapsed>=8000){
-      nlShown=true;
-      window.removeEventListener('scroll',maybeShowNewsletter);
-      runIntro();
-    }
+    var mobile=window.matchMedia('(max-width:960px)').matches;
+    var minWait=mobile?20000:15000;
+    if(elapsed<minWait)return;
+    if(heroStillVisible())return;
+    nlShown=true;
+    window.removeEventListener('scroll',maybeShowNewsletter);
+    runIntro();
   }
   window.addEventListener('scroll',maybeShowNewsletter,{passive:true});
-  setTimeout(maybeShowNewsletter,5000);
-  setTimeout(maybeShowNewsletter,8000);
+  setTimeout(maybeShowNewsletter,15000);
+  setTimeout(maybeShowNewsletter,20000);
+  setTimeout(maybeShowNewsletter,30000);
 
   window.closeNewsletter=function(){
     overlay.classList.remove('show');
@@ -2148,6 +2248,13 @@ renderShop(6);
   window.submitNewsletter=function(e){
     e.preventDefault();
     var email=document.getElementById('nl-email').value;
+    var honey=(document.getElementById('nl-company')||{}).value||'';
+    var age=document.getElementById('nl-age');
+    if(honey)return false;
+    if(age && !age.checked){
+      age.reportValidity();
+      return false;
+    }
     var body=document.getElementById('nl-body');
     var btn=body.querySelector('.nl-submit');
     btn.textContent='Sending...';
@@ -2156,7 +2263,7 @@ renderShop(6);
     fetch('https://formsubmit.co/ajax/catsmeowcatrescue@gmail.com',{
       method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({email:email,_subject:'New Newsletter Subscriber - Cat\'s Meow Website!'})
+      body:JSON.stringify({email:email,age_confirmed:'13 or older',_honey:honey,_subject:'New Newsletter Subscriber - Cat\'s Meow Website!'})
     }).then(function(r){return r.json()}).then(function(){
       body.innerHTML='<div class="nl-ok"><span class="nl-ok-icon">😻</span><h4>Purr-fect!</h4><p>You\'re officially part of the clowder!<br>Check your inbox for a welcome mew-sage.</p></div>';
       localStorage.setItem('cmcr_newsletter','subscribed');
@@ -2171,13 +2278,19 @@ renderShop(6);
 </script>
 <script>
 (function(){
-  var dv=document.querySelector('.hero-video .desktop-video');
-  if(!dv)return;
-  dv.loop=false;
-  dv.addEventListener('ended',function(){
-    dv.classList.add('fade-out');
-    setTimeout(function(){dv.style.display='none'},1600);
-  });
+  var video=document.querySelector('.hero-video .hero-player');
+  if(!video)return;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce)return;
+  var mobile=window.matchMedia('(max-width:960px)').matches;
+  var source=document.createElement('source');
+  source.src=mobile?'catsmeow-hero-mobile.mp4':'catsmeow-hero-video.mp4';
+  source.type='video/mp4';
+  video.appendChild(source);
+  video.preload='metadata';
+  video.load();
+  var play=video.play();
+  if(play&&play.catch)play.catch(function(){});
 })();
 </script>
 <script src="components.js" defer></script>

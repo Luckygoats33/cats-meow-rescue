@@ -1,0 +1,12 @@
+# GitHub Pages for this repo uses the legacy branch build (master, /).
+# That build runs Jekyll. There is no .nojekyll file, so Jekyll exclude is honored.
+# Internal files stay in the repository and are left out of the published site.
+exclude:
+  - SPONSORS_CHECKLIST.md
+  - game/README.md
+  - cats-meow-website-report.pdf
+  - presentation.html
+  - presentation-pro.html
+  - report.html
+  - scripts
+  - _config.yml
