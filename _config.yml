@@ -9,4 +9,6 @@ exclude:
   - presentation-pro.html
   - report.html
   - scripts
+  - shop-dormant.html
+  - js/shop-dormant.js
   - _config.yml
