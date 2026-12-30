@@ -240,7 +240,7 @@ main:focus{outline:none}
 :root[data-theme="light"] .footer-col a{color:#5C4E45}
 
 /* ===== Section 12: Mobile nav extras ===== */
-.mobile-nav::before{content:'';position:absolute;bottom:5%;right:5%;width:200px;height:200px;background:url('logo-cats.png') no-repeat center/contain;opacity:.06;pointer-events:none;z-index:0}
+.mobile-nav::before{content:'';position:absolute;bottom:5%;right:5%;width:200px;height:200px;background:url('logo-cats-nav.webp') no-repeat center/contain;opacity:.06;pointer-events:none;z-index:0}
 .mobile-nav nav{position:relative;z-index:1}
 .mobile-nav .btn--rose,.mobile-nav .mobile-donate{background:var(--pri)!important;color:#fff!important;font-size:1.1rem!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.06em!important;padding:.9rem 2rem!important;min-height:56px!important}
 @media(min-width:1180px){

@@ -41,13 +41,13 @@
   }
 
   // Logo (base64 inline for instant render, no flash)
-  var logoSrc = prefix + 'catsm-logo.png';
+  var logoSrc = prefix + 'catsm-logo.webp';
 
   // === HEADER ===
   var headerHTML = '<header class="site-header" id="site-header">'
     + '<div class="header-inner">'
     + '<a href="' + href('#') + '" class="logo">'
-    + '<img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img">'
+    + '<img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img" width="240" height="92">'
     + '</a>'
     + '<nav class="main-nav">'
     + desktopDrop('Adopt', adoptApp, adoptItems, ' target="_blank" rel="noopener"')
@@ -76,7 +76,7 @@
   var footerHTML = '<footer class="site-footer">'
     + '<div class="container"><div class="footer-grid">'
     + '<div class="footer-brand">'
-    + '<a href="' + href('#') + '" class="logo"><img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img"></a>'
+    + '<a href="' + href('#') + '" class="logo"><img src="' + logoSrc + '" alt="Cat\'s Meow Cat Rescue" class="logo-img" width="240" height="92"></a>'
     + '<p class="footer-tagline">Saving lives, one cat at a time.<br>Foster-based rescue in Milwaukie, Oregon.</p>'
     + '<div class="footer-social">'
     + '<a href="https://www.facebook.com/catsmeowcatrescue/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>'
@@ -415,8 +415,6 @@
     searchResults.innerHTML = html;
   });
   }
-  if ('requestIdleCallback' in window) requestIdleCallback(setupSearch, {timeout: 2000});
-  else setTimeout(setupSearch, 200);
   var searchToggle = document.getElementById('search-toggle');
   if (searchToggle) {
     searchToggle.addEventListener('click', function(){
@@ -428,6 +426,8 @@
   document.addEventListener('keydown', function(e){
     if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !document.getElementById('site-search')) {
       setupSearch();
+      var ev = new KeyboardEvent('keydown', {key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, bubbles: true});
+      document.dispatchEvent(ev);
     }
   });
 })();
