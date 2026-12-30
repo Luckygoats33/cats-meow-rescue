@@ -292,7 +292,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
       <!-- Fold 1: Adopt -->
       <div class="hero-fold" style="color:#fff">
         <img class="fold-bg" src="images/hero-fold-1.webp" alt="" loading="lazy" fetchpriority="low">
-        <img class="fold-cat fold-photo" src="images/fold-cat-1170986.webp" alt="Friendly cat looking at the camera" width="900" height="560" loading="lazy">
+        <img class="fold-cat fold-photo" src="images/fold-cat-1170986.webp" alt="Fluffy orange tabby cat looking at the camera" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Meet Your BFF</h2>
         <p>Adorable cats &amp; kittens waiting for their forever home. Find your perfect match!</p>
         <a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener" class="btn btn--pill">Apply to Adopt</a>
@@ -303,7 +303,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
       <!-- Fold 2: Donate -->
       <div class="hero-fold" style="color:#fff">
         <img class="fold-bg" src="images/hero-fold-2.webp" alt="" loading="lazy" fetchpriority="low">
-        <img class="fold-cat fold-photo" src="images/fold-kitten-7725961.webp" alt="Kitten held gently in someone's hands" width="900" height="560" loading="lazy">
+        <img class="fold-cat fold-photo" src="images/fold-kitten-7725961.webp" alt="Two orange kittens curled up together" width="900" height="560" loading="lazy">
         <h2 class="heading-md" style="font-size:1.35rem">Help the Kitties</h2>
         <p>Every dollar goes directly to medical care, food, and shelter for cats in need. Tax-deductible!</p>
         <a href="#help" class="btn btn--pill" data-donate-trigger>Donate Now</a>
@@ -359,7 +359,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
     <p class="body-lg reveal" style="max-width:40rem;margin-top:.75rem">That &ldquo;shot&rdquo; is literal, too: every cat receives age-appropriate vaccines before going home to their family.</p>
     <div class="wwd-grid">
       <div class="wwd-card reveal"><img class="wwd-photo" src="images/card-rescue-1056251.webp" alt="Stray cat being rescued" loading="lazy"><h3>Rescue</h3><p>We take in abandoned, surrendered, and stray cats from the Portland metro area, give them immediate care, and start age-appropriate vaccines before adoption.</p></div>
-      <div class="wwd-card reveal"><img class="wwd-photo" src="images/fold-kitten-7725961.webp" alt="Person holding a foster kitten" loading="lazy"><h3>Foster</h3><p>Every cat lives in a real home with a dedicated foster family. We provide all supplies and vet care.</p></div>
+      <div class="wwd-card reveal"><img class="wwd-photo" src="images/fold-kitten-7725961.webp" alt="Two orange kittens curled up together" loading="lazy"><h3>Foster</h3><p>Every cat lives in a real home with a dedicated foster family. We provide all supplies and vet care.</p></div>
       <div class="wwd-card reveal"><img class="wwd-photo" src="images/card-tnr-2194261.webp" alt="Community cat outdoors" loading="lazy"><h3>TNR</h3><p>Our Trap-Neuter-Return program humanely manages feral cat colonies through spay and neuter.</p></div>
       <div class="wwd-card reveal"><img class="wwd-photo" src="images/card-adopt-6001442.webp" alt="Happy cat being adopted" loading="lazy"><h3>Adopt</h3><p>We carefully match each cat to their perfect family &mdash; not first-come, first-served. It's about the right fit.</p></div>
     </div>
@@ -584,7 +584,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
         <div style="padding:1.25rem"><span style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#6F5208">Cat Health</span><h3 style="font-size:1.05rem;margin:.4rem 0;color:var(--ink)">FIV and FeLV: What Every Cat Owner Should Know</h3><p style="font-size:.82rem;color:var(--stone);line-height:1.5">These common conditions don't have to be a dealbreaker. Here's what the science says.</p></div>
       </a>
       <a href="/blog/foster-care-basics" class="blog-preview-card" style="background:var(--ground);border-radius:var(--radius);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s">
-        <img src="images/fold-kitten-7725961.webp" alt="Person fostering a kitten at home" loading="lazy" style="width:100%;height:180px;object-fit:cover">
+        <img src="images/fold-kitten-7725961.webp" alt="Two orange kittens curled up together" loading="lazy" style="width:100%;height:180px;object-fit:cover">
         <div style="padding:1.25rem"><span style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--pri)">Fostering</span><h3 style="font-size:1.05rem;margin:.4rem 0;color:var(--ink)">Foster Care 101: Everything You Need to Know</h3><p style="font-size:.82rem;color:var(--stone);line-height:1.5">We provide the supplies — you provide the love. Here's how fostering works at Cat's Meow.</p></div>
       </a>
     </div>
@@ -922,10 +922,33 @@ document.addEventListener('submit',function(e){
     var href=a.getAttribute('href')||'';
     return href.charAt(0)==='#'||a.hasAttribute('data-donate-trigger');
   }
+  function revealVisibleSections(){
+    var nodes=document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){
+      nodes.forEach(function(el){el.classList.add('is-visible')});
+      return;
+    }
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting)return;
+        entry.target.classList.add('is-visible');
+        obs.unobserve(entry.target);
+      });
+    },{threshold:0,rootMargin:'120px 0px 120px 0px'});
+    nodes.forEach(function(el){obs.observe(el)});
+  }
+  revealVisibleSections();
+  function loadOnIntent(){
+    loadComponents();
+    loadHome();
+  }
   document.addEventListener('pointerdown',function(e){
     loadComponents();
     if(needsHome(e))loadHome();
   },{capture:true,passive:true});
+  ['scroll','wheel','touchstart','pointermove'].forEach(function(evt){
+    window.addEventListener(evt, loadOnIntent, {once:true, passive:true});
+  });
   document.addEventListener('keydown',function(){loadComponents();loadHome()},{once:true});
   document.addEventListener('focusin',function(e){
     if(e.target&&e.target.closest&&e.target.closest('form'))loadHome();
@@ -942,8 +965,7 @@ document.addEventListener('submit',function(e){
     loadHome();
   }
   window.addEventListener('load',function(){
-    setTimeout(loadComponents,30000);
-    setTimeout(loadHome,30000);
+    setTimeout(function(){ loadComponents(); loadHome(); }, 30000);
   });
 })();
 </script>

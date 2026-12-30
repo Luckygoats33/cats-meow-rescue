@@ -577,8 +577,8 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 .product-cat{position:absolute;bottom:8px;right:8px;width:40px;opacity:.3}
 
 /* Animations */
-.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
-.reveal.is-visible{opacity:1;transform:translateY(0)}
+.reveal{opacity:1;transform:none}
+.reveal.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
   .hero::before,.hero::after{animation:none}
@@ -844,6 +844,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
   .back-to-top{width:44px;height:44px}
   .footer-social a{width:44px;height:44px}
   .footer-col a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+  .footer-col a[href="/blog"],.footer-col a[href="/faq"]{min-width:44px;padding-right:.65rem}
   .body-lg,.section p,.hero-fold p{font-size:16px}
 }
 @media(max-width:640px){

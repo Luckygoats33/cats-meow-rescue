@@ -217,6 +217,7 @@ main:focus{outline:none}
   .back-to-top{bottom:calc(96px + env(safe-area-inset-bottom, 0px));right:1rem;width:44px;height:44px}
   .footer-social a{width:44px;height:44px}
   .footer-col a{display:inline-flex;align-items:center;min-height:44px}
+  .footer-col a[href="/blog"],.footer-col a[href="/faq"],.footer-col a[href$="/blog"],.footer-col a[href$="/faq"]{min-width:44px;padding-right:.65rem}
   .mobile-nav nav .mobile-group-panel a{min-height:44px}
   body{padding-bottom:calc(78px + env(safe-area-inset-bottom, 0px))}
   .footer-grid{grid-template-columns:1fr 1fr;gap:1.5rem}
