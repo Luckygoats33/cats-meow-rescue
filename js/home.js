@@ -1,13 +1,91 @@
-/* FormSubmit destinations. FORM_TEST_MODE sends every form to the test inbox.
-   Set FORM_TEST_MODE to false to restore real routing:
-   Adoption Inquiry -> cmcr.applications@gmail.com
-   everything else, including both newsletter forms -> catsmeowcatrescue@gmail.com */
-var FORM_TEST_MODE=true;
-var FORMSUBMIT_TEST_URL='https://formsubmit.co/ajax/will@supportwellnessglobal.com';
-var FORMSUBMIT_URL='https://formsubmit.co/ajax/catsmeowcatrescue@gmail.com';
-var FORMSUBMIT_APPLICATIONS_URL='https://formsubmit.co/ajax/cmcr.applications@gmail.com';
-function formSubmitDestination(realUrl){
-  return FORM_TEST_MODE?FORMSUBMIT_TEST_URL:(realUrl||FORMSUBMIT_URL);
+function sendToRescue(payload, form){
+  var ready=window.cmcrSubmit?Promise.resolve():(window.cmcrLoadForm?window.cmcrLoadForm():Promise.reject(new Error('Form helper missing')));
+  return ready.then(function(){return window.cmcrSubmit(payload, form)}).then(function(r){
+    return r.text().then(function(text){
+      var data={};
+      try{data=JSON.parse(text)}catch(err){data={message:text}}
+      if(!r.ok || data.success!==true){
+        throw new Error(data.message||('Send failed ('+r.status+')'));
+      }
+      return data;
+    });
+  });
+}
+function formErrorMessage(err, fallback){
+  var msg=err&&err.message?String(err.message).trim():'';
+  if(msg && msg.indexOf('Send failed')!==0)return msg;
+  return fallback;
+}
+var cmcrScrollLocks=0;
+window.cmcrLockScroll=function(){
+  cmcrScrollLocks++;
+  document.body.style.overflow='hidden';
+};
+window.cmcrUnlockScroll=function(){
+  cmcrScrollLocks=Math.max(0,cmcrScrollLocks-1);
+  if(!cmcrScrollLocks)document.body.style.overflow='';
+};
+window.cmcrUiBusy=function(){
+  var donate=document.getElementById('donate-modal');
+  if(donate&&donate.classList.contains('is-open'))return true;
+  var nl=document.getElementById('nl-overlay');
+  if(nl&&(nl.classList.contains('show')||nl.style.display==='flex'))return true;
+  var nav=document.getElementById('mobile-nav');
+  if(nav&&nav.classList.contains('is-open'))return true;
+  var search=document.getElementById('site-search');
+  if(search&&search.classList.contains('is-open'))return true;
+  var active=document.activeElement;
+  if(active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))return true;
+  return false;
+};
+function headerOffset(){
+  var header=document.getElementById('site-header');
+  return (header?header.offsetHeight:72)+12;
+}
+function revealForScroll(target){
+  var node=target;
+  while(node&&node!==document.body){
+    if(node.classList){
+      node.classList.add('is-visible');
+      node.style.contentVisibility='visible';
+    }
+    node=node.parentElement;
+  }
+}
+function scrollToHash(id,smooth){
+  if(!id||id==='#')return false;
+  var target=document.querySelector(id);
+  if(!target)return false;
+  revealForScroll(target);
+  document.querySelectorAll('main > section, .section, .mission').forEach(function(section){
+    section.style.contentVisibility='visible';
+  });
+  function jump(behavior){
+    var top=target.getBoundingClientRect().top+window.pageYOffset-headerOffset();
+    window.scrollTo({top:Math.max(0,top),behavior:behavior||'auto'});
+  }
+  jump('auto');
+  var tries=0;
+  function settle(){
+    tries++;
+    var delta=Math.abs(target.getBoundingClientRect().top-headerOffset());
+    if(delta>8&&tries<30){
+      jump('auto');
+      requestAnimationFrame(settle);
+    }
+  }
+  requestAnimationFrame(settle);
+  setTimeout(function(){jump('auto')},400);
+  setTimeout(function(){jump('auto')},1200);
+  return true;
+}
+function handleIncomingHash(){
+  var params=new URLSearchParams(location.search);
+  if(params.get('donate')==='1'&&typeof window.openDonate==='function'){
+    window.openDonate();
+    return;
+  }
+  if(location.hash)scrollToHash(location.hash,false);
 }
 
 (function(){
@@ -127,22 +205,6 @@ function validateStep(stepEl){
   }
   return true;
 }
-function sendToRescue(payload, url){
-  return fetch(formSubmitDestination(url),{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify(payload)
-  }).then(function(r){
-    return r.text().then(function(text){
-      var data={};
-      try{data=JSON.parse(text)}catch(err){data={message:text}}
-      if(!r.ok || data.success===false || data.success==='false'){
-        throw new Error(data.message||('Send failed ('+r.status+')'));
-      }
-      return data;
-    });
-  });
-}
 function collectAdoptPayload(){
   return {
     name:fieldVal('f-name'),
@@ -161,8 +223,7 @@ function collectAdoptPayload(){
     experience:fieldVal('f-exp'),
     vet:fieldVal('f-vet'),
     why:fieldVal('f-why'),
-    _replyto:fieldVal('f-email'),
-    _subject:'Adoption Application — '+fieldVal('f-name')
+    _honey:fieldVal('f-company')
   };
 }
 var totalSteps=4,currentStep=0;
@@ -195,14 +256,15 @@ function submitAdoptForm(){
   if(!validateStep(step))return;
   var btn=document.getElementById('btn-submit');
   var payload=collectAdoptPayload();
+  if(payload._honey)return;
   btn.disabled=true;
   var prev=btn.textContent;
   btn.textContent='Sending...';
-  sendToRescue(payload).then(function(){
+  sendToRescue(payload, document.getElementById('adopt-form')).then(function(){
     goToAdoptStep(4);
     launchConfetti();
-  }).catch(function(){
-    showFormError('adopt-error','We could not send your application. Please try again or email catsmeowcatrescue@gmail.com.');
+  }).catch(function(err){
+    showFormError('adopt-error', formErrorMessage(err, 'We could not send your application. Please try again or email catsmeowcatrescue@gmail.com.'));
     btn.disabled=false;
     btn.textContent=prev;
   });
@@ -237,21 +299,18 @@ document.getElementById('contact-form').addEventListener('submit',function(e){
     email:fieldVal('c-email'),
     subject:fieldVal('c-subject'),
     message:fieldVal('c-message'),
-    _replyto:fieldVal('c-email'),
-    _subject:fieldVal('c-subject'),
     _honey:fieldVal('c-company')
   };
   if(payload._honey){return}
   btn.disabled=true;
   var prev=btn.textContent;
   btn.textContent='Sending...';
-  var destination=payload.subject==='Adoption Inquiry'?FORMSUBMIT_APPLICATIONS_URL:FORMSUBMIT_URL;
-  sendToRescue(payload, destination).then(function(){
+  sendToRescue(payload, form).then(function(){
     form.hidden=true;
     var ok=document.getElementById('contact-success');
     if(ok)ok.hidden=false;
-  }).catch(function(){
-    showFormError('contact-error','We could not send your message. Please try again or email catsmeowcatrescue@gmail.com.');
+  }).catch(function(err){
+    showFormError('contact-error', formErrorMessage(err, 'We could not send your message. Please try again or email catsmeowcatrescue@gmail.com.'));
     btn.disabled=false;
     btn.textContent=prev;
   });
@@ -274,10 +333,10 @@ if(pageNl){
     btn.disabled=true;
     var prev=btn.textContent;
     btn.textContent='Sending...';
-    sendToRescue({email:email,age_confirmed:'13 or older',_honey:honey,_subject:'New Newsletter Subscriber - Cat\'s Meow Website!'}).then(function(){
+    sendToRescue({email:email,age_confirmed:'13 or older',_honey:honey}, pageNl).then(function(){
       btn.textContent='Subscribed!';
-    }).catch(function(){
-      showFormError('page-nl-error','We could not subscribe you. Please try again or email catsmeowcatrescue@gmail.com.');
+    }).catch(function(err){
+      showFormError('page-nl-error', formErrorMessage(err, 'We could not subscribe you. Please try again or email catsmeowcatrescue@gmail.com.'));
       btn.disabled=false;
       btn.textContent=prev;
     });
@@ -364,6 +423,26 @@ attachDonateTriggers();
 window.addEventListener('DOMContentLoaded',attachDonateTriggers);
 
 /* ── Confetti Celebration ── */
+/* ── Forms on the old GitHub copy ──
+   catsmeowcatrescue.com sends its forms through its own service. That service does not accept
+   the github.io address, so here each form opens the visitor's email app with the message filled in. */
+if(/\.github\.io$/.test(location.hostname)){
+  window.cmcrSubmit=function(payload, form){
+    var adoption=(form&&form.id==='adopt-form')||payload.subject==='Adoption Inquiry';
+    var to=adoption?'cmcr.applications@gmail.com':'catsmeowcatrescue@gmail.com';
+    var newsletter=form&&/nl-form$/.test(form.id);
+    var subject=newsletter?'Newsletter signup':(payload.subject||'Adoption Inquiry');
+    var body=Object.keys(payload).filter(function(k){return k.charAt(0)!=='_'&&payload[k]}).map(function(k){return k.replace(/_/g,' ')+': '+payload[k]}).join('\r\n');
+    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    return Promise.reject(new Error('Your email app should open with this message ready. Press Send there to finish. If nothing opened, email '+to+'.'));
+  };
+  (function(){
+    var form=document.getElementById('nl-form');
+    if(!form||document.getElementById('nl-error'))return;
+    var p=document.createElement('p');p.className='form-error';p.id='nl-error';p.setAttribute('role','alert');form.appendChild(p);
+  })();
+}
+
 function launchConfetti(){
   var stage=document.createElement('div');
   stage.className='confetti-stage';
@@ -488,20 +567,22 @@ function launchConfetti(){
     }
     var body=document.getElementById('nl-body');
     var btn=body.querySelector('.nl-submit');
+    var errEl=document.getElementById('nl-error');
+    if(errEl){errEl.textContent='';errEl.classList.remove('is-visible')}
     btn.textContent='Sending...';
     btn.disabled=true;
 
-    fetch(formSubmitDestination(FORMSUBMIT_URL),{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({email:email,age_confirmed:'13 or older',_honey:honey,_subject:'New Newsletter Subscriber - Cat\'s Meow Website!'})
-    }).then(function(r){return r.json()}).then(function(){
+    sendToRescue({email:email,age_confirmed:'13 or older',_honey:honey}, document.getElementById('nl-form')).then(function(){
       body.innerHTML='<div class="nl-ok"><span class="nl-ok-icon">😻</span><h4>Purr-fect!</h4><p>You\'re officially part of the clowder!<br>Check your inbox for a welcome mew-sage.</p></div>';
       localStorage.setItem('cmcr_newsletter','subscribed');
       setTimeout(window.closeNewsletter,3500);
-    }).catch(function(){
-      window.location.href='mailto:catsmeowcatrescue@gmail.com?subject=Newsletter+Signup&body=Please+add+me+to+your+newsletter!+Email:+'+encodeURIComponent(email);
-      localStorage.setItem('cmcr_newsletter','subscribed');
+    }).catch(function(err){
+      if(errEl){
+        errEl.textContent=formErrorMessage(err, 'We could not subscribe you. Please try again or email catsmeowcatrescue@gmail.com.');
+        errEl.classList.add('is-visible');
+      }
+      btn.disabled=false;
+      btn.textContent='Subscribe Meow! 🐱';
     });
     return false;
   };
