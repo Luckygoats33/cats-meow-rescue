@@ -2,7 +2,7 @@
    Set FORM_TEST_MODE to false to restore real routing:
    Adoption Inquiry -> cmcr.applications@gmail.com
    everything else, including both newsletter forms -> catsmeowcatrescue@gmail.com */
-var FORM_TEST_MODE=true;
+var FORM_TEST_MODE=false;
 var FORMSUBMIT_TEST_URL='https://formsubmit.co/ajax/will@supportwellnessglobal.com';
 var FORMSUBMIT_URL='https://formsubmit.co/ajax/catsmeowcatrescue@gmail.com';
 var FORMSUBMIT_APPLICATIONS_URL='https://formsubmit.co/ajax/cmcr.applications@gmail.com';
