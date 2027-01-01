@@ -35,26 +35,18 @@
   font-weight:700;line-height:1.05;color:#FFF9F2;margin:0;
 }
 .zm-hero p{margin:.05rem 0 0;color:#FFF9F2;opacity:1;font-size:.8rem}
-.zm-wrap{
-  width:calc(100% - .7rem);
-  margin:.28rem auto 0;
-}
+.zm-wrap{width:calc(100% - .7rem);margin:.28rem auto 0}
 .zm-frame{
-  position:relative;
-  width:100%;
-  height:calc(100dvh - 8.55rem);
-  min-height:280px;
-  margin-inline:auto;
-  background:#2A1A12;border-radius:14px;overflow:hidden;
-  border:1px solid #E8DDD2;box-shadow:0 12px 28px rgba(45,24,16,.12);
-  touch-action:none;
+  position:relative;width:100%;height:calc(100dvh - 8.55rem);min-height:280px;
+  margin-inline:auto;background:#C99562;border-radius:14px;overflow:hidden;
+  border:1px solid #E8DDD2;box-shadow:0 12px 28px rgba(45,24,16,.12);touch-action:none;
 }
 .zm-frame canvas{width:100%;height:100%;display:block;touch-action:none}
+.zm-frame canvas[hidden]{display:none !important}
 .zm-frame canvas:focus-visible{outline:3px solid #D4A017;outline-offset:-4px}
 .zm-hud{
   position:absolute;left:.45rem;right:.45rem;top:.45rem;z-index:2;
-  display:flex;justify-content:space-between;align-items:center;gap:.4rem;
-  pointer-events:none;
+  display:flex;justify-content:space-between;align-items:center;gap:.4rem;pointer-events:none;
 }
 .zm-hud[hidden]{display:none !important}
 .zm-pill{
@@ -66,8 +58,7 @@
 .zm-help,.zm-view{
   pointer-events:auto;min-width:44px;height:44px;border-radius:999px;
   background:#FFF9F2;color:#2D1810;border:2px solid #B22222;
-  font-family:'Fredoka',var(--serif);font-weight:700;font-size:1.05rem;
-  padding:0 .7rem;
+  font-family:'Fredoka',var(--serif);font-weight:700;font-size:1.05rem;padding:0 .7rem;
 }
 .zm-help{width:44px;padding:0;font-size:1.2rem;border-radius:50%}
 .zm-help:focus-visible,.zm-view:focus-visible,.zm-card .btn:focus-visible,.zm-card a:focus-visible,.zm-jump:focus-visible,.zm-stick:focus-visible{
@@ -94,14 +85,20 @@
 .zm-card a.btn{margin-top:.4rem}
 .zm-touch{
   display:none;position:absolute;left:0;right:0;bottom:0;z-index:3;
-  padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom,0px));
-  pointer-events:none;
+  padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom,0px));pointer-events:none;
 }
 .zm-touch.is-on{display:flex;justify-content:space-between;align-items:flex-end}
+.zm-touch[hidden],.zm-frame.is-fallback .zm-touch{display:none !important}
+.zm-touch-hint{
+  display:none;position:absolute;left:50%;bottom:7.4rem;transform:translateX(-50%);
+  z-index:3;background:#FFF9F2;color:#2D1810;border-radius:999px;padding:.28rem .7rem;
+  font-size:.78rem;font-weight:800;pointer-events:none;
+}
+.zm-frame.is-touch .zm-touch-hint{display:block}
+.zm-frame.is-fallback .zm-touch-hint{display:none !important}
 .zm-stick{
   pointer-events:auto;width:118px;height:118px;border-radius:50%;
-  background:rgba(255,249,242,.82);border:2px solid #2D1810;
-  position:relative;touch-action:none;
+  background:rgba(255,249,242,.82);border:2px solid #2D1810;position:relative;touch-action:none;
 }
 .zm-knob{
   position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
@@ -114,19 +111,21 @@
   box-shadow:0 4px 0 #8B1A1A;touch-action:none;
 }
 .zm-fallback{
-  display:none;padding:1.2rem 1rem;color:#2D1810;background:#FFF9F2;height:100%;
-  overflow:auto;
+  display:none;padding:1.2rem 1rem;color:#2D1810;background:#FFF9F2;height:100%;overflow:auto;
 }
 .zm-fallback.is-on{display:block}
+.zm-fallback[hidden]{display:none !important}
 .zm-fallback h2{font-family:'Fredoka',var(--serif);margin:0 0 .4rem}
 .zm-fallback p,.zm-fallback li{color:#2D1810;line-height:1.45}
-.zm-fallback a{color:#B22222;font-weight:700}
+.zm-fallback a{color:#B22222;font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:.2rem 0}
+.zm-fallback li{margin:.1rem 0}
 .zm-how,.zm-note{width:min(42rem,calc(100% - 2rem));margin:1rem auto 0}
 .zm-how h2{font-family:'Fredoka',var(--serif);font-size:1.3rem;margin-bottom:.4rem}
 .zm-how ol{padding-left:1.2rem;color:var(--stone);line-height:1.55}
 .zm-note{color:var(--stone);font-size:.88rem;line-height:1.5;margin-bottom:2.2rem}
 .zm-note a,.zm-how a,.zm-card a{color:#B22222;font-weight:700}
 .zm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.zm-touch-only{display:none}
 @media (prefers-color-scheme:dark){
   .zm-note a,.zm-how a{color:#F3D48A}
   .zm-how h2{color:#F5EDE7}
@@ -147,8 +146,10 @@
   .zm-card{padding:.7rem}
   .zm-view{font-size:.82rem;padding:0 .55rem}
 }
-@media (pointer:coarse), (max-width:600px){
+@media (pointer:coarse){
   .zm-touch{display:flex;justify-content:space-between;align-items:flex-end}
+  .zm-touch-only{display:list-item}
+  .zm-desk-only{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .zm-frame{scroll-behavior:auto}
@@ -176,14 +177,15 @@
           <button type="button" class="zm-help" id="zm-help" aria-label="How to play">?</button>
         </div>
       </div>
-      <div class="zm-touch" id="zm-touch">
+      <div class="zm-touch" id="zm-touch" hidden>
         <div class="zm-stick" id="zm-stick" role="application" aria-label="Move stick. Drag to walk.">
           <div class="zm-knob" id="zm-knob"></div>
         </div>
         <button type="button" class="zm-jump" id="zm-jump">Jump</button>
       </div>
+      <p class="zm-touch-hint" id="zm-touch-hint">Left stick moves. Jump hops up.</p>
       <div class="zm-overlay" id="zm-overlay"></div>
-      <div class="zm-fallback" id="zm-fallback">
+      <div class="zm-fallback" id="zm-fallback" hidden>
         <h2>This browser cannot show the 3D rooms</h2>
         <p>Zoomies needs WebGL. You can still play the other games, or come back in a browser that supports 3D.</p>
         <ul>
@@ -194,13 +196,14 @@
       </div>
     </div>
   </div>
-  <p id="zm-instructions" class="zm-sr">Collect all 3 toys to unlock the door. WASD or the arrow keys move the cat. Drag the mouse or use left and right arrows to turn the camera. Space jumps. On a phone, use the left stick and the Jump button, or tap the floor to walk there. The vacuum, slippery floor, and sleeping dog send you back to the start of the room.</p>
+  <p id="zm-instructions" class="zm-sr">Collect all 3 toys to unlock the door. WASD or the arrow keys move the cat relative to the camera. Drag the mouse or press Q and E to turn. Space jumps. On a phone, use the left stick and the Jump button, or tap the floor to walk there. The vacuum and sleeping dog send you back to the start. The slippery floor slows you down.</p>
   <section class="zm-how" aria-labelledby="zm-how-title">
     <h2 id="zm-how-title">How to play</h2>
     <ol>
       <li><strong>Collect all 3 toys</strong> to unlock the glowing door.</li>
-      <li><strong>Avoid the hazards.</strong> The vacuum, slippery floor, and sleeping dog send you back to the start. Jump onto furniture for a shortcut.</li>
-      <li><strong>Move and look.</strong> WASD or arrows to move, drag or left and right to turn, Space to jump. Chase the laser dot for a zoomies boost.</li>
+      <li><strong>Watch the hazards.</strong> The vacuum and sleeping dog send you back to the start. The shiny kitchen floor is slippery and slows you down. Jump onto furniture for a shortcut.</li>
+      <li class="zm-desk-only"><strong>Move and look.</strong> WASD or arrows move, drag or Q and E turn, Space jumps. Chase the laser dot for a zoomies boost.</li>
+      <li class="zm-touch-only"><strong>Move and look.</strong> Use the left stick to move and the Jump button to hop. Drag to turn. Chase the laser dot for a zoomies boost.</li>
     </ol>
   </section>
   <p class="zm-note">Cat's Meow Cat Rescue is a foster-based 501(c)(3) in Milwaukie and the Portland metro. This game is only for fun — it does not take applications or gifts. When you want the real thing: <a href="/#cats">adopt a real cat</a> or <a href="/#help">donate</a>.</p>
