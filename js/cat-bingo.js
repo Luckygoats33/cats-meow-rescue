@@ -120,6 +120,13 @@
   var jobs = [];
   var jobTimer = 0;
   var jobPausedAt = 0;
+  var pauseUser = false;
+  var pauseHidden = false;
+  var autoWanted = false;
+  var startEndsAt = 0;
+  var startLeftMs = 0;
+  var startFrozen = false;
+  var startFinishPending = false;
   var feed = [];
   var lastAwayAnnounce = '';
   var simMode = false;
@@ -594,7 +601,7 @@
   function processJobs(until) {
     var job, opp;
     var claimed = [];
-    if (won || (gamePaused && !simMode)) return;
+    if (won || ((pauseActive() || gamePaused) && !simMode)) return;
     jobs.sort(function (a, b) { return a.at - b.at; });
     while (jobs.length && jobs[0].at <= until) {
       job = jobs.shift();
@@ -627,7 +634,7 @@
       window.clearTimeout(jobTimer);
       jobTimer = 0;
     }
-    if (simMode || won || gamePaused || !jobs.length || document.hidden) return;
+    if (simMode || won || pauseActive() || gamePaused || !jobs.length || document.hidden) return;
     soon = nextJobTime();
     wait = Math.max(0, soon - Date.now());
     jobTimer = window.setTimeout(function () {
@@ -636,18 +643,24 @@
     }, wait);
   }
 
+  function pauseActive() {
+    return pauseUser || pauseHidden;
+  }
+
   function pauseJobs() {
     if (simMode) return;
     if (jobTimer) {
       window.clearTimeout(jobTimer);
       jobTimer = 0;
     }
-    jobPausedAt = Date.now();
+    if (!jobPausedAt) jobPausedAt = Date.now();
   }
 
   function resumeJobs() {
     var delta, i;
-    if (simMode || !jobPausedAt) {
+    if (simMode) return;
+    if (pauseActive()) return;
+    if (!jobPausedAt) {
       armJobTimer();
       return;
     }
@@ -658,6 +671,58 @@
       if (opponents[i].claimAt) opponents[i].claimAt += delta;
     }
     armJobTimer();
+  }
+
+  function freezeStartCountdown() {
+    if (!startActive || startFrozen) return;
+    startLeftMs = Math.max(0, startEndsAt - Date.now());
+    startFrozen = true;
+    clearStartTimer();
+  }
+
+  function resumeStartCountdown() {
+    if (!startActive || !startFrozen || pauseActive()) return;
+    startFrozen = false;
+    startEndsAt = Date.now() + startLeftMs;
+    startTimer = window.setTimeout(startFinishPending ? finishStartCountdown : showStartStep, startLeftMs);
+  }
+
+  function capturePauseClock() {
+    if (jobPausedAt) return;
+    pauseJobs();
+    freezeNextCountdown();
+    freezeStartCountdown();
+    clearAutoTimer();
+    speechWaiters = [];
+  }
+
+  function restorePauseClock() {
+    if (pauseActive()) return;
+    resumeJobs();
+    resumeStartCountdown();
+    if (startFinishPending && !startActive) {
+      startFinishPending = false;
+    }
+    if (autoWanted && !won && !startActive && gameReady) {
+      autoPlaying = true;
+      updateAutoBtn();
+      if (nextActive && nextFrozen) {
+        beginNextCountdown(nextLeftMs || autoSpeed);
+      } else if (called.length && !nextActive) {
+        scheduleAuto();
+      }
+    }
+  }
+
+  function claimLeftMs() {
+    var i, left, bestLeft = 0;
+    var now = jobPausedAt || Date.now();
+    for (i = 0; i < jobs.length; i++) {
+      if (jobs[i].type !== 'claim') continue;
+      left = Math.max(0, jobs[i].at - now);
+      if (!bestLeft || left < bestLeft) bestLeft = left;
+    }
+    return bestLeft;
   }
 
   function scheduleOpponentMarks(n) {
@@ -1015,19 +1080,33 @@
     startStep = 0;
     startMode = '';
     startSkipBtn = null;
+    startFrozen = false;
+    startFinishPending = false;
+    startLeftMs = 0;
+    startEndsAt = 0;
     clearStartTimer();
     if (startEl) startEl.hidden = true;
   }
 
   function finishStartCountdown() {
     var mode = startMode;
+    if (pauseActive() || document.hidden) {
+      startFinishPending = true;
+      startFrozen = true;
+      startLeftMs = 0;
+      return;
+    }
+    startFinishPending = false;
+    startFrozen = false;
     hideStartCountdown();
     cancelSpeech(false);
     announce('Go!');
     if (mode === 'auto') {
+      autoWanted = true;
       autoPlaying = true;
       updateAutoBtn();
       callNext();
+      if (autoPlaying && !won && !nextActive) scheduleAuto();
     } else {
       callNext();
     }
@@ -1036,17 +1115,24 @@
   function showStartStep() {
     var labels = ['3', '2', '1', 'Go!'];
     var label;
-    if (!startActive) return;
+    var waitMs;
+    if (!startActive || pauseActive()) return;
     label = labels[startStep] || 'Go!';
     if (startNumEl) startNumEl.textContent = label;
     playTick(false);
     speakText(label === 'Go!' ? 'Go' : label);
     if (startStep >= 3) {
-      startTimer = window.setTimeout(finishStartCountdown, 700);
+      startFinishPending = true;
+      waitMs = 700;
+      startEndsAt = Date.now() + waitMs;
+      startTimer = window.setTimeout(finishStartCountdown, waitMs);
       return;
     }
+    startFinishPending = false;
     startStep += 1;
-    startTimer = window.setTimeout(showStartStep, 1000);
+    waitMs = 1000;
+    startEndsAt = Date.now() + waitMs;
+    startTimer = window.setTimeout(showStartStep, waitMs);
   }
 
   function beginStartCountdown(mode, btn) {
@@ -1056,6 +1142,9 @@
     startMode = mode;
     startSkipBtn = btn || null;
     startStep = 0;
+    startFrozen = false;
+    startFinishPending = false;
+    startLeftMs = 0;
     if (startEl) startEl.hidden = false;
     announce('Countdown starting.');
     showStartStep();
@@ -1068,26 +1157,41 @@
 
   function pauseAuto() {
     autoPlaying = false;
-    freezeNextCountdown();
+    autoWanted = false;
     pausedSpeed = autoSpeed;
-    clearAutoTimer();
-    speechWaiters = [];
+    pauseUser = true;
     gamePaused = true;
-    pauseJobs();
+    capturePauseClock();
     updateAutoBtn();
   }
 
   function resumePlay() {
-    if (!gamePaused) return;
-    gamePaused = false;
-    if (!document.hidden) resumeJobs();
+    if (!pauseUser && !gamePaused) return;
+    pauseUser = false;
+    gamePaused = pauseActive();
+    if (!pauseActive()) restorePauseClock();
+  }
+
+  function pauseForHidden() {
+    pauseHidden = true;
+    gamePaused = true;
+    if (autoPlaying || (startActive && startMode === 'auto')) autoWanted = true;
+    autoPlaying = false;
+    capturePauseClock();
+    updateAutoBtn();
+  }
+
+  function resumeFromHidden() {
+    pauseHidden = false;
+    gamePaused = pauseActive();
+    if (!pauseActive()) restorePauseClock();
   }
 
   function scheduleAuto() {
     clearAutoTimer();
-    if (!autoPlaying || won || document.hidden) return;
+    if (!autoPlaying || won || pauseActive() || document.hidden) return;
     whenSpeechDone(function () {
-      if (!autoPlaying || won || document.hidden) return;
+      if (!autoPlaying || won || pauseActive() || document.hidden) return;
       beginNextCountdown(autoSpeed);
     });
   }
@@ -1100,6 +1204,7 @@
       return;
     }
     resumePlay();
+    autoWanted = true;
     autoPlaying = true;
     updateAutoBtn();
     if (nextActive && nextFrozen) {
@@ -1302,7 +1407,12 @@
     hideStartCountdown();
     cancelSpeech(false);
     clearJobs();
-    gamePaused = false;
+    pauseUser = false;
+    pauseHidden = !!document.hidden;
+    gamePaused = pauseActive();
+    autoWanted = false;
+    startFrozen = false;
+    startFinishPending = false;
     humanClaimAt = 0;
     tableFrozen = false;
     dealCard();
@@ -1548,9 +1658,9 @@
     });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
-        pauseAuto();
-      } else if (!gamePaused) {
-        resumeJobs();
+        pauseForHidden();
+      } else {
+        resumeFromHidden();
       }
     });
     winPanel.addEventListener('keydown', function (e) { trapFocus(winPanel, e); });
@@ -1652,6 +1762,11 @@
           gameReady: gameReady,
           winner: winnerInfo,
           paused: gamePaused,
+          pauseUser: pauseUser,
+          pauseHidden: pauseHidden,
+          autoWanted: autoWanted,
+          claimLeftMs: claimLeftMs(),
+          startFrozen: startFrozen,
           feed: feed.slice(),
           opponentSnap: opponents.map(function (opp) {
             return { name: opp.name, away: opp.away, bingo: opp.bingo, mask: opp.mask, missed: opp.missed.length, claimAt: opp.claimAt };
