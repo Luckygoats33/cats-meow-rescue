@@ -1,0 +1,23 @@
+# Legacy Wix URLs from https://www.catsmeowcatrescue.com/pages-sitemap.xml
+# Destinations use the extensionless Cloudflare Pages URLs that return 200.
+/available-cats-and-kittens /#cats 301
+/available-cats-and-kittens/ /#cats 301
+/finding-your-lost-cat /faq 301
+/finding-your-lost-cat/ /faq 301
+/feral-cat-colonies /blog/tnr-programs-portland-oregon 301
+/feral-cat-colonies/ /blog/tnr-programs-portland-oregon 301
+/adoption-events /#events 301
+/adoption-events/ /#events 301
+/contact-us-volunteer /?subject=Volunteering#contact-us 301
+/contact-us-volunteer/ /?subject=Volunteering#contact-us 301
+/fundraisers /#help 301
+/fundraisers/ /#help 301
+/i-found-a-stray /faq 301
+/i-found-a-stray/ /faq 301
+/resources /faq 301
+/resources/ /faq 301
+/foster-program /#foster 301
+/foster-program/ /#foster 301
+
+# /blog.html is the listing page; /blog/ is the article directory.
+/blog/ /blog 301

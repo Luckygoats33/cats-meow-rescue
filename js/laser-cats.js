@@ -14,7 +14,7 @@
   var IMPACT_J = 180;
   var IMPACT_SCALE = 0.1;
   var ADOPT = 'https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT';
-  var DONATE = 'index.html#help';
+  var DONATE = '/#help';
   var FOSTER = 'https://app.sparkie.io/application?m=CAT_FOSTER&t=5fab11fbb83c8e002ea3b873';
   var NAMES = ['Pepper', 'Nori', 'Bean', 'Soot'];
   var COATS = ['#E2873A', '#B7B3AE', '#F3D7B5', '#3C2C2A'];

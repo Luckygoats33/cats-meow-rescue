@@ -3,17 +3,23 @@
    All pages reference this file. Changes here update every page. */
 
 (function(){
-  var isIndex = location.pathname.endsWith('index.html') || location.pathname.endsWith('/cats-meow-rescue/') || location.pathname === '/';
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  var isIndex = path === '/' || path === '/index' || path === '/index.html';
   var isSubdir = location.pathname.includes('/blog/');
   var prefix = isSubdir ? '../' : '';
+  function prettyPage(anchor) {
+    if (anchor === 'index.html' || anchor === '/') return '/';
+    if (anchor === 'game/' || anchor === 'game/index.html') return '/game/';
+    return '/' + String(anchor).replace(/\.html$/, '');
+  }
   function href(anchor) {
-    if (anchor.startsWith('#')) return isIndex ? anchor : prefix + 'index.html' + anchor;
+    if (anchor.startsWith('#')) return isIndex ? anchor : '/' + anchor;
     if (anchor.startsWith('http')) return anchor;
-    return prefix + anchor;
+    return prettyPage(anchor);
   }
   function contactHref(hash, subject) {
     if (isIndex) return hash;
-    return prefix + 'index.html?subject=' + encodeURIComponent(subject) + hash;
+    return '/?subject=' + encodeURIComponent(subject) + hash;
   }
   var fosterApp = 'https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_FOSTER';
   var adoptApp = 'https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT';
@@ -57,6 +63,7 @@
     + '<a href="' + href('#contact-us') + '">Contact</a>'
     + '</nav>'
     + '<a href="' + href('#help') + '" class="btn btn--rose btn--sm btn--pill header-cta">Donate</a>'
+    + '<a href="tel:+15038506363" class="header-phone" aria-label="Call (503) 850-6363"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="header-phone-num">(503) 850-6363</span></a>'
     + '<button class="search-toggle" id="search-toggle" aria-label="Search site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>'
     + '<button class="cart-toggle is-dormant" id="cart-toggle" hidden style="display:none" aria-label="Shopping cart"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span class="cart-badge" id="cart-badge">0</span></button>'
     + '<button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>'
@@ -70,6 +77,7 @@
     + '<a href="' + href('shop.html') + '" class="is-dormant" hidden style="display:none">Shop</a>'
     + mobileGroup('Learn', learnItems)
     + '<a href="' + href('#contact-us') + '">Contact</a>'
+    + '<a href="tel:+15038506363" class="mobile-phone">(503) 850-6363</a>'
     + '</nav></div>';
 
   // === FOOTER ===
@@ -132,7 +140,7 @@
   if (!document.querySelector('.skip-link')) {
     skipLinkHTML = '<a href="#main" class="skip-link" style="position:absolute;top:-100%;left:1rem;padding:.5rem 1rem;background:var(--pri,#B22222);color:#fff;border-radius:8px;z-index:500;font-size:.85rem;font-weight:600" onfocus="this.style.top=\'1rem\'" onblur="this.style.top=\'-100%\'">Skip to content</a>';
   }
-  if (headerMount) {
+  if (headerMount && !document.getElementById('site-header')) {
     headerMount.outerHTML = skipLinkHTML + headerHTML + mobileNavHTML;
   }
   var mainEl = document.getElementById('main') || document.querySelector('main');
@@ -155,7 +163,7 @@
   if (!mainEl.hasAttribute('tabindex')) mainEl.setAttribute('tabindex', '-1');
   var skipEl = document.querySelector('a.skip-link');
   if (skipEl) skipEl.setAttribute('href', '#' + mainEl.id);
-  if (footerMount) {
+  if (footerMount && !document.querySelector('.site-footer')) {
     footerMount.outerHTML = footerHTML + stickyBarHTML;
   }
 
@@ -289,7 +297,7 @@
     + '.search-icon{width:20px;height:20px;flex-shrink:0;opacity:.4}'
     + '.search-input{flex:1;border:none;outline:none;font-size:1.1rem;font-family:inherit;background:transparent;color:var(--ink,#2D1810);padding:.25rem 0}'
     + '.search-input::placeholder{color:var(--stone,#746758);opacity:.6}'
-    + '.search-close{width:32px;height:32px;display:grid;place-items:center;font-size:1.5rem;border-radius:50%;border:none;background:transparent;color:var(--stone,#746758);cursor:pointer;transition:background .15s}'
+    + '.search-close{width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;font-size:1.5rem;border-radius:50%;border:none;background:transparent;color:var(--stone,#746758);cursor:pointer;transition:background .15s}'
     + '.search-close:hover{background:var(--mist,#E8DDD2)}'
     + '.search-results{flex:1;overflow-y:auto;padding:.5rem}'
     + '.search-hint{text-align:center;padding:2rem 1rem;color:var(--stone,#746758);font-size:.9rem}'
@@ -396,31 +404,31 @@
         if (cat.indexOf(w) !== -1) score += 3;
       }
       return { item: item, score: score };
-    }).filter(function(x){ return x.score > 0 && x.item.url !== 'shop.html'; })
+    }).filter(function(x){ return x.score > 0 && x.item.url !== '/shop' && x.item.url !== 'shop.html'; })
       .sort(function(a,b){ return b.score - a.score; })
       .slice(0, 12);
 
     if (scored.length === 0) {
-      searchResults.innerHTML = '<div class="search-no-results"><strong>No results found</strong>Try a different search term or browse our <a href="' + prefix + 'blog.html" style="color:var(--pri);text-decoration:underline">blog</a>.</div>';
+      searchResults.innerHTML = '<div class="search-no-results"><strong>No results found</strong>Try a different search term or browse our <a href="/blog" style="color:var(--pri);text-decoration:underline">blog</a>.</div>';
       return;
     }
     var html = '';
     for (var i = 0; i < scored.length; i++) {
       var it = scored[i].item;
-      html += '<a href="' + prefix + it.url + '" class="search-result">'
+      html += '<a href="' + (it.url.charAt(0) === '/' ? it.url : prefix + it.url) + '" class="search-result">'
         + '<div class="search-result-cat">' + (it.cat || '') + '</div>'
         + '<div class="search-result-title">' + (it.title || '') + '</div>'
         + '<div class="search-result-desc">' + (it.desc || '') + '</div></a>';
     }
     searchResults.innerHTML = html;
   });
+    openSearch();
   }
   var searchToggle = document.getElementById('search-toggle');
   if (searchToggle) {
     searchToggle.addEventListener('click', function(){
       if (document.getElementById('site-search')) return;
       setupSearch();
-      searchToggle.click();
     });
   }
   document.addEventListener('keydown', function(e){

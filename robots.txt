@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 
-Sitemap: https://luckygoats33.github.io/cats-meow-rescue/sitemap.xml
+Sitemap: https://catsmeowcatrescue.com/sitemap.xml
