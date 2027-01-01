@@ -9,6 +9,7 @@
   var W = 960;
   var H = 540;
   var CAT_R = 22;
+  var portrait = false;
 
   var LEVELS = [
     {
@@ -19,7 +20,12 @@
       tip: 'Go around the box. Touching the vacuum sends you back to the start.',
       items: [{ x: 200, y: 140, label: 'Yarn' }, { x: 470, y: 400, label: 'Treat' }, { x: 720, y: 140, label: 'Mouse' }],
       blocks: [{ x: 330, y: 210, w: 100, h: 78, label: 'Box' }],
-      hazard: { kind: 'vacuum', x: 620, y: 390, r: 28, vx: 70, label: 'Vacuum' }
+      hazard: { kind: 'vacuum', x: 620, y: 390, r: 28, vx: 70, label: 'Vacuum' },
+      portrait: {
+        items: [{ x: 90, y: 120, label: 'Yarn' }, { x: 200, y: 400, label: 'Treat' }, { x: 300, y: 140, label: 'Mouse' }],
+        blocks: [{ x: 140, y: 220, w: 100, h: 72, label: 'Box' }],
+        hazard: { kind: 'vacuum', x: 250, y: 430, r: 26, vx: 55, label: 'Vacuum' }
+      }
     },
     {
       name: 'Kitchen',
@@ -30,7 +36,13 @@
       items: [{ x: 170, y: 150, label: 'Treat' }, { x: 250, y: 400, label: 'Yarn' }, { x: 760, y: 150, label: 'Feather' }],
       blocks: [{ x: 620, y: 300, w: 110, h: 58, label: 'Chair' }],
       slip: { x: 340, y: 180, w: 220, h: 180, label: 'Slippery' },
-      hazard: null
+      hazard: null,
+      portrait: {
+        items: [{ x: 80, y: 120, label: 'Treat' }, { x: 90, y: 400, label: 'Yarn' }, { x: 300, y: 130, label: 'Feather' }],
+        blocks: [{ x: 230, y: 330, w: 100, h: 54, label: 'Chair' }],
+        slip: { x: 110, y: 190, w: 170, h: 150, label: 'Slippery' },
+        hazard: null
+      }
     },
     {
       name: 'Bedroom',
@@ -41,7 +53,13 @@
       items: [{ x: 180, y: 150, label: 'Toy' }, { x: 180, y: 400, label: 'Treat' }, { x: 700, y: 400, label: 'Yarn' }],
       blocks: [{ x: 300, y: 118, w: 150, h: 70, label: 'Bed' }],
       dog: { x: 470, y: 300, w: 150, h: 90, label: 'Sleeping dog' },
-      hazard: null
+      hazard: null,
+      portrait: {
+        items: [{ x: 80, y: 130, label: 'Toy' }, { x: 80, y: 410, label: 'Treat' }, { x: 300, y: 400, label: 'Yarn' }],
+        blocks: [{ x: 150, y: 200, w: 130, h: 64, label: 'Bed' }],
+        dog: { x: 140, y: 300, w: 140, h: 84, label: 'Sleeping dog' },
+        hazard: null
+      }
     }
   ];
 
@@ -80,17 +98,34 @@
 
   function level() { return LEVELS[levelIndex]; }
 
-  function resetLevel() {
+  function wantsPortrait() {
+    return window.innerWidth < window.innerHeight || window.innerWidth <= 600;
+  }
+
+  function applyLayout() {
+    portrait = wantsPortrait();
+    W = portrait ? 390 : 960;
+    H = portrait ? 520 : 540;
+  }
+
+  function roomSpec() {
     var lv = level();
-    cat.x = 80;
+    return portrait && lv.portrait ? lv.portrait : lv;
+  }
+
+  function resetLevel() {
+    var spec = roomSpec();
+    applyLayout();
+    spec = roomSpec();
+    cat.x = portrait ? 52 : 80;
     cat.y = H / 2;
     cat.tx = cat.x;
     cat.ty = cat.y;
-    items = lv.items.map(function (it) { return { x: it.x, y: it.y, label: it.label, got: false }; });
-    blocks = lv.blocks.slice();
-    hazard = lv.hazard ? { kind: lv.hazard.kind, x: lv.hazard.x, y: lv.hazard.y, r: lv.hazard.r, vx: lv.hazard.vx, label: lv.hazard.label } : null;
-    slip = lv.slip ? { x: lv.slip.x, y: lv.slip.y, w: lv.slip.w, h: lv.slip.h, label: lv.slip.label } : null;
-    dog = lv.dog ? { x: lv.dog.x, y: lv.dog.y, w: lv.dog.w, h: lv.dog.h, label: lv.dog.label } : null;
+    items = spec.items.map(function (it) { return { x: it.x, y: it.y, label: it.label, got: false }; });
+    blocks = spec.blocks.slice();
+    hazard = spec.hazard ? { kind: spec.hazard.kind, x: spec.hazard.x, y: spec.hazard.y, r: spec.hazard.r, vx: spec.hazard.vx, label: spec.hazard.label } : null;
+    slip = spec.slip ? { x: spec.slip.x, y: spec.slip.y, w: spec.slip.w, h: spec.slip.h, label: spec.slip.label } : null;
+    dog = spec.dog ? { x: spec.dog.x, y: spec.dog.y, w: spec.dog.w, h: spec.dog.h, label: spec.dog.label } : null;
     doorOpen = false;
     safeT = 0;
     score = items.length ? 0 : score;
@@ -145,10 +180,10 @@
 
   function roomIntroHTML() {
     var lv = level();
-    return '<div class="zm-card">'
+    return '<div class="zm-card zm-tip">'
       + '<h2>' + lv.name + '</h2>'
       + '<p class="zm-goal">' + lv.tip + '</p>'
-      + '<button type="button" class="btn btn--pri" data-act="go">Go</button>'
+      + '<p class="fine">Tap, click, or press a key to start.</p>'
       + '</div>';
   }
 
@@ -162,11 +197,26 @@
     if (announceStart) announce(level().name + '. ' + level().tip);
   }
 
-  function beginRoom() {
+  function beginRoom(point) {
+    if (!roomIntro) return;
     roomIntro = false;
     hideOverlay();
     canvas.focus({ preventScroll: true });
+    if (point) {
+      cat.tx = clamp(point.x, CAT_R + 8, W - CAT_R - 8);
+      cat.ty = clamp(point.y, CAT_R + 8, H - CAT_R - 8);
+    }
     announce('Go. Collect all 3 toys, then reach the door.');
+  }
+
+  function pointFromClient(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    var scale = Math.min(rect.width / W, rect.height / H) || 1;
+    if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
+    return {
+      x: (clientX - rect.left) / scale,
+      y: (clientY - rect.top) / scale
+    };
   }
 
   function openHelp() {
@@ -239,7 +289,7 @@
 
     if (hazard) {
       hazard.x += hazard.vx * dt;
-      if (hazard.x < 210 || hazard.x > W - 170) hazard.vx *= -1;
+      if (hazard.x < (portrait ? 70 : 210) || hazard.x > W - (portrait ? 78 : 170)) hazard.vx *= -1;
       dx = cat.x - hazard.x;
       dy = cat.y - hazard.y;
       if (safeT <= 0 && dx * dx + dy * dy < (CAT_R + hazard.r) * (CAT_R + hazard.r)) {
@@ -262,7 +312,7 @@
       }
     });
     doorOpen = collected() === items.length;
-    if (doorOpen && cat.x > W - 78 && cat.y > H / 2 - 54 && cat.y < H / 2 + 54) finishLevel();
+    if (doorOpen && cat.x > W - (portrait ? 62 : 78) && cat.y > H / 2 - 54 && cat.y < H / 2 + 54) finishLevel();
   }
 
   function fitCanvas() {
@@ -387,16 +437,72 @@
     else drawBall(it.x, it.y);
   }
 
-  function draw() {
-    var lv = level();
-    var i, it, b;
-    fitCanvas();
-    ctx.clearRect(0, 0, W, H);
+  function cssScale() {
+    var rect = canvas.getBoundingClientRect();
+    return Math.min(rect.width / W, rect.height / H) || 1;
+  }
+
+  function labelFont(px) {
+    return '700 ' + Math.max(px, Math.ceil(12 / cssScale())) + 'px Montserrat, sans-serif';
+  }
+
+  function drawFloor(lv) {
+    var x, y;
     ctx.fillStyle = lv.floor;
     ctx.fillRect(0, 0, W, H);
+    if (lv.name === 'Living room') {
+      ctx.strokeStyle = 'rgba(122, 74, 42, 0.38)';
+      ctx.lineWidth = 2;
+      for (y = 34; y < H - 18; y += 22) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(((y / 22) % 2) * 48, y - 22);
+        ctx.lineTo(((y / 22) % 2) * 48, y);
+        ctx.stroke();
+      }
+    } else if (lv.name === 'Kitchen') {
+      ctx.strokeStyle = 'rgba(90, 110, 120, 0.28)';
+      ctx.lineWidth = 1.5;
+      for (x = 0; x <= W; x += 36) {
+        ctx.beginPath();
+        ctx.moveTo(x, 18);
+        ctx.lineTo(x, H - 18);
+        ctx.stroke();
+      }
+      for (y = 18; y <= H - 18; y += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = 'rgba(122, 78, 92, 0.16)';
+      ctx.fillRect(24, 36, W - 48, H - 72);
+      ctx.strokeStyle = 'rgba(90, 52, 64, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(36, 48, W - 72, H - 96);
+    }
     ctx.fillStyle = '#C9A27A';
     ctx.fillRect(0, 0, W, 18);
     ctx.fillRect(0, H - 18, W, 18);
+  }
+
+  function furnitureColor(label) {
+    if (label === 'Box') return '#7A4318';
+    if (label === 'Chair') return '#2F6B4F';
+    if (label === 'Bed') return '#5C4A78';
+    return '#6B4226';
+  }
+
+  function draw() {
+    var lv = level();
+    var i, it, b, catSize;
+    fitCanvas();
+    ctx.clearRect(0, 0, W, H);
+    drawFloor(lv);
     if (slip) {
       ctx.fillStyle = 'rgba(120, 176, 196, 0.55)';
       ctx.fillRect(slip.x, slip.y, slip.w, slip.h);
@@ -417,20 +523,20 @@
       ctx.fillText('Zzz', dog.x + dog.w / 2 + 48, dog.y + 18);
     }
 
-    ctx.fillStyle = doorOpen ? '#B22222' : '#8B5A3C';
-    ctx.fillRect(W - 70, H / 2 - 54, 52, 108);
+    ctx.fillStyle = doorOpen ? '#B22222' : '#6E3B24';
+    ctx.fillRect(W - (portrait ? 58 : 70), H / 2 - 54, portrait ? 46 : 52, 108);
     ctx.fillStyle = '#FFF9F2';
-    ctx.font = '700 13px Montserrat, sans-serif';
+    ctx.font = labelFont(13);
     ctx.textAlign = 'center';
-    ctx.fillText(doorOpen ? 'Forever' : 'Locked', W - 44, H / 2 - 4);
-    ctx.fillText(doorOpen ? 'Home' : 'Door', W - 44, H / 2 + 14);
+    ctx.fillText(doorOpen ? 'Forever' : 'Locked', W - (portrait ? 35 : 44), H / 2 - 4);
+    ctx.fillText(doorOpen ? 'Home' : 'Door', W - (portrait ? 35 : 44), H / 2 + 14);
 
     for (i = 0; i < blocks.length; i++) {
       b = blocks[i];
-      ctx.fillStyle = '#8B5A3C';
+      ctx.fillStyle = furnitureColor(b.label);
       ctx.fillRect(b.x, b.y, b.w, b.h);
       ctx.fillStyle = '#FFF9F2';
-      ctx.font = '700 14px Montserrat, sans-serif';
+      ctx.font = labelFont(14);
       ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 4);
     }
     if (hazard) {
@@ -439,7 +545,7 @@
       ctx.arc(hazard.x, hazard.y, hazard.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#FFF9F2';
-      ctx.font = '700 12px Montserrat, sans-serif';
+      ctx.font = labelFont(12);
       ctx.fillText(hazard.label, hazard.x, hazard.y + 4);
     }
     for (i = 0; i < items.length; i++) {
@@ -447,11 +553,12 @@
       if (it.got) continue;
       drawToy(it);
       ctx.fillStyle = '#2D1810';
-      ctx.font = '700 12px Montserrat, sans-serif';
+      ctx.font = labelFont(12);
       ctx.textAlign = 'center';
       ctx.fillText(it.label, it.x, it.y + 34);
     }
-    if (catImg.complete) ctx.drawImage(catImg, cat.x - 22, cat.y - 22, 44, 44);
+    catSize = Math.max(44, 40 / cssScale());
+    if (catImg.complete) ctx.drawImage(catImg, cat.x - catSize / 2, cat.y - catSize / 2, catSize, catSize);
   }
 
   function loop(now) {
@@ -484,18 +591,24 @@
   function bind() {
     canvas.addEventListener('pointerdown', function (e) {
       var p;
-      if (mode !== 'play' || pausedHelp || roomIntro) return;
+      if (mode !== 'play' || pausedHelp) return;
       p = canvasPoint(e);
-      cat.tx = p.x;
-      cat.ty = p.y;
+      if (roomIntro) beginRoom(p);
+      else {
+        cat.tx = p.x;
+        cat.ty = p.y;
+      }
     });
     helpBtn.addEventListener('click', openHelp);
+    overlay.addEventListener('pointerdown', function (e) {
+      if (!roomIntro || mode !== 'play') return;
+      beginRoom(pointFromClient(e.clientX, e.clientY));
+    });
     overlay.addEventListener('click', function (e) {
       var act = e.target.closest('[data-act]');
+      if (roomIntro) return;
       if (!act) return;
-      if (act.getAttribute('data-act') === 'go') {
-        beginRoom();
-      } else if (act.getAttribute('data-act') === 'start') {
+      if (act.getAttribute('data-act') === 'start') {
         if (pausedHelp) {
           pausedHelp = false;
           hideOverlay();
@@ -515,6 +628,9 @@
       }
     });
     window.addEventListener('keydown', function (e) {
+      if (roomIntro && mode === 'play') {
+        beginRoom(null);
+      }
       if (e.key === 'Enter' && focusIsInteractive()) return;
       if (mode === 'play' && !pausedHelp && !roomIntro && document.activeElement === canvas) {
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.l = true; e.preventDefault(); }
@@ -543,8 +659,15 @@
     reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     best = loadBest();
     catImg.src = 'logo-cats-64.png';
+    applyLayout();
     bind();
     resetLevel();
+    window.addEventListener('resize', function () {
+      var next = wantsPortrait();
+      if (next === portrait) return;
+      applyLayout();
+      if (mode === 'play') resetLevel();
+    });
     showOverlay(howToHTML('Start'));
     announce('Zoomies. Road to a Forever Home.');
     requestAnimationFrame(loop);
@@ -563,7 +686,8 @@
           best: best
         };
       },
-      canvasSize: function () { return { w: W, h: H }; }
+      canvasSize: function () { return { w: W, h: H, portrait: portrait }; },
+      roomIntro: function () { return roomIntro; }
     };
   }
 

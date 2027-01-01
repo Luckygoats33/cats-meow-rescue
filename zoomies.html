@@ -101,10 +101,21 @@
   .zm-how ol,.zm-note{color:#A09080}
 }
 @media (max-width:960px){
+  html{scroll-padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
+  body{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
+  main{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
+  .zm-frame{scroll-margin-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
   .zm-frame{width:min(100%, calc((100dvh - 12.2rem) * 16 / 9));}
   .zm-note a,.zm-how a{color:#B22222}
   .zm-how h2{color:#2D1810}
   .zm-how ol,.zm-note{color:#746758}
+}
+@media (max-width:600px), (orientation:portrait) and (max-width:960px){
+  .zm-wrap{width:min(28rem, calc(100% - 1rem))}
+  .zm-frame{
+    width:min(100%, calc((100dvh - 13.6rem - env(safe-area-inset-bottom, 0px)) * 3 / 4));
+    aspect-ratio:3 / 4;
+  }
 }
 @media (max-width:640px){
   .zm-hero p{font-size:.78rem}
