@@ -127,6 +127,7 @@
   var winnerInfo = null;
   var gamePaused = false;
   var humanClaimAt = 0;
+  var tableFrozen = false;
 
   function storageGet(key) {
     try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -434,6 +435,10 @@
     return DIFFS[difficulty] || DIFFS.easy;
   }
 
+  function shortName(name) {
+    return String(name || '').split(' ')[0] || name;
+  }
+
   function claimDelayMs() {
     return Math.max(1700, Math.round(autoSpeed * 0.4));
   }
@@ -548,7 +553,7 @@
   function noteOpponentProgress(opp) {
     if (opp.away === 1 && opp.announcedAway !== 1) {
       opp.announcedAway = 1;
-      pushFeed(opp.name + ' is 1 away!');
+      pushFeed(shortName(opp.name) + ' is 1 away!');
       if (!simMode && lastAwayAnnounce !== opp.name) {
         lastAwayAnnounce = opp.name;
         announce(opp.name + ' is 1 away.');
@@ -556,7 +561,7 @@
     }
     if (opp.bingo && !opp.bingoCall) {
       opp.bingoCall = called.length;
-      pushFeed(opp.name + ' has a BINGO!');
+      pushFeed(shortName(opp.name) + ' has a line... hurry!');
     }
   }
 
@@ -589,7 +594,7 @@
   function processJobs(until) {
     var job, opp;
     var claimed = [];
-    if (gamePaused && !simMode) return;
+    if (won || (gamePaused && !simMode)) return;
     jobs.sort(function (a, b) { return a.at - b.at; });
     while (jobs.length && jobs[0].at <= until) {
       job = jobs.shift();
@@ -608,7 +613,7 @@
         claimed.push(opp);
       }
     }
-    if (!simMode) renderSide();
+    if (!simMode && !won) renderSide();
     if (claimed.length && !won) {
       if (humanReady && autoClaim) claimHuman();
       else finishOpponentWin(claimed[0]);
@@ -657,6 +662,7 @@
 
   function scheduleOpponentMarks(n) {
     var diff = currentDiff();
+    if (won) return;
     var i, j, opp, at, missed;
     for (i = 0; i < opponents.length; i++) {
       opp = opponents[i];
@@ -718,10 +724,13 @@
     humanReady = !!line;
     winLine = line;
     updateBingoBtn();
-    if (humanReady && !wasReady && !won) {
-      announce('You have BINGO. Press BINGO to claim.');
-      if (simMode) humanClaimAt = nowMs() + HUMAN_CLAIM_MS;
-      else if (autoClaim) claimHuman();
+    if (humanReady && !won) {
+      if (!wasReady) announce('You have BINGO. Press BINGO to claim.');
+      if (simMode) {
+        if (!humanClaimAt) humanClaimAt = nowMs() + HUMAN_CLAIM_MS;
+      } else if (autoClaim) {
+        claimHuman();
+      }
     }
   }
 
@@ -836,13 +845,14 @@
   }
 
   function awayLabel(away) {
-    if (away <= 0) return 'BINGO';
+    if (away <= 0) return 'Has a line!';
     if (away === 1) return '1 away';
     return away + ' away';
   }
 
   function renderSide() {
     var diff = currentDiff();
+    if (tableFrozen) return;
     var ranked, i, opp, html, label;
     var compact = window.matchMedia && window.matchMedia('(max-width:800px)').matches;
     label = 'Players: ' + diff.players;
@@ -1200,6 +1210,8 @@
     hideStartCountdown();
     clearJobs();
     refreshCard();
+    renderSide();
+    tableFrozen = true;
     updateBingoBtn();
     if (kind === 'win') {
       if (!best || called.length < best) {
@@ -1226,7 +1238,9 @@
 
   function claimHuman() {
     if (won || !gameReady) return false;
-    refreshHumanReady();
+    winLine = findWin();
+    humanReady = !!winLine;
+    updateBingoBtn();
     if (!humanReady) {
       showHint('No BINGO yet. Mark every called square in a line first.');
       announce('No BINGO yet.');
@@ -1290,6 +1304,7 @@
     clearJobs();
     gamePaused = false;
     humanClaimAt = 0;
+    tableFrozen = false;
     dealCard();
     dealOpponents();
     focusIdx = 0;
@@ -1659,6 +1674,7 @@
         autoClaim = !!on;
         if (autoClaimEl) autoClaimEl.checked = autoClaim;
         storageSet(AUTO_CLAIM_KEY, autoClaim ? 'on' : 'off');
+        if (autoClaim && !won) refreshHumanReady();
       },
       simulateGames: simulateGames
     };
