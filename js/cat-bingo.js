@@ -3,6 +3,7 @@
   'use strict';
 
   var BEST_KEY = 'cmcr-cat-bingo-best';
+  var SOUND_KEY = 'cmcr-cat-bingo-sound';
   var LETTERS = ['B', 'I', 'N', 'G', 'O'];
   var RANGES = [[1, 15], [16, 30], [31, 45], [46, 60], [61, 75]];
   var LINES = (function () {
@@ -23,17 +24,29 @@
     return lines;
   })();
 
-  var cardEl, callBtn, newBtn, againBtn, callNowEl, callsEl, recentEl, bestEl, hintEl, liveEl, winPanel, winCallsEl;
+  var cardEl, callBtn, newBtn, againBtn, autoBtn, soundBtn, speedEl, callNowEl, callsEl, recentEl, bestEl, hintEl, liveEl, winPanel, winCallsEl;
+  var ballEl, ballLetterEl, ballNumEl;
   var card = [];
   var marked = [];
   var called = [];
   var calledSet = {};
-  var remaining = [];
   var won = false;
   var winLine = null;
   var best = 0;
   var focusIdx = 0;
   var hintTimer = 0;
+  var soundOn = true;
+  var autoPlaying = false;
+  var autoSpeed = 5000;
+  var autoTimer = 0;
+  var speechWaiters = [];
+  var speechBusy = false;
+  var speechToken = 0;
+  var speechWatch = 0;
+  var chosenVoice = null;
+  var audioCtx = null;
+  var audioUnlocked = false;
+  var lastSpeech = '';
 
   function storageGet(key) {
     try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -66,10 +79,172 @@
     return letterFor(n) + ' ' + n;
   }
 
+  function speechText(n) {
+    return letterFor(n) + '... ' + n;
+  }
+
+  function ballClass(n) {
+    return 'is-' + letterFor(n).toLowerCase();
+  }
+
   function announce(text) {
     if (!liveEl) return;
     liveEl.textContent = '';
     window.setTimeout(function () { liveEl.textContent = text; }, 30);
+  }
+
+  function speechApi() {
+    try { return window.speechSynthesis || null; } catch (err) { return null; }
+  }
+
+  function voiceScore(voice) {
+    var lang = String(voice && voice.lang || '').toLowerCase();
+    var local = voice && voice.localService ? 2 : 0;
+    if (lang === 'en-us' || lang.indexOf('en-us') === 0) return 40 + local;
+    if (lang === 'en-gb' || lang.indexOf('en-gb') === 0) return 30 + local;
+    if (lang.indexOf('en') === 0) return 10 + local;
+    return 0;
+  }
+
+  function pickVoice() {
+    var synth = speechApi();
+    var voices, i, bestVoice = null, bestScore = 0, score;
+    if (!synth || typeof synth.getVoices !== 'function') {
+      chosenVoice = null;
+      return;
+    }
+    try { voices = synth.getVoices() || []; } catch (err) { voices = []; }
+    for (i = 0; i < voices.length; i++) {
+      score = voiceScore(voices[i]);
+      if (score > bestScore) {
+        bestScore = score;
+        bestVoice = voices[i];
+      }
+    }
+    chosenVoice = bestVoice;
+  }
+
+  function speechAvailable() {
+    var synth = speechApi();
+    return !!(synth && typeof synth.speak === 'function' && typeof window.SpeechSynthesisUtterance === 'function');
+  }
+
+  function voiceWillSpeak() {
+    return soundOn && speechAvailable();
+  }
+
+  function flushSpeechWaiters() {
+    var waiters = speechWaiters.slice();
+    var i;
+    speechWaiters = [];
+    speechBusy = false;
+    if (speechWatch) {
+      window.clearTimeout(speechWatch);
+      speechWatch = 0;
+    }
+    for (i = 0; i < waiters.length; i++) waiters[i]();
+  }
+
+  function whenSpeechDone(cb) {
+    if (!speechBusy) {
+      cb();
+      return;
+    }
+    speechWaiters.push(cb);
+  }
+
+  function cancelSpeech(resumeWaiters) {
+    var synth = speechApi();
+    speechToken += 1;
+    lastSpeech = '';
+    if (synth && typeof synth.cancel === 'function') {
+      try { synth.cancel(); } catch (err) { /* speech unavailable */ }
+    }
+    if (resumeWaiters) flushSpeechWaiters();
+    else {
+      speechWaiters = [];
+      speechBusy = false;
+      if (speechWatch) {
+        window.clearTimeout(speechWatch);
+        speechWatch = 0;
+      }
+    }
+  }
+
+  function unlockAudio() {
+    var Ctx;
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        audioCtx = audioCtx || new Ctx();
+        if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      }
+    } catch (err) { /* audio optional */ }
+    pickVoice();
+  }
+
+  function playPop() {
+    var osc, gain, now;
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      now = audioCtx.currentTime;
+      osc = audioCtx.createOscillator();
+      gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } catch (err) { /* pop is optional */ }
+  }
+
+  function speakCall(n) {
+    var synth = speechApi();
+    var utter, token;
+    lastSpeech = '';
+    if (!voiceWillSpeak()) {
+      flushSpeechWaiters();
+      return false;
+    }
+    cancelSpeech(false);
+    token = speechToken;
+    try {
+      utter = new window.SpeechSynthesisUtterance(speechText(n));
+      utter.lang = (chosenVoice && chosenVoice.lang) || 'en-US';
+      utter.rate = 0.95;
+      utter.pitch = 1;
+      if (chosenVoice) {
+        try { utter.voice = chosenVoice; } catch (err) { /* keep the default voice */ }
+      }
+      lastSpeech = utter.text;
+      speechBusy = true;
+      utter.onend = utter.onerror = function () {
+        if (token !== speechToken) return;
+        flushSpeechWaiters();
+      };
+      synth.speak(utter);
+      speechWatch = window.setTimeout(function () {
+        if (token !== speechToken) return;
+        flushSpeechWaiters();
+      }, 8000);
+      return true;
+    } catch (err) {
+      flushSpeechWaiters();
+      return false;
+    }
   }
 
   function rangeList(min, max) {
@@ -96,7 +271,6 @@
         }
       }
     }
-    remaining = [];
     called = [];
     calledSet = {};
     won = false;
@@ -203,22 +377,64 @@
     }
   }
 
+  function renderBall(n) {
+    var letter;
+    if (!ballEl) return;
+    ballEl.className = 'cb-ball';
+    if (!n) {
+      ballEl.classList.add('is-empty');
+      ballLetterEl.textContent = '';
+      ballNumEl.textContent = '—';
+      return;
+    }
+    letter = letterFor(n);
+    ballEl.classList.add(ballClass(n));
+    ballLetterEl.textContent = letter;
+    ballNumEl.textContent = String(n);
+    void ballEl.offsetWidth;
+    ballEl.classList.add('is-pop');
+  }
+
   function renderRecent() {
     var html = '';
-    var i, start;
+    var i, start, n, letter;
     if (!called.length) {
       recentEl.innerHTML = '<li class="is-empty">No calls yet</li>';
       return;
     }
     start = Math.max(0, called.length - 5);
     for (i = called.length - 1; i >= start; i--) {
-      html += '<li>' + callText(called[i]) + '</li>';
+      n = called[i];
+      letter = letterFor(n);
+      html += '<li class="cb-mini-ball ' + ballClass(n) + '" aria-label="' + callText(n) + '"><span>' + letter + '</span><span>' + n + '</span></li>';
     }
     recentEl.innerHTML = html;
   }
 
   function updateBest() {
     bestEl.textContent = best ? ('Fewest calls to BINGO: ' + best) : 'No BINGO yet';
+  }
+
+  function updateSoundBtn() {
+    if (!soundBtn) return;
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+  }
+
+  function updateAutoBtn() {
+    if (!autoBtn) return;
+    autoBtn.setAttribute('aria-pressed', autoPlaying ? 'true' : 'false');
+    autoBtn.textContent = autoPlaying ? 'Pause auto-call' : 'Play auto-call';
+  }
+
+  function updateSpeedBtns() {
+    var buttons, i, speed;
+    if (!speedEl) return;
+    buttons = speedEl.querySelectorAll('button');
+    for (i = 0; i < buttons.length; i++) {
+      speed = parseInt(buttons[i].getAttribute('data-speed'), 10);
+      buttons[i].setAttribute('aria-pressed', speed === autoSpeed ? 'true' : 'false');
+    }
   }
 
   function showHint(text) {
@@ -242,6 +458,53 @@
     refreshCard();
     btn = cardEl.querySelector('.cb-cell[data-idx="' + idx + '"]');
     if (btn) btn.focus();
+  }
+
+  function clearAutoTimer() {
+    if (autoTimer) {
+      window.clearTimeout(autoTimer);
+      autoTimer = 0;
+    }
+  }
+
+  function pauseAuto() {
+    autoPlaying = false;
+    clearAutoTimer();
+    speechWaiters = [];
+    updateAutoBtn();
+  }
+
+  function scheduleAuto() {
+    clearAutoTimer();
+    if (!autoPlaying || won || document.hidden) return;
+    whenSpeechDone(function () {
+      if (!autoPlaying || won || document.hidden) return;
+      autoTimer = window.setTimeout(function () {
+        autoTimer = 0;
+        if (!autoPlaying || won || document.hidden) return;
+        callNext();
+      }, autoSpeed);
+    });
+  }
+
+  function startAuto() {
+    unlockAudio();
+    if (won) return;
+    autoPlaying = true;
+    updateAutoBtn();
+    callNext();
+  }
+
+  function toggleAuto() {
+    if (autoPlaying) pauseAuto();
+    else startAuto();
+  }
+
+  function setSound(on) {
+    soundOn = !!on;
+    storageSet(SOUND_KEY, soundOn ? 'on' : 'off');
+    updateSoundBtn();
+    if (!soundOn) cancelSpeech(true);
   }
 
   function toggleMark(idx) {
@@ -269,6 +532,7 @@
   function showWin(line) {
     won = true;
     winLine = line;
+    pauseAuto();
     refreshCard();
     if (!best || called.length < best) {
       best = called.length;
@@ -288,9 +552,12 @@
   }
 
   function newCard() {
+    pauseAuto();
+    cancelSpeech(false);
     dealCard();
     focusIdx = 0;
     hideWin();
+    renderBall(0);
     callNowEl.textContent = '—';
     if (callsEl) callsEl.textContent = 'Calls: 0';
     showHint('');
@@ -302,10 +569,12 @@
   }
 
   function callNext() {
-    var n;
+    var n, spoke;
     if (won) return;
+    unlockAudio();
     n = drawNumber();
     if (!n) {
+      pauseAuto();
       announce('Every number has been called.');
       return;
     }
@@ -313,10 +582,14 @@
     calledSet[n] = true;
     callNowEl.textContent = callText(n);
     if (callsEl) callsEl.textContent = 'Calls: ' + called.length;
+    renderBall(n);
     renderRecent();
     refreshCard();
-    announce('Called ' + callText(n) + '.');
+    playPop();
+    spoke = speakCall(n);
+    if (!spoke) announce('Called ' + callText(n) + '.');
     maybeWin();
+    if (autoPlaying && !won) scheduleAuto();
   }
 
   function onCardClick(e) {
@@ -347,13 +620,38 @@
     focusIdx = parseInt(btn.getAttribute('data-idx'), 10);
   }
 
+  function onSpeedClick(e) {
+    var btn = e.target.closest('button');
+    var speed;
+    if (!btn || !speedEl.contains(btn)) return;
+    speed = parseInt(btn.getAttribute('data-speed'), 10);
+    if (speed !== 8000 && speed !== 5000 && speed !== 3000) return;
+    autoSpeed = speed;
+    updateSpeedBtns();
+    if (autoPlaying) scheduleAuto();
+  }
+
   function bind() {
-    callBtn.addEventListener('click', callNext);
+    callBtn.addEventListener('click', function () {
+      unlockAudio();
+      callNext();
+    });
+    autoBtn.addEventListener('click', toggleAuto);
+    soundBtn.addEventListener('click', function () {
+      unlockAudio();
+      setSound(!soundOn);
+    });
+    speedEl.addEventListener('click', onSpeedClick);
     newBtn.addEventListener('click', newCard);
     againBtn.addEventListener('click', newCard);
     cardEl.addEventListener('click', onCardClick);
     cardEl.addEventListener('keydown', onCardKey);
     cardEl.addEventListener('focusin', onCardFocus);
+    document.addEventListener('pointerdown', unlockAudio, { once: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) pauseAuto();
+    });
     winPanel.addEventListener('keydown', function (e) {
       var nodes, first, last;
       if (e.key !== 'Tab' || winPanel.hidden) return;
@@ -372,10 +670,14 @@
   }
 
   function init() {
+    var storedSound;
     cardEl = document.getElementById('cb-card');
     callBtn = document.getElementById('cb-call');
     newBtn = document.getElementById('cb-new');
     againBtn = document.getElementById('cb-again');
+    autoBtn = document.getElementById('cb-auto');
+    soundBtn = document.getElementById('cb-sound');
+    speedEl = document.getElementById('cb-speed');
     callNowEl = document.getElementById('cb-call-now');
     callsEl = document.getElementById('cb-calls');
     recentEl = document.getElementById('cb-recent');
@@ -384,7 +686,21 @@
     liveEl = document.getElementById('cb-live');
     winPanel = document.getElementById('cb-win');
     winCallsEl = document.getElementById('cb-win-calls');
+    ballEl = document.getElementById('cb-ball');
+    ballLetterEl = document.getElementById('cb-ball-letter');
+    ballNumEl = document.getElementById('cb-ball-num');
     best = parseInt(storageGet(BEST_KEY) || '0', 10) || 0;
+    storedSound = storageGet(SOUND_KEY);
+    soundOn = storedSound !== 'off';
+    updateSoundBtn();
+    updateAutoBtn();
+    updateSpeedBtns();
+    pickVoice();
+    if (speechApi() && typeof speechApi().addEventListener === 'function') {
+      speechApi().addEventListener('voiceschanged', pickVoice);
+    } else if (speechApi()) {
+      speechApi().onvoiceschanged = pickVoice;
+    }
     bind();
     newCard();
     window.CatBingo = {
@@ -396,12 +712,18 @@
           won: won,
           winLine: winLine,
           calls: called.length,
-          best: best
+          best: best,
+          soundOn: soundOn,
+          autoPlaying: autoPlaying,
+          autoSpeed: autoSpeed,
+          lastSpeech: lastSpeech
         };
       },
       callNext: callNext,
       newCard: newCard,
-      mark: toggleMark
+      mark: toggleMark,
+      startAuto: startAuto,
+      pauseAuto: pauseAuto
     };
   }
 
