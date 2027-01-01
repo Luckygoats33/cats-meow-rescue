@@ -237,6 +237,113 @@
     ctx.setTransform(dpr * cssW / W, 0, 0, dpr * cssH / H, 0, 0);
   }
 
+  function drawYarn(x, y) {
+    ctx.fillStyle = '#C45C26';
+    ctx.beginPath();
+    ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#F3D48A';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(x - 2, y, 10, 0.4, 2.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + 3, y + 1, 7, 3.4, 5.8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y + 8);
+    ctx.quadraticCurveTo(x + 22, y + 16, x + 14, y + 22);
+    ctx.stroke();
+  }
+
+  function drawMouse(x, y) {
+    ctx.fillStyle = '#8A8178';
+    ctx.beginPath();
+    ctx.ellipse(x - 2, y + 2, 14, 9, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x - 12, y - 6, 5, 0, Math.PI * 2);
+    ctx.arc(x - 4, y - 8, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#E7B7B0';
+    ctx.beginPath();
+    ctx.arc(x - 12, y - 6, 2.4, 0, Math.PI * 2);
+    ctx.arc(x - 4, y - 8, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2D1810';
+    ctx.beginPath();
+    ctx.arc(x - 14, y, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#8A8178';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y + 4);
+    ctx.quadraticCurveTo(x + 22, y + 2, x + 20, y - 8);
+    ctx.stroke();
+  }
+
+  function drawTreat(x, y) {
+    ctx.fillStyle = '#C47A2C';
+    ctx.beginPath();
+    ctx.ellipse(x - 2, y, 12, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y);
+    ctx.lineTo(x + 18, y - 7);
+    ctx.lineTo(x + 18, y + 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFF9F2';
+    ctx.beginPath();
+    ctx.arc(x - 8, y - 1, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawFeather(x, y) {
+    ctx.strokeStyle = '#6B4A32';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 2, y + 16);
+    ctx.quadraticCurveTo(x + 2, y, x + 4, y - 16);
+    ctx.stroke();
+    ctx.fillStyle = '#D4A017';
+    ctx.beginPath();
+    ctx.moveTo(x + 3, y - 14);
+    ctx.quadraticCurveTo(x + 16, y - 6, x + 4, y + 2);
+    ctx.quadraticCurveTo(x - 10, y - 4, x + 3, y - 14);
+    ctx.fill();
+    ctx.fillStyle = '#B22222';
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y - 2);
+    ctx.quadraticCurveTo(x + 14, y + 4, x + 2, y + 12);
+    ctx.quadraticCurveTo(x - 8, y + 6, x + 2, y - 2);
+    ctx.fill();
+  }
+
+  function drawBall(x, y) {
+    ctx.fillStyle = '#B22222';
+    ctx.beginPath();
+    ctx.arc(x, y, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFF9F2';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0.6, 2.4);
+    ctx.stroke();
+    ctx.fillStyle = '#D4A017';
+    ctx.beginPath();
+    ctx.arc(x + 8, y + 8, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawToy(it) {
+    if (it.label === 'Yarn') drawYarn(it.x, it.y);
+    else if (it.label === 'Mouse') drawMouse(it.x, it.y);
+    else if (it.label === 'Treat') drawTreat(it.x, it.y);
+    else if (it.label === 'Feather') drawFeather(it.x, it.y);
+    else drawBall(it.x, it.y);
+  }
+
   function draw() {
     var lv = level();
     var i, it, b;
@@ -276,13 +383,11 @@
     for (i = 0; i < items.length; i++) {
       it = items[i];
       if (it.got) continue;
-      ctx.fillStyle = '#D4A017';
-      ctx.beginPath();
-      ctx.arc(it.x, it.y, 16, 0, Math.PI * 2);
-      ctx.fill();
+      drawToy(it);
       ctx.fillStyle = '#2D1810';
       ctx.font = '700 12px Montserrat, sans-serif';
-      ctx.fillText(it.label, it.x, it.y + 32);
+      ctx.textAlign = 'center';
+      ctx.fillText(it.label, it.x, it.y + 34);
     }
     if (catImg.complete) ctx.drawImage(catImg, cat.x - 22, cat.y - 22, 44, 44);
   }
