@@ -527,7 +527,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 .footer-brand .logo-img{height:50px;width:auto;mix-blend-mode:multiply}
 .footer-tagline{font-size:.9rem;color:#5C4E45;margin-bottom:1rem;line-height:1.6}
 .footer-social{display:flex;gap:.6rem}
-.footer-social a{width:2rem;height:2rem;border:1px solid rgba(0,0,0,.12);border-radius:50%;display:grid;place-items:center;transition:all .2s}
+.footer-social a{width:2rem;height:2rem;border:1px solid rgba(0,0,0,.12);border-radius:50%;display:grid;place-items:center;color:#2D1810;transition:all .2s}
 .footer-social a:hover{border-color:var(--pri);background:rgba(0,0,0,.05)}
 .footer-social svg{width:.9rem;height:.9rem}
 .footer-col h4,.footer-col .footer-heading{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;color:#5C4E45;overflow-wrap:anywhere}
@@ -537,7 +537,7 @@ main > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 64
 .footer-col a.footer-email{overflow-wrap:normal;word-break:normal;hyphens:manual}
 .footer-col a:hover{color:var(--pri)}
 .hp-field{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
-.footer-bottom{border-top:1px solid rgba(0,0,0,.08);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--stone);flex-wrap:wrap;gap:.5rem .85rem}
+.footer-bottom{border-top:1px solid rgba(0,0,0,.08);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:#5C4E45;flex-wrap:wrap;gap:.5rem .85rem}
 .footer-bottom .footer-privacy{color:inherit;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
 .footer-bottom .footer-privacy:hover{color:var(--pri)}
 
@@ -901,7 +901,7 @@ img,video,svg,iframe{max-width:100%;height:auto}
 :root[data-theme="dark"] .footer-col h4{color:var(--ink)}
 :root[data-theme="dark"] .footer-col a,:root[data-theme="dark"] .footer-col .footer-address{color:var(--stone)}
 :root[data-theme="light"] .site-footer{background:#F5EDE5;color:#2D1810}
-:root[data-theme="light"] .footer-bottom{border-color:rgba(0,0,0,.06);color:var(--stone)}
+:root[data-theme="light"] .footer-bottom{border-color:rgba(0,0,0,.06);color:#5C4E45}
 :root[data-theme="light"] .footer-social a{border-color:rgba(0,0,0,.12);color:var(--ink)}
 :root[data-theme="light"] .footer-col h4{color:var(--ink)}
 :root[data-theme="light"] .footer-col a,:root[data-theme="light"] .footer-col .footer-address{color:var(--stone)}
