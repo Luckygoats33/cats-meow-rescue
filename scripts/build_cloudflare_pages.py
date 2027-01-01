@@ -97,6 +97,8 @@ def assert_clean(copied: list[str]) -> None:
         "_headers",
         "js/home.js",
         "js/form.js",
+        "js/zoomies.js",
+        "zoomies.html",
         "components.js",
         "admin/index.html",
         "admin/admin.js",

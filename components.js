@@ -114,6 +114,7 @@
     + '<div class="footer-col"><p class="footer-heading">Free Cat Games</p><ul>'
     + '<li><a href="' + href('cat-run.html') + '">Cat Run</a></li>'
     + '<li><a href="' + href('laser-cats.html') + '">Laser Cats</a></li>'
+    + '<li><a href="' + href('zoomies.html') + '">Zoomies</a></li>'
     + '</ul></div>'
     + '<div class="footer-col"><p class="footer-heading">Contact</p><ul>'
     + '<li><a href="' + href('#contact-us') + '">Contact Us</a></li>'
