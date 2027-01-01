@@ -31,7 +31,9 @@ import {
 
 const BEST_KEY = 'cmcr-zoomies-best';
 const ADOPT = '/#cats';
-const CAT_R = 0.34;
+const CAT_R = 0.94;
+const CAT_SCALE = 1.22;
+const WALL_INSET = 0.11;
 const GRAVITY = 22;
 const JUMP_V = 7.4;
 const ROOM_W = 16;
@@ -51,7 +53,7 @@ const LEVELS = [
     photo: 'images/fold-kitten-7725961.webp',
     line: 'A warm nap is waiting after this room.',
     tip: 'Go around the vacuum, or jump onto the sofa. Touching the vacuum sends you back to the start.',
-    wall: '#F3D7B0', trim: '#C9A27A', fog: '#E8C9A0', floor: 'wood',
+    wall: '#F3D7B0', trim: '#C9A27A', fog: '#E8C9A0', yard: '#D7B48A', floor: 'wood',
     start: { x: 0, z: 2.4 }, door: { x: 0, z: -6.45 },
     toys: [
       { x: -5.4, z: 2.4, y: 0.62, kind: 'yarn', label: 'Yarn' },
@@ -72,7 +74,7 @@ const LEVELS = [
     photo: 'images/help-foster-tuxedo.webp',
     line: 'The kitchen is quieter with a full bowl.',
     tip: 'The shiny patch is slippery and slows you down. Jump onto the counters, or cross slowly.',
-    wall: '#D7E4DC', trim: '#8AA399', fog: '#C9D8D0', floor: 'tile',
+    wall: '#D7E4DC', trim: '#8AA399', fog: '#C9D8D0', yard: '#B7CBBF', floor: 'tile',
     start: { x: 0, z: 2.2 }, door: { x: 0, z: -6.45 },
     toys: [
       { x: -4.4, z: 2.5, y: 0.62, kind: 'fish', label: 'Fish treat' },
@@ -94,7 +96,7 @@ const LEVELS = [
     photo: 'images/help-volunteer-gray.webp',
     line: 'The last door is the one that matters.',
     tip: 'Sneak around the sleeping dog. Getting too close wakes the dog and sends you back.',
-    wall: '#E4D4E0', trim: '#8A6A7A', fog: '#D4C0CC', floor: 'carpet',
+    wall: '#E4D4E0', trim: '#8A6A7A', fog: '#D4C0CC', yard: '#CDB6C6', floor: 'carpet',
     start: { x: 0, z: 2.6 }, door: { x: 0, z: -6.45 },
     toys: [
       { x: -5.1, z: 2.6, y: 0.62, kind: 'yarn', label: 'Yarn' },
@@ -266,12 +268,12 @@ function makeTabbyTexture() {
   return tex;
 }
 
-function addBox(parent, w, h, d, color, x, y, z) {
+function addBox(parent, w, h, d, color, x, y, z, track) {
   const mesh = new Mesh(new BoxGeometry(w, h, d), lambert(color));
   mesh.position.set(x, y, z);
   mesh.userData.occluder = true;
   parent.add(mesh);
-  if (occluders) occluders.push(mesh);
+  if (track !== false && occluders) occluders.push(mesh);
   return mesh;
 }
 
@@ -318,7 +320,7 @@ function makeCat() {
   });
   group.add(body, belly, head, earL, earR, innerL, innerR, nose, eyeL, eyeR, tail);
   catParts = { body: body, head: head, tail: tail, legs: legs };
-  group.scale.setScalar(1.22);
+  group.scale.setScalar(CAT_SCALE);
   return group;
 }
 
@@ -383,35 +385,41 @@ function furnitureSolid(f) {
 }
 
 function addFurniture(f) {
+  const group = new Group();
+  group.userData.fadeGroup = f.kind;
+  group.userData.fadeOpacity = 1;
+  group.userData.fadeHold = 0;
+  roomRoot.add(group);
+  if (occluders) occluders.push(group);
   if (f.kind === 'sofa') {
-    addBox(roomRoot, f.w, 0.38, f.d, f.color, f.x, 0.28, f.z);
-    addBox(roomRoot, f.w, 0.55, 0.22, '#8B1A1A', f.x, 0.72, f.z - f.d / 2 + 0.12);
-    addBox(roomRoot, 0.22, 0.62, f.d, '#8B1A1A', f.x - f.w / 2 + 0.12, 0.48, f.z);
-    addBox(roomRoot, 0.22, 0.62, f.d, '#8B1A1A', f.x + f.w / 2 - 0.12, 0.48, f.z);
-    addBox(roomRoot, f.w * 0.42, 0.16, f.d * 0.62, '#D43030', f.x - 0.7, 0.54, f.z + 0.08);
-    addBox(roomRoot, f.w * 0.42, 0.16, f.d * 0.62, '#D43030', f.x + 0.7, 0.54, f.z + 0.08);
+    addBox(group, f.w, 0.38, f.d, f.color, f.x, 0.28, f.z, false);
+    addBox(group, f.w, 0.55, 0.22, '#8B1A1A', f.x, 0.72, f.z - f.d / 2 + 0.12, false);
+    addBox(group, 0.22, 0.62, f.d, '#8B1A1A', f.x - f.w / 2 + 0.12, 0.48, f.z, false);
+    addBox(group, 0.22, 0.62, f.d, '#8B1A1A', f.x + f.w / 2 - 0.12, 0.48, f.z, false);
+    addBox(group, f.w * 0.42, 0.16, f.d * 0.62, '#D43030', f.x - 0.7, 0.54, f.z + 0.08, false);
+    addBox(group, f.w * 0.42, 0.16, f.d * 0.62, '#D43030', f.x + 0.7, 0.54, f.z + 0.08, false);
   } else if (f.kind === 'table') {
-    addBox(roomRoot, f.w, 0.08, f.d, f.color, f.x, f.h - 0.04, f.z);
+    addBox(group, f.w, 0.08, f.d, f.color, f.x, f.h - 0.04, f.z, false);
     const lx = f.w / 2 - 0.12;
     const lz = f.d / 2 - 0.12;
     [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(function (p) {
-      addBox(roomRoot, 0.1, f.h - 0.08, 0.1, '#6B4226', f.x + p[0], (f.h - 0.08) / 2, f.z + p[1]);
+      addBox(group, 0.1, f.h - 0.08, 0.1, '#6B4226', f.x + p[0], (f.h - 0.08) / 2, f.z + p[1], false);
     });
   } else if (f.kind === 'bed') {
-    addBox(roomRoot, f.w, 0.28, f.d, f.color, f.x, 0.2, f.z);
-    addBox(roomRoot, f.w * 0.94, 0.12, f.d * 0.9, '#7A6494', f.x, 0.40, f.z);
-    addBox(roomRoot, f.w * 0.9, 0.08, f.d * 0.55, '#F6E7D4', f.x, 0.50, f.z + 0.28);
-    addBox(roomRoot, 0.7, 0.16, 0.4, '#FFF9F2', f.x - 0.9, 0.58, f.z - 0.7);
+    addBox(group, f.w, 0.28, f.d, f.color, f.x, 0.2, f.z, false);
+    addBox(group, f.w * 0.94, 0.12, f.d * 0.9, '#7A6494', f.x, 0.40, f.z, false);
+    addBox(group, f.w * 0.9, 0.08, f.d * 0.55, '#F6E7D4', f.x, 0.50, f.z + 0.28, false);
+    addBox(group, 0.7, 0.16, 0.4, '#FFF9F2', f.x - 0.9, 0.58, f.z - 0.7, false);
   } else if (f.kind === 'counter') {
-    addBox(roomRoot, f.w, f.h - 0.08, f.d, '#8A7358', f.x, (f.h - 0.08) / 2, f.z);
-    addBox(roomRoot, f.w + 0.06, 0.08, f.d + 0.06, '#E8DDD2', f.x, f.h - 0.04, f.z);
-    addBox(roomRoot, f.w * 0.7, 0.28, 0.04, '#6B5640', f.x, 0.42, f.z + f.d / 2 - 0.02);
+    addBox(group, f.w, f.h - 0.08, f.d, '#8A7358', f.x, (f.h - 0.08) / 2, f.z, false);
+    addBox(group, f.w + 0.06, 0.08, f.d + 0.06, '#E8DDD2', f.x, f.h - 0.04, f.z, false);
+    addBox(group, f.w * 0.7, 0.28, 0.04, '#6B5640', f.x, 0.42, f.z + f.d / 2 - 0.02, false);
   } else if (f.kind === 'fridge') {
-    addBox(roomRoot, f.w, f.h, f.d, f.color, f.x, f.h / 2, f.z);
-    addBox(roomRoot, 0.06, 0.28, 0.06, '#8AA0A8', f.x - f.w / 2 + 0.12, 1.35, f.z + f.d / 2);
-    addBox(roomRoot, f.w * 0.92, 0.04, f.d * 0.92, '#B7C4C8', f.x, 1.35, f.z);
+    addBox(group, f.w, f.h, f.d, f.color, f.x, f.h / 2, f.z, false);
+    addBox(group, 0.06, 0.28, 0.06, '#8AA0A8', f.x - f.w / 2 + 0.12, 1.35, f.z + f.d / 2, false);
+    addBox(group, f.w * 0.92, 0.04, f.d * 0.92, '#B7C4C8', f.x, 1.35, f.z, false);
   } else {
-    addBox(roomRoot, f.w, f.h, f.d, f.color, f.x, f.h / 2, f.z);
+    addBox(group, f.w, f.h, f.d, f.color, f.x, f.h / 2, f.z, false);
   }
 }
 
@@ -427,9 +435,17 @@ function buildRoom() {
 
   const lv = level();
   scene.background = new Color(lv.fog);
-  scene.fog = new Fog(lv.fog, 16, 30);
+  scene.fog = new Fog(lv.fog, 18, 38);
+  if (renderer) renderer.setClearColor(lv.fog, 1);
 
-  const floor = new Mesh(new PlaneGeometry(ROOM_W, ROOM_D), lambert('#ffffff', { map: makeFloorTexture(lv.floor) }));
+  const yard = new Mesh(new PlaneGeometry(64, 56), lambert(lv.yard));
+  yard.rotation.x = -Math.PI / 2;
+  yard.position.y = -0.03;
+  roomRoot.add(yard);
+
+  const floorTex = makeFloorTexture(lv.floor);
+  floorTex.repeat.set(lv.floor === 'tile' ? 12 : 8, lv.floor === 'tile' ? 10 : 7);
+  const floor = new Mesh(new PlaneGeometry(ROOM_W + 10, ROOM_D + 10), lambert('#ffffff', { map: floorTex }));
   floor.rotation.x = -Math.PI / 2;
   roomRoot.add(floor);
 
@@ -453,9 +469,15 @@ function buildRoom() {
     toyMeshes.push({ mesh: mesh, x: t.x, y: t.y, z: t.z, kind: t.kind, label: t.label, got: false });
   });
 
-  addBox(roomRoot, 1.7, 2.45, 0.16, '#5A3018', lv.door.x, 1.22, lv.door.z - 0.02);
-  doorMesh = addBox(roomRoot, 1.35, 2.2, 0.12, '#6E3B24', lv.door.x, 1.1, lv.door.z + 0.04);
-  addBox(roomRoot, 0.1, 0.1, 0.08, '#D4A017', lv.door.x + 0.48, 1.05, lv.door.z + 0.12);
+  const doorGroup = new Group();
+  doorGroup.userData.fadeGroup = 'door';
+  doorGroup.userData.fadeOpacity = 1;
+  doorGroup.userData.fadeHold = 0;
+  roomRoot.add(doorGroup);
+  if (occluders) occluders.push(doorGroup);
+  addBox(doorGroup, 1.7, 2.45, 0.16, '#5A3018', lv.door.x, 1.22, lv.door.z - 0.02, false);
+  doorMesh = addBox(doorGroup, 1.35, 2.2, 0.12, '#6E3B24', lv.door.x, 1.1, lv.door.z + 0.04, false);
+  addBox(doorGroup, 0.1, 0.1, 0.08, '#D4A017', lv.door.x + 0.48, 1.05, lv.door.z + 0.12, false);
   doorGlow = new Mesh(new PlaneGeometry(1.7, 2.5), new MeshBasicMaterial({
     color: '#F3D48A', transparent: true, opacity: 0
   }));
@@ -659,8 +681,8 @@ function resolveSolids() {
     else if (m === dzL) cat.z = s.minZ - CAT_R;
     else cat.z = s.maxZ + CAT_R;
   }
-  cat.x = clamp(cat.x, -ROOM_W / 2 + CAT_R + 0.2, ROOM_W / 2 - CAT_R - 0.2);
-  cat.z = clamp(cat.z, -ROOM_D / 2 + CAT_R + 0.35, ROOM_D / 2 - CAT_R - 0.2);
+  cat.x = clamp(cat.x, -ROOM_W / 2 + WALL_INSET + CAT_R, ROOM_W / 2 - WALL_INSET - CAT_R);
+  cat.z = clamp(cat.z, -ROOM_D / 2 + WALL_INSET + CAT_R, ROOM_D / 2 - WALL_INSET - CAT_R);
 }
 
 function wishDir() {
@@ -807,12 +829,35 @@ function wrapAngle(a) {
 function catFadePoints() {
   const fx = Math.sin(cat.face);
   const fz = Math.cos(cat.face);
+  const rx = Math.cos(cat.face);
+  const rz = -Math.sin(cat.face);
+  const s = CAT_SCALE;
   return [
-    { x: cat.x + fx * 0.46, y: cat.y + 0.82, z: cat.z + fz * 0.46 },
     { x: cat.x, y: cat.y + 0.48, z: cat.z },
-    { x: cat.x - fx * 0.5, y: cat.y + 0.4, z: cat.z - fz * 0.5 },
-    { x: cat.x, y: cat.y + 1.02, z: cat.z }
+    { x: cat.x + fx * 0.36 * s, y: cat.y + 0.70 * s, z: cat.z + fz * 0.36 * s },
+    { x: cat.x + fx * 0.64 * s, y: cat.y + 0.64 * s, z: cat.z + fz * 0.64 * s },
+    { x: cat.x + fx * 0.34 * s + rx * 0.16 * s, y: cat.y + 1.02 * s, z: cat.z + fz * 0.34 * s + rz * 0.16 * s },
+    { x: cat.x + fx * 0.34 * s - rx * 0.16 * s, y: cat.y + 1.02 * s, z: cat.z + fz * 0.34 * s - rz * 0.16 * s },
+    { x: cat.x - fx * 0.72 * s, y: cat.y + 0.52 * s, z: cat.z - fz * 0.72 * s }
   ];
+}
+
+function fadeUnitOf(obj) {
+  let node = obj;
+  while (node) {
+    if (occluders.indexOf(node) !== -1) return node;
+    node = node.parent;
+  }
+  return obj;
+}
+
+function fadeMeshes(unit) {
+  if (unit.isMesh) return [unit];
+  const meshes = [];
+  unit.traverse(function (child) {
+    if (child.isMesh) meshes.push(child);
+  });
+  return meshes;
 }
 
 function hitsToward(point) {
@@ -822,7 +867,7 @@ function hitsToward(point) {
   tmpV.multiplyScalar(1 / dist);
   raycaster.set(origin, tmpV);
   raycaster.far = Math.max(0.1, dist - 0.08);
-  return raycaster.intersectObjects(occluders, false);
+  return raycaster.intersectObjects(occluders, true);
 }
 
 function fadeMaterial(mesh) {
@@ -839,39 +884,50 @@ function fadeMaterial(mesh) {
   return mesh.userData.fadeMaterial;
 }
 
+function applyFade(mesh, opacity) {
+  const fade = fadeMaterial(mesh);
+  mesh.userData.fadeOpacity = opacity;
+  if (opacity >= 0.995) {
+    mesh.material = mesh.userData.baseMaterial;
+    mesh.userData.faded = false;
+  } else {
+    fade.opacity = opacity;
+    fade.transparent = true;
+    fade.depthWrite = false;
+    mesh.material = fade;
+    mesh.userData.faded = opacity <= 0.4;
+  }
+}
+
 function fadeOccluders() {
   if (!camera || !catGroup) return;
   const hit = {};
   catFadePoints().forEach(function (point) {
     hitsToward(point).forEach(function (item) {
-      hit[item.object.uuid] = true;
+      hit[fadeUnitOf(item.object).uuid] = true;
     });
   });
   const step = frameDt / FADE_SEC;
-  occluders.forEach(function (mesh) {
-    const fade = fadeMaterial(mesh);
-    if (hit[mesh.uuid]) mesh.userData.fadeHold = FADE_HOLD;
-    else mesh.userData.fadeHold = Math.max(0, (mesh.userData.fadeHold || 0) - frameDt);
-    const target = (hit[mesh.uuid] || mesh.userData.fadeHold > 0) ? FADE_OPACITY : 1;
-    let opacity = mesh.userData.fadeOpacity == null ? 1 : mesh.userData.fadeOpacity;
+  occluders.forEach(function (unit) {
+    if (hit[unit.uuid]) unit.userData.fadeHold = FADE_HOLD;
+    else unit.userData.fadeHold = Math.max(0, (unit.userData.fadeHold || 0) - frameDt);
+    const target = (hit[unit.uuid] || unit.userData.fadeHold > 0) ? FADE_OPACITY : 1;
+    let opacity = unit.userData.fadeOpacity == null ? 1 : unit.userData.fadeOpacity;
     if (opacity < target) opacity = Math.min(target, opacity + step * (1 - FADE_OPACITY));
     else if (opacity > target) opacity = Math.max(target, opacity - step * (1 - FADE_OPACITY));
-    mesh.userData.fadeOpacity = opacity;
-    if (opacity >= 0.995) {
-      mesh.material = mesh.userData.baseMaterial;
-      mesh.userData.faded = false;
-    } else {
-      fade.opacity = opacity;
-      fade.transparent = true;
-      fade.depthWrite = false;
-      mesh.material = fade;
-      mesh.userData.faded = opacity <= 0.4;
-    }
+    unit.userData.fadeOpacity = opacity;
+    fadeMeshes(unit).forEach(function (mesh) {
+      applyFade(mesh, opacity);
+    });
   });
 }
 
 function meshIsCutAway(mesh) {
-  return !!(mesh.userData && mesh.userData.fadeOpacity != null && mesh.userData.fadeOpacity <= 0.35);
+  const unit = fadeUnitOf(mesh);
+  const opacity = unit.userData && unit.userData.fadeOpacity != null
+    ? unit.userData.fadeOpacity
+    : mesh.userData && mesh.userData.fadeOpacity;
+  return opacity != null && opacity <= 0.35;
 }
 
 function catOccluded() {
@@ -881,6 +937,54 @@ function catOccluded() {
       return !meshIsCutAway(item.object);
     });
   });
+}
+
+function catWallClearance() {
+  const limitX = ROOM_W / 2 - WALL_INSET;
+  const limitZ = ROOM_D / 2 - WALL_INSET;
+  let worst = Infinity;
+  catFadePoints().forEach(function (point) {
+    worst = Math.min(worst, limitX - Math.abs(point.x), limitZ - Math.abs(point.z));
+  });
+  return worst;
+}
+
+function fridgeFade() {
+  const fridge = occluders.find(function (unit) { return unit.userData && unit.userData.fadeGroup === 'fridge'; });
+  if (!fridge) return null;
+  const parts = fadeMeshes(fridge).map(function (mesh) {
+    return mesh.userData.fadeOpacity == null ? 1 : mesh.userData.fadeOpacity;
+  });
+  return {
+    opacity: fridge.userData.fadeOpacity == null ? 1 : fridge.userData.fadeOpacity,
+    parts: parts,
+    together: parts.every(function (opacity) { return Math.abs(opacity - parts[0]) < 0.02; })
+  };
+}
+
+function emptyBackgroundShare() {
+  if (!renderer || !scene || !scene.background) return 1;
+  const gl = renderer.getContext();
+  const w = renderer.domElement.width;
+  const h = renderer.domElement.height;
+  if (!w || !h) return 1;
+  const pixels = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  const bg = scene.background;
+  const br = Math.round(bg.r * 255);
+  const bgc = Math.round(bg.g * 255);
+  const bb = Math.round(bg.b * 255);
+  let empty = 0;
+  const step = 4;
+  let samples = 0;
+  for (let y = 0; y < h; y += step) {
+    for (let x = 0; x < w; x += step) {
+      const i = (y * w + x) * 4;
+      samples += 1;
+      if (Math.abs(pixels[i] - br) <= 10 && Math.abs(pixels[i + 1] - bgc) <= 10 && Math.abs(pixels[i + 2] - bb) <= 10) empty += 1;
+    }
+  }
+  return samples ? empty / samples : 1;
 }
 
 function syncCameraMatrices() {
@@ -898,10 +1002,11 @@ function catScreen() {
   syncCameraMatrices();
   const fx = Math.sin(cat.face);
   const fz = Math.cos(cat.face);
-  const body = projectPoint(cat.x, cat.y + 0.5, cat.z);
-  const face = projectPoint(cat.x + fx * 0.42, cat.y + 0.78, cat.z + fz * 0.42);
-  const ears = projectPoint(cat.x, cat.y + 1.05, cat.z);
-  const tail = projectPoint(cat.x - fx * 0.48, cat.y + 0.4, cat.z - fz * 0.48);
+  const s = CAT_SCALE;
+  const body = projectPoint(cat.x, cat.y + 0.46 * s, cat.z);
+  const face = projectPoint(cat.x + fx * 0.64 * s, cat.y + 0.64 * s, cat.z + fz * 0.64 * s);
+  const ears = projectPoint(cat.x, cat.y + 1.08 * s, cat.z + fz * 0.34 * s);
+  const tail = projectPoint(cat.x - fx * 0.72 * s, cat.y + 0.52 * s, cat.z - fz * 0.72 * s);
   return { body: body, face: face, ears: ears, tail: tail };
 }
 
@@ -925,9 +1030,9 @@ function chasePose() {
     x: cat.x - fx * horiz,
     y: cat.y + 0.55 + lift,
     z: cat.z - fz * horiz,
-    lookX: cat.x + fx * 0.85,
-    lookY: cat.y + 0.42,
-    lookZ: cat.z + fz * 0.85
+    lookX: cat.x + fx * 0.35,
+    lookY: cat.y + (camera.aspect < 1 ? 1.28 : 1.12),
+    lookZ: cat.z + fz * 0.35
   };
 }
 
@@ -1195,6 +1300,7 @@ function bootRenderer() {
     canvas: canvas,
     antialias: !mobile,
     alpha: false,
+    preserveDrawingBuffer: true,
     powerPreference: 'high-performance'
   });
   renderer.outputColorSpace = SRGBColorSpace;
@@ -1235,6 +1341,9 @@ function exposeApi() {
         catScreen: catScreen(),
         catInFrame: catInFrame(),
         catOccluded: catOccluded(),
+        catClearance: catWallClearance(),
+        emptyBackground: emptyBackgroundShare(),
+        fridgeFade: fridgeFade(),
         cat: { x: cat.x, y: cat.y, z: cat.z, face: cat.face },
         toysLeft: toyMeshes.filter(function (t) { return !t.got; }).map(function (t) {
           return { x: t.x, z: t.z, label: t.label };
@@ -1252,6 +1361,7 @@ function exposeApi() {
     setCat: function (x, z) {
       if (Math.hypot(x - cat.x, z - cat.z) > 1.2) camSnapped = true;
       cat.x = x; cat.z = z; cat.vx = 0; cat.vz = 0;
+      resolveSolids();
     },
     holdSafe: function () { safeT = 999; },
     resetCamStats: function () { maxCamDelta = 0; maxCamTurn = 0; prevCam = null; },

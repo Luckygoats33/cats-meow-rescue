@@ -28,11 +28,14 @@ function assertCam(label, st) {
   const body = st.catScreen && st.catScreen.body;
   const face = st.catScreen && st.catScreen.face;
   const ears = st.catScreen && st.catScreen.ears;
-  if (!body || Math.abs(body.x) > 0.38 || body.y > 0.12 || body.y < -0.62) {
-    problems.push('cat not in lower-middle ' + JSON.stringify(body));
+  const down = body ? (1 - body.y) / 2 : 0;
+  if (!body || Math.abs(body.x) > 0.38 || down < 0.58 || down > 0.67) {
+    problems.push('cat not 60-65% down ' + JSON.stringify(body) + ' down ' + down);
   }
   if (!face || face.y > 0.9 || face.y < -0.9) problems.push('face off screen');
   if (!ears || ears.y > 0.92 || ears.y < -0.92) problems.push('ears off screen');
+  if (st.catClearance < 0.02) problems.push('cat clips wall ' + st.catClearance);
+  if (st.emptyBackground > 0.10) problems.push('empty background ' + st.emptyBackground);
   if (problems.length) fail(label, problems);
 }
 
@@ -58,7 +61,8 @@ async function holdUntil(page, key, done) {
   while (Date.now() - started < 8000) {
     const st = await page.evaluate(() => window.Zoomies.state());
     const body = st.catScreen && st.catScreen.body;
-    if (!st.catInFrame || !body || Math.abs(body.x) > 0.42 || body.y > 0.2 || body.y < -0.7) {
+    const down = body ? (1 - body.y) / 2 : 0;
+    if (!st.catInFrame || !body || Math.abs(body.x) > 0.42 || down < 0.52 || down > 0.74 || st.catClearance < 0) {
       await page.keyboard.up(key);
       return { ok: false, st };
     }
@@ -71,7 +75,12 @@ async function holdUntil(page, key, done) {
   }
   await page.keyboard.up(key);
   await page.waitForTimeout(280);
-  const st = await page.evaluate(() => window.Zoomies.state());
+  let st = await page.evaluate(() => window.Zoomies.state());
+  const fadeUntil = Date.now() + 700;
+  while (st.catOccluded && Date.now() < fadeUntil) {
+    await page.waitForTimeout(80);
+    st = await page.evaluate(() => window.Zoomies.state());
+  }
   if (st.catOccluded || !st.catInFrame) return { ok: false, st };
   return { ok: true, st };
 }
@@ -100,7 +109,12 @@ async function walkRoom(page) {
   await page.waitForTimeout(500);
   await page.keyboard.up('q');
   await page.waitForTimeout(350);
-  const st = await page.evaluate(() => window.Zoomies.state());
+  let st = await page.evaluate(() => window.Zoomies.state());
+  const fadeUntil = Date.now() + 700;
+  while (st.catOccluded && Date.now() < fadeUntil) {
+    await page.waitForTimeout(80);
+    st = await page.evaluate(() => window.Zoomies.state());
+  }
   if (st.catOccluded || !st.catInFrame) return { ok: false, st };
   return { ok: true, st, maxCamDelta: st.maxCamDelta, maxCamTurn: st.maxCamTurn };
 }
@@ -169,14 +183,14 @@ for (const vp of viewports) {
   }
 
   await page.evaluate(() => {
-    window.Zoomies.setCat(-7.3, 3);
+    window.Zoomies.setCat(-6.9, 3);
     window.Zoomies.setYaw(Math.PI / 2);
     window.Zoomies.resetCamStats();
   });
   await page.waitForTimeout(450);
   const repro1 = await page.evaluate(() => window.Zoomies.state());
   assertCam('repro1 ' + vp.w, repro1);
-  await shot(page, 'zoomies_chase_repro1_' + vp.w + 'x' + vp.h + '.png');
+  await shot(page, 'zoomies_yard_repro1_' + vp.w + 'x' + vp.h + '.png');
 
   if (!vp.mobile) {
     const box = await page.locator('#zoomies-canvas').boundingBox();
@@ -201,16 +215,19 @@ for (const vp of viewports) {
   await page.waitForTimeout(350);
   const repro2 = await page.evaluate(() => window.Zoomies.state());
   assertCam('repro2 ' + vp.w, repro2);
-  await shot(page, 'zoomies_chase_repro2_' + vp.w + 'x' + vp.h + '.png');
+  await shot(page, 'zoomies_yard_repro2_' + vp.w + 'x' + vp.h + '.png');
 
   await page.evaluate(() => {
-    window.Zoomies.setCat(6.15, 2.3);
+    window.Zoomies.setCat(6.15, 1.85);
     window.Zoomies.setYaw(0);
   });
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(500);
   const fridge = await page.evaluate(() => window.Zoomies.state());
   assertCam('fridge ' + vp.w, fridge);
-  await shot(page, 'zoomies_chase_fridge_' + vp.w + 'x' + vp.h + '.png');
+  if (!fridge.fridgeFade || !fridge.fridgeFade.together || fridge.fridgeFade.opacity > 0.28) {
+    fail('fridge fade ' + vp.w, [JSON.stringify(fridge.fridgeFade)]);
+  }
+  await shot(page, 'zoomies_yard_fridge_' + vp.w + 'x' + vp.h + '.png');
 
   await page.click('#zm-view');
   await page.waitForTimeout(200);
@@ -239,8 +256,8 @@ for (const vp of viewports) {
     maxDelta = Math.max(maxDelta, walked.maxCamDelta);
     maxTurn = Math.max(maxTurn, walked.maxCamTurn);
     assertCam('corner room ' + room + ' ' + vp.w, walked.st);
-    if (vp.w === 1440 || vp.w === 390) {
-      await shot(page, 'zoomies_chase_corner_r' + room + '_' + vp.w + 'x' + vp.h + '.png');
+    if (vp.w === 1440 || vp.w === 375) {
+      await shot(page, 'zoomies_yard_corner_r' + room + '_' + vp.w + 'x' + vp.h + '.png');
     }
   }
 
