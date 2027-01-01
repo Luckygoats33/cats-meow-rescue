@@ -48,6 +48,12 @@
     "cat": "main"
   },
   {
+    "url": "/cat-bingo",
+    "title": "Cat Bingo — Cat's Meow Cat Rescue",
+    "desc": "Play Cat Bingo, a simple cat-themed bingo game. Deal a card, tap Meow, and fill a row. Then adopt, foster, or donate.",
+    "cat": "main"
+  },
+  {
     "url": "/zoomies",
     "title": "Zoomies — Cat's Meow Cat Rescue",
     "desc": "Play Zoomies, a short top-down house game about a cat with the 3 AM zoomies. Then adopt, foster, or donate.",

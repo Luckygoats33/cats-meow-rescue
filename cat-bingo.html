@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cat Bingo — Cat's Meow Cat Rescue</title>
+<meta name="description" content="Play Cat Bingo, a simple cat-themed bingo game. Deal a card, tap Meow, and fill a row. Then adopt, foster, or donate with Cat's Meow Cat Rescue.">
+<link rel="canonical" href="https://catsmeowcatrescue.com/cat-bingo">
+<meta property="og:title" content="Cat Bingo — Cat's Meow Cat Rescue">
+<meta property="og:description" content="Deal a cat bingo card, call Zoomies and Slow Blink, and shout BINGO. A short original game from Cat's Meow Cat Rescue.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://catsmeowcatrescue.com/cat-bingo">
+<meta property="og:image" content="https://catsmeowcatrescue.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://catsmeowcatrescue.com/og-image.png">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#B22222">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="logo-cats-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="logo-cats-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.cb-hero{
+  background:linear-gradient(135deg,#B22222 0%,#D43030 55%,#B22222 100%);
+  color:#fff;text-align:center;padding:1.35rem 1rem 1.15rem;position:relative;overflow:hidden;
+}
+.cb-hero .kicker{color:#FFF9F2}
+.cb-hero h1{
+  font-family:'Fredoka',var(--serif);font-size:clamp(1.85rem,4vw,2.7rem);
+  font-weight:700;line-height:1.08;position:relative;z-index:1;
+}
+.cb-hero p{
+  max-width:36rem;margin:.4rem auto 0;opacity:.95;font-size:.98rem;line-height:1.5;position:relative;z-index:1;
+}
+.cb-wrap{width:min(42rem,calc(100% - 1.25rem));margin:1rem auto 0}
+.cb-panel{
+  background:var(--surface);border:1px solid var(--mist);border-radius:var(--radius);
+  box-shadow:0 14px 36px rgba(45,24,16,.1);padding:1.1rem 1rem 1.15rem;
+}
+.cb-panel[hidden],.cb-play[hidden],.cb-win[hidden]{display:none !important}
+.cb-start{text-align:center}
+.cb-start h2,.cb-win h2{font-family:'Fredoka',var(--serif);font-size:clamp(1.4rem,3.4vw,1.8rem);font-weight:700;line-height:1.15;margin-bottom:.4rem}
+.cb-start p,.cb-win p{color:var(--stone);font-size:.95rem;line-height:1.5;margin-bottom:.85rem}
+.cb-best{font-family:'Fredoka',var(--serif);font-weight:700;color:var(--ink);margin:.15rem 0 .9rem}
+.cb-start-btn,.cb-call,.cb-again{
+  min-height:52px;min-width:44px;width:100%;justify-content:center;
+  font-family:'Fredoka',var(--serif);font-size:1.2rem;font-weight:700;
+}
+.cb-toggles{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .75rem}
+.cb-toggles button{
+  flex:1 1 9.5rem;min-height:44px;border-radius:999px;border:1.5px solid var(--mist);
+  background:var(--ground);color:var(--ink);font-weight:700;font-size:.82rem;padding:.4rem .7rem;
+}
+.cb-toggles button[aria-pressed="true"]{background:#F3D48A;border-color:#D4A017;color:#2A1208}
+.cb-toggles button:focus-visible,.cb-cell:focus-visible,.cb-call:focus-visible,.cb-start-btn:focus-visible,.cb-win a:focus-visible,.cb-win button:focus-visible{
+  outline:3px solid var(--gold);outline-offset:2px;
+}
+.cb-caller{
+  background:linear-gradient(180deg,#2A1A12,#3A2418);color:#fff;border-radius:var(--radius);
+  text-align:center;padding:.9rem .75rem .85rem;margin-bottom:.7rem;position:relative;overflow:hidden;
+}
+.cb-caller.is-pop .cb-call-icon{animation:cb-pop .45s ease}
+.cb-call-icon{display:block;font-size:2.4rem;line-height:1;margin-bottom:.25rem}
+.cb-call-label{font-family:'Fredoka',var(--serif);font-size:clamp(1.2rem,3.5vw,1.55rem);font-weight:700;line-height:1.2}
+.cb-call-hint{color:#F3D48A;font-size:.82rem;margin-top:.3rem;line-height:1.4}
+.cb-call{margin:.15rem 0 .75rem}
+.cb-card{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.28rem;
+  background:#2A1A12;padding:.4rem;border-radius:var(--radius);
+}
+.cb-cell{
+  min-width:0;min-height:62px;aspect-ratio:1/1.08;border-radius:10px;
+  background:#FFF9F2;color:#2D1810;border:2px solid #E8DDD2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.1rem;padding:.2rem .14rem;text-align:center;
+}
+.cb-cell-icon{font-size:1.12rem;line-height:1}
+.cb-cell-label{font-size:clamp(.62rem,2.45vw,.78rem);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.cb-cell.is-free{background:#F3D48A;border-color:#D4A017}
+.cb-cell.is-free img{width:26px;height:26px;object-fit:contain}
+.cb-cell.is-called{border-color:#B22222;box-shadow:inset 0 0 0 1px #B22222}
+.cb-cell.is-marked{background:#B22222;border-color:#8B1A1A;color:#fff}
+.cb-cell.is-marked .cb-cell-label{color:#fff}
+.cb-cell.is-win{background:#D4A017;border-color:#B8890F;color:#2A1208}
+.cb-cell.is-win .cb-cell-label{color:#2A1208}
+.cb-called-wrap{margin-top:.85rem}
+.cb-called-wrap h2{font-family:'Fredoka',var(--serif);font-size:1.1rem;font-weight:700;margin-bottom:.35rem}
+.cb-called-wrap p{color:var(--stone);font-size:.82rem;margin-bottom:.35rem}
+.cb-called{
+  max-height:9.5rem;overflow:auto;border:1px solid var(--mist);border-radius:10px;
+  background:var(--ground);padding:.35rem .55rem;
+}
+.cb-called li{padding:.28rem 0;border-bottom:1px solid var(--mist);font-size:.88rem;color:var(--ink)}
+.cb-called li:last-child{border-bottom:none}
+.cb-called-empty{color:var(--stone)}
+.cb-win{
+  position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;
+  padding:1rem;background:rgba(42,22,12,.62);
+}
+.cb-win-card{
+  width:min(100%,22.5rem);background:var(--surface);color:var(--ink);
+  border:1px solid var(--mist);border-radius:var(--radius);padding:1.05rem .95rem .95rem;
+  text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.28);position:relative;overflow:hidden;
+}
+.cb-win-cat{font-size:2.6rem;line-height:1;margin-bottom:.2rem;display:block}
+.cb-win-card .kicker{margin-bottom:.25rem}
+.cb-win-actions{display:grid;gap:.4rem}
+.cb-win-actions .btn{width:100%;justify-content:center;min-height:48px}
+.cb-burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cb-paw{
+  position:absolute;bottom:-1.2rem;font-size:1.25rem;
+  animation:cb-burst 1.35s ease-out forwards;
+}
+.cb-how,.cb-note{width:min(42rem,calc(100% - 2rem));margin:1.15rem auto 0}
+.cb-how h2{font-family:'Fredoka',var(--serif);font-size:1.35rem;font-weight:700;margin-bottom:.45rem}
+.cb-how ol{list-style:decimal;padding-left:1.2rem;color:var(--stone);line-height:1.6}
+.cb-how li{margin:.28rem 0}
+.cb-how li strong{color:var(--ink);font-weight:700}
+.cb-note{color:var(--stone);font-size:.88rem;line-height:1.55;margin-bottom:2.5rem}
+.cb-note a,.cb-how a{color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+@media (prefers-color-scheme:dark){
+  .cb-note a,.cb-how a{color:#F3D48A}
+}
+@media (max-width:960px) and (prefers-color-scheme:dark){
+  .cb-note a,.cb-how a{color:var(--pri)}
+}
+.cb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@keyframes cb-pop{
+  0%{transform:scale(.7) rotate(-8deg);opacity:.2}
+  70%{transform:scale(1.12) rotate(3deg);opacity:1}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+@keyframes cb-burst{
+  0%{transform:translateY(0) translateX(0) scale(.6);opacity:0}
+  18%{opacity:1}
+  100%{transform:translateY(-120%) translateX(var(--dx,0)) scale(1.15);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .cb-caller.is-pop .cb-call-icon,.cb-paw{animation:none}
+  .cb-paw{display:none}
+}
+@media (max-width:640px){
+  .cb-hero{padding:.8rem .75rem .65rem}
+  .cb-hero p{font-size:.9rem}
+  .cb-wrap{margin-top:.65rem}
+  .cb-cell{min-height:58px}
+  .cb-call{position:sticky;bottom:calc(5.6rem + env(safe-area-inset-bottom,0px));z-index:20}
+}
+@media (max-width:380px){
+  .cb-card{gap:.2rem;padding:.3rem}
+  .cb-cell{min-height:56px;border-radius:8px}
+  .cb-cell-icon{font-size:1rem}
+  .cb-cell-label{font-size:.62rem}
+}
+</style>
+</head>
+<body>
+<div id="header-mount"></div>
+<main id="main" tabindex="-1">
+  <header class="cb-hero">
+    <p class="kicker">Play for fun</p>
+    <h1>Cat Bingo</h1>
+    <p>Deal a card, tap Meow, and fill a row of cat things. Super easy, very cat.</p>
+  </header>
+  <div class="cb-wrap">
+    <section class="cb-panel cb-start" id="cb-start" aria-labelledby="cb-start-title">
+      <p class="kicker">One tap to play</p>
+      <h2 id="cb-start-title">Ready for Cat Bingo?</h2>
+      <p>You get a random 5×5 card with a free paw in the middle. We call the cat things. You fill a row, column, or diagonal.</p>
+      <p class="cb-best" id="cb-best">No BINGO yet — deal a card and play.</p>
+      <button type="button" class="btn btn--pri btn--lg cb-start-btn" id="cb-start-btn">Start Bingo</button>
+    </section>
+
+    <section class="cb-play" id="cb-play" hidden aria-labelledby="cb-play-title">
+      <h2 id="cb-play-title" class="cb-sr">Cat Bingo card</h2>
+      <div class="cb-toggles">
+        <button type="button" id="cb-sound" aria-pressed="false">Sound off</button>
+        <button type="button" id="cb-auto" aria-pressed="true">Auto-mark on</button>
+      </div>
+      <div class="cb-caller" id="cb-caller" aria-live="off">
+        <span class="cb-call-icon" id="cb-call-icon" aria-hidden="true">🎱</span>
+        <div class="cb-call-label" id="cb-call-label">Ready when you are</div>
+        <p class="cb-call-hint" id="cb-call-hint">Auto-mark is on. Tap Meow and the card fills itself.</p>
+      </div>
+      <button type="button" class="btn btn--pri btn--lg cb-call" id="cb-call">Meow! Next Call</button>
+      <div class="cb-card" id="cb-card" role="group" aria-label="Your bingo card"></div>
+      <div class="cb-called-wrap">
+        <h2>Called items</h2>
+        <p><span id="cb-called-count">0</span> calls so far</p>
+        <ol class="cb-called" id="cb-called"></ol>
+      </div>
+    </section>
+  </div>
+
+  <div class="cb-win" id="cb-win" hidden role="dialog" aria-modal="true" aria-labelledby="cb-win-title">
+    <div class="cb-win-card">
+      <div class="cb-burst" id="cb-burst" aria-hidden="true"></div>
+      <span class="cb-win-cat" aria-hidden="true">😻</span>
+      <p class="kicker">Cat's Meow Cat Rescue</p>
+      <h2 id="cb-win-title">BINGO!</h2>
+      <p id="cb-win-calls">You filled a line.</p>
+      <p class="cb-best" id="cb-win-best"></p>
+      <div class="cb-win-actions">
+        <button type="button" class="btn btn--pri cb-again" id="cb-again">Play Again</button>
+        <a class="btn btn--outline" href="/#cats">Adopt a Real Cat</a>
+        <a class="btn btn--gold" href="/#help">Donate</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="cb-how" id="cb-how" aria-labelledby="cb-how-title">
+    <h2 id="cb-how-title">How to play</h2>
+    <ol>
+      <li><strong>Start Bingo</strong> deals a random card. The middle square is free.</li>
+      <li><strong>Meow! Next Call</strong> draws a cat thing. Auto-mark fills it in, or tap the square yourself.</li>
+      <li><strong>BINGO</strong> when a row, column, or diagonal is marked. Then play again, adopt, or donate.</li>
+    </ol>
+  </section>
+  <p class="cb-note">Cat's Meow Cat Rescue is a foster-based 501(c)(3) in Milwaukie and the Portland metro. This game is only for fun — it does not take applications or gifts. When you want the real thing: <a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener">apply to adopt</a>, see <a href="/#application">how to adopt</a>, <a href="https://app.sparkie.io/application?m=CAT_FOSTER&amp;t=5fab11fbb83c8e002ea3b873" target="_blank" rel="noopener">foster</a>, or <a href="/#help">donate</a>.</p>
+  <p id="cb-live" class="cb-sr" aria-live="polite"></p>
+</main>
+<div id="footer-mount"></div>
+<script src="components.js" defer></script>
+<script src="js/cat-bingo.js" defer></script>
+</body>
+</html>
