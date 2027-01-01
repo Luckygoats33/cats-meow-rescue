@@ -168,6 +168,30 @@ for (const vp of viewports) {
   await startGame(page);
   const start = await settledState(page);
   assertCam('start ' + vp.w, start);
+  if (vp.w <= 480) {
+    const hintPlace = await page.evaluate(() => {
+      const hint = document.getElementById('zm-touch-hint').getBoundingClientRect();
+      const room = document.getElementById('zm-room').getBoundingClientRect();
+      const toys = document.getElementById('zm-score').getBoundingClientRect();
+      const frame = document.getElementById('zm-frame').getBoundingClientRect();
+      const st = window.Zoomies.state();
+      const body = st.catScreen && st.catScreen.body;
+      const catY = body ? frame.top + ((1 - body.y) / 2) * frame.height : 0;
+      return {
+        gone: st.hintGone,
+        hintTop: hint.top,
+        hintBottom: hint.bottom,
+        pillsBottom: Math.max(room.bottom, toys.bottom),
+        frameTop: frame.top,
+        frameHeight: frame.height,
+        catY: catY
+      };
+    });
+    if (hintPlace.gone) fail('hint missing at start ' + vp.w, [JSON.stringify(hintPlace)]);
+    if (hintPlace.hintTop < hintPlace.pillsBottom - 1) fail('hint not below pills ' + vp.w, [JSON.stringify(hintPlace)]);
+    if (hintPlace.hintBottom > hintPlace.catY - 8) fail('hint covers cat ' + vp.w, [JSON.stringify(hintPlace)]);
+    if (vp.w === 375) await shot(page, 'zoomies_hint_375x667.png');
+  }
   if (Math.abs(start.yaw) > 0.01 || Math.abs(start.cat.face - Math.PI) > 0.01) {
     fail('spawn heading ' + vp.w, ['yaw ' + start.yaw + ' face ' + start.cat.face]);
   }
@@ -306,7 +330,7 @@ for (const vp of viewports) {
       const settled = await settledState(page);
       assertCam('settled corner room ' + room + ' ' + vp.w, settled);
       await shot(page, 'zoomies_grass_corner_r' + room + '_' + vp.w + 'x' + vp.h + '.png');
-      if (room === 0) await shot(page, 'zoomies_grass_yard_' + vp.w + 'x' + vp.h + '.png');
+      if (room === 0) await shot(page, 'zoomies_yard_fence_' + vp.w + 'x' + vp.h + '.png');
     }
   }
 

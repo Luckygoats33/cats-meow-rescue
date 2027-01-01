@@ -210,8 +210,121 @@ function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 function level() { return LEVELS[levelIndex]; }
 function collected() { return toyMeshes.filter(function (t) { return t.got; }).length; }
 
+const lambertCache = Object.create(null);
+let yardMaterial = null;
+let yardMesh = null;
+
 function lambert(color, extra) {
-  return new MeshLambertMaterial(Object.assign({ color: color }, extra || {}));
+  if (extra) return new MeshLambertMaterial(Object.assign({ color: color }, extra));
+  if (!lambertCache[color]) lambertCache[color] = new MeshLambertMaterial({ color: color });
+  return lambertCache[color];
+}
+
+function yardKit() {
+  const sample = new PlaneGeometry(1, 1);
+  const BufferGeometry = Object.getPrototypeOf(Object.getPrototypeOf(sample)).constructor;
+  const Attr = sample.getAttribute('position').constructor;
+  sample.dispose();
+  return { BufferGeometry: BufferGeometry, Attr: Attr };
+}
+
+function makeYardMesh() {
+  const kit = yardKit();
+  const positions = [];
+  const normals = [];
+  const colors = [];
+  const indices = [];
+
+  function vertex(x, y, z, nx, ny, nz, r, g, b) {
+    positions.push(x, y, z);
+    normals.push(nx, ny, nz);
+    colors.push(r, g, b);
+    return (positions.length / 3) - 1;
+  }
+
+  function quad(a, b, c, d, n, colorAt) {
+    const pts = [a, b, c, d];
+    const ids = [];
+    for (let i = 0; i < 4; i++) {
+      const p = pts[i];
+      const col = colorAt(p[0], p[2]);
+      ids.push(vertex(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2]));
+    }
+    indices.push(ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]);
+  }
+
+  function grassColor(x, z) {
+    const n = Math.sin(x * 1.7 + z * 0.9) * 0.5 + Math.sin(x * 0.35 - z * 1.3) * 0.5;
+    const t = 0.5 + n * 0.18;
+    return [0.30 + t * 0.12, 0.48 + t * 0.16, 0.22 + t * 0.08];
+  }
+
+  const x0 = -18;
+  const x1 = 18;
+  const z0 = -16;
+  const z1 = 16;
+  const cols = 6;
+  const rows = 5;
+  const roomX = ROOM_W / 2;
+  const roomZ = ROOM_D / 2;
+  for (let iz = 0; iz < rows; iz++) {
+    for (let ix = 0; ix < cols; ix++) {
+      const xa = x0 + (x1 - x0) * (ix / cols);
+      const xb = x0 + (x1 - x0) * ((ix + 1) / cols);
+      const za = z0 + (z1 - z0) * (iz / rows);
+      const zb = z0 + (z1 - z0) * ((iz + 1) / rows);
+      if (xa >= -roomX && xb <= roomX && za >= -roomZ && zb <= roomZ) continue;
+      quad(
+        [xa, -0.03, za], [xb, -0.03, za], [xb, -0.03, zb], [xa, -0.03, zb],
+        [0, 1, 0], grassColor
+      );
+    }
+  }
+
+  function fenceColor() {
+    return [0.55, 0.38, 0.22];
+  }
+
+  function addBox(cx, cy, cz, w, h, d) {
+    const xA = cx - w / 2;
+    const xB = cx + w / 2;
+    const yA = cy - h / 2;
+    const yB = cy + h / 2;
+    const zA = cz - d / 2;
+    const zB = cz + d / 2;
+    quad([xA, yA, zB], [xB, yA, zB], [xB, yB, zB], [xA, yB, zB], [0, 0, 1], fenceColor);
+    quad([xB, yA, zA], [xA, yA, zA], [xA, yB, zA], [xB, yB, zA], [0, 0, -1], fenceColor);
+    quad([xB, yA, zB], [xB, yA, zA], [xB, yB, zA], [xB, yB, zB], [1, 0, 0], fenceColor);
+    quad([xA, yA, zA], [xA, yA, zB], [xA, yB, zB], [xA, yB, zA], [-1, 0, 0], fenceColor);
+    quad([xA, yB, zB], [xB, yB, zB], [xB, yB, zA], [xA, yB, zA], [0, 1, 0], fenceColor);
+  }
+
+  const fx = 9.35;
+  const fz = 8.25;
+  for (let x = -fx; x <= fx + 0.01; x += 2.35) {
+    addBox(x, 0.38, -fz, 0.12, 0.76, 0.12);
+    addBox(x, 0.38, fz, 0.12, 0.76, 0.12);
+  }
+  for (let z = -fz + 2.35; z <= fz - 2.34; z += 2.35) {
+    addBox(-fx, 0.38, z, 0.12, 0.76, 0.12);
+    addBox(fx, 0.38, z, 0.12, 0.76, 0.12);
+  }
+  addBox(0, 0.58, -fz, fx * 2, 0.08, 0.07);
+  addBox(0, 0.28, -fz, fx * 2, 0.08, 0.07);
+  addBox(0, 0.58, fz, fx * 2, 0.08, 0.07);
+  addBox(0, 0.28, fz, fx * 2, 0.08, 0.07);
+  addBox(-fx, 0.58, 0, 0.07, 0.08, fz * 2);
+  addBox(-fx, 0.28, 0, 0.07, 0.08, fz * 2);
+  addBox(fx, 0.58, 0, 0.07, 0.08, fz * 2);
+  addBox(fx, 0.28, 0, 0.07, 0.08, fz * 2);
+
+  const geo = new kit.BufferGeometry();
+  geo.setAttribute('position', new kit.Attr(new Float32Array(positions), 3));
+  geo.setAttribute('normal', new kit.Attr(new Float32Array(normals), 3));
+  geo.setAttribute('color', new kit.Attr(new Float32Array(colors), 3));
+  geo.setIndex(indices);
+  if (!yardMaterial) yardMaterial = new MeshBasicMaterial({ vertexColors: true, fog: true });
+  return new Mesh(geo, yardMaterial);
 }
 
 function finishTexture(tex) {
@@ -456,10 +569,8 @@ function buildRoom() {
   scene.fog = new Fog(lv.fog, 18, 38);
   if (renderer) renderer.setClearColor(lv.fog, 1);
 
-  const yard = new Mesh(new PlaneGeometry(64, 56), lambert('#5E8F45'));
-  yard.rotation.x = -Math.PI / 2;
-  yard.position.y = -0.03;
-  roomRoot.add(yard);
+  yardMesh = makeYardMesh();
+  roomRoot.add(yardMesh);
 
   const floor = new Mesh(new PlaneGeometry(ROOM_W, ROOM_D), lambert('#ffffff', { map: makeFloorTexture(lv.floor) }));
   floor.rotation.x = -Math.PI / 2;
@@ -990,7 +1101,11 @@ function fadeOccluders() {
     let opacity = unit.userData.fadeOpacity == null ? 1 : unit.userData.fadeOpacity;
     if (opacity < target) opacity = Math.min(target, opacity + step * (1 - FADE_OPACITY));
     else if (opacity > target) opacity = Math.max(target, opacity - step * (1 - FADE_OPACITY));
+    const prev = unit.userData.fadeOpacity;
     unit.userData.fadeOpacity = opacity;
+    const settledOpaque = opacity >= 0.995 && (prev == null || prev >= 0.995);
+    const settledFaded = opacity <= FADE_OPACITY + 0.001 && prev != null && Math.abs(prev - opacity) < 0.001;
+    if (settledOpaque || settledFaded) continue;
     const meshes = fadeMeshes(unit);
     for (let m = 0; m < meshes.length; m++) applyFade(meshes[m], opacity);
   }
@@ -1158,6 +1273,7 @@ function updateCamera() {
       cat.z + fz * Math.cos(pitch)
     );
     camera.lookAt(tmpV);
+    if (yardMesh) yardMesh.visible = false;
     fadeOccluders();
     return;
   }
@@ -1173,6 +1289,9 @@ function updateCamera() {
   }
   camera.lookAt(pose.lookX, pose.lookY, pose.lookZ);
   noteCameraMotion();
+  if (yardMesh) {
+    yardMesh.visible = Math.abs(camera.position.x) > ROOM_W / 2 - 0.05 || Math.abs(camera.position.z) > ROOM_D / 2 - 0.05;
+  }
   fadeOccluders();
 }
 
@@ -1385,7 +1504,7 @@ function bootRenderer() {
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.setClearColor('#C99562', 1);
   scene = new Scene();
-  camera = new PerspectiveCamera(58, 16 / 9, 0.1, 60);
+  camera = new PerspectiveCamera(58, 16 / 9, 0.1, 42);
   camera.position.set(0, 3.0, 9.2);
   scene.add(new AmbientLight('#FFF4E4', 0.78));
   scene.add(new HemisphereLight('#FFF9F2', '#8A6A4A', 0.5));
