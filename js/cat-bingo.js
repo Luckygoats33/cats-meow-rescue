@@ -450,12 +450,48 @@
     for (key in COUNTDOWN_CLIPS) loadClip(COUNTDOWN_CLIPS[key]);
   }
 
+  var countdownWaiting = false;
+  var countdownWaitDeadline = 0;
+  var countdownUseFallback = false;
+  var countdownHoldSince = 0;
+
+  function countdownClipReady(entry) {
+    return !!(entry && !entry.failed && (entry.ready || entry.audio.readyState >= 4));
+  }
+
+  function countdownLoadState() {
+    var key, entry, pending = false, failed = false;
+    for (key in COUNTDOWN_CLIPS) {
+      entry = clipCache[COUNTDOWN_CLIPS[key]];
+      if (!entry || entry.failed) failed = true;
+      else if (!countdownClipReady(entry)) pending = true;
+    }
+    return { pending: pending, failed: failed };
+  }
+
+  function waitForCountdownClips() {
+    var state, left;
+    if (!startActive || !countdownWaiting || pauseActive() || startFrozen) return;
+    state = countdownLoadState();
+    left = countdownWaitDeadline - Date.now();
+    if (soundOn && state.pending && !state.failed && left > 0) {
+      startTimer = window.setTimeout(waitForCountdownClips, Math.min(50, left));
+      startEndsAt = Date.now() + Math.min(50, left);
+      return;
+    }
+    startTimer = 0;
+    countdownWaiting = false;
+    countdownUseFallback = soundOn && (state.pending || state.failed);
+    if (startEl) startEl.hidden = false;
+    showStartStep();
+  }
+
   function playCountdownStep(label) {
     var src = COUNTDOWN_CLIPS[label];
     var text = label === 'Go!' ? 'Here we go, dear' : label;
     if (!soundOn || simMode || pauseActive() || document.hidden) return false;
     if (!clipsArmed) armClips();
-    if (src && typeof window.Audio === 'function' && !clipFailed[src]) {
+    if (src && typeof window.Audio === 'function' && !clipFailed[src] && !countdownUseFallback && countdownClipReady(clipCache[src])) {
       startClipQueue([{ src: src, fallback: text, rate: 1, countdown: true, at: Date.now() }]);
       return true;
     }
@@ -1017,7 +1053,7 @@
 
   function freezeStartCountdown() {
     if (!startActive || startFrozen) return;
-    startLeftMs = Math.max(0, startEndsAt - Date.now());
+    startLeftMs = Math.max(0, (countdownWaiting ? countdownWaitDeadline : startEndsAt) - Date.now());
     startFrozen = true;
     clearStartTimer();
   }
@@ -1025,8 +1061,13 @@
   function resumeStartCountdown() {
     if (!startActive || !startFrozen || pauseActive()) return;
     startFrozen = false;
+    if (countdownWaiting) {
+      countdownWaitDeadline = Date.now() + Math.min(1500, Math.max(0, startLeftMs));
+      waitForCountdownClips();
+      return;
+    }
     startEndsAt = Date.now() + startLeftMs;
-    startTimer = window.setTimeout(startFinishPending ? finishStartCountdown : showStartStep, startLeftMs);
+    startTimer = window.setTimeout(advanceStartCountdown, startLeftMs);
   }
 
   function capturePauseClock() {
@@ -1431,6 +1472,9 @@
     startFinishPending = false;
     startLeftMs = 0;
     startEndsAt = 0;
+    countdownWaiting = false;
+    countdownUseFallback = false;
+    countdownHoldSince = 0;
     clearStartTimer();
     if (startEl) startEl.hidden = true;
   }
@@ -1459,11 +1503,35 @@
     }
   }
 
+  function advanceStartCountdown() {
+    var now = Date.now();
+    startTimer = 0;
+    if (!startActive || startFrozen || pauseActive()) return;
+    /* Let the current countdown clip finish before moving to the next step. */
+    if (soundOn && clipCurrent && clipCurrent.item && clipCurrent.item.countdown &&
+        clipCurrent.audio && !clipCurrent.audio.ended) {
+      if (!countdownHoldSince) countdownHoldSince = now;
+      if (now - countdownHoldSince < 1200) {
+        startEndsAt = now + 30;
+        startTimer = window.setTimeout(advanceStartCountdown, 30);
+        return;
+      }
+    }
+    countdownHoldSince = 0;
+    if (startFinishPending) finishStartCountdown();
+    else showStartStep();
+  }
+
   function showStartStep() {
     var labels = ['3', '2', '1', 'Go!'];
     var label;
     var waitMs;
+    if (countdownWaiting) {
+      waitForCountdownClips();
+      return;
+    }
     if (!startActive || pauseActive()) return;
+    countdownHoldSince = 0;
     label = labels[startStep] || 'Go!';
     if (startNumEl) startNumEl.textContent = label;
     playTick(false);
@@ -1471,20 +1539,15 @@
     if (startStep >= 3) {
       startFinishPending = true;
       waitMs = 700;
-      /* Give "Here we go, dear" time to finish before the first ball. */
-      var goEntry = clipCache[COUNTDOWN_CLIPS['Go!']];
-      if (soundOn && goEntry && !goEntry.failed && isFinite(goEntry.audio.duration) && goEntry.audio.duration > 0) {
-        waitMs = Math.max(700, Math.min(1500, Math.ceil(goEntry.audio.duration * 1000) - 100));
-      }
       startEndsAt = Date.now() + waitMs;
-      startTimer = window.setTimeout(finishStartCountdown, waitMs);
+      startTimer = window.setTimeout(advanceStartCountdown, waitMs);
       return;
     }
     startFinishPending = false;
     startStep += 1;
     waitMs = 1000;
     startEndsAt = Date.now() + waitMs;
-    startTimer = window.setTimeout(showStartStep, waitMs);
+    startTimer = window.setTimeout(advanceStartCountdown, waitMs);
   }
 
   function beginStartCountdown(mode, btn) {
@@ -1500,9 +1563,16 @@
     startFrozen = false;
     startFinishPending = false;
     startLeftMs = 0;
-    if (startEl) startEl.hidden = false;
+    countdownWaiting = true;
+    countdownUseFallback = false;
+    countdownHoldSince = 0;
+    countdownWaitDeadline = Date.now() + 1500;
     announce('Countdown starting.');
-    showStartStep();
+    if (pauseActive() || document.hidden) {
+      freezeStartCountdown();
+      return;
+    }
+    waitForCountdownClips();
   }
 
   function skipStartCountdown() {
