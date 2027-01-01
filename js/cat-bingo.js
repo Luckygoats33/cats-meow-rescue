@@ -8,11 +8,11 @@
   var AUTO_CLAIM_KEY = 'cmcr-cat-bingo-auto-claim';
   var LETTERS = ['B', 'I', 'N', 'G', 'O'];
   var RANGES = [[1, 15], [16, 30], [31, 45], [46, 60], [61, 75]];
-  var SIM_CALL_MS = 400;
+  var HUMAN_CLAIM_MS = 1500;
   var DIFFS = {
-    easy: { id: 'easy', label: 'Easy', players: 15, markDelay: 700, claimDelay: 7600 },
-    medium: { id: 'medium', label: 'Medium', players: 50, markDelay: 280, claimDelay: 6800 },
-    hard: { id: 'hard', label: 'Hard', players: 100, markDelay: 0, claimDelay: 5200 }
+    easy: { id: 'easy', label: 'Easy', players: 15, markDelay: 420, missDab: 0.73, missBingo: 0.972, claimCalls: 5 },
+    medium: { id: 'medium', label: 'Medium', players: 50, markDelay: 220, missDab: 0.60, missBingo: 0.972, claimCalls: 5 },
+    hard: { id: 'hard', label: 'Hard', players: 100, markDelay: 0, missDab: 0.38, missBingo: 0.940, claimCalls: 5 }
   };
   var FIRST_NAMES = [
     'Maya', 'Jordan', 'Sam', 'Riley', 'Casey', 'Avery', 'Quinn', 'Morgan', 'Jamie', 'Taylor',
@@ -125,6 +125,8 @@
   var simMode = false;
   var simNow = 0;
   var winnerInfo = null;
+  var gamePaused = false;
+  var humanClaimAt = 0;
 
   function storageGet(key) {
     try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -432,6 +434,10 @@
     return DIFFS[difficulty] || DIFFS.easy;
   }
 
+  function claimDelayMs() {
+    return Math.max(1700, Math.round(autoSpeed * 0.4));
+  }
+
   function uniqueNames(count) {
     var combos = [];
     var tags = PLACE_TAGS.concat(CAT_TAGS);
@@ -463,7 +469,9 @@
       away: 4,
       bingo: false,
       claimAt: 0,
-      announcedAway: 99
+      bingoCall: 0,
+      announcedAway: 99,
+      missed: []
     };
   }
 
@@ -537,30 +545,65 @@
     return soon;
   }
 
+  function noteOpponentProgress(opp) {
+    if (opp.away === 1 && opp.announcedAway !== 1) {
+      opp.announcedAway = 1;
+      pushFeed(opp.name + ' is 1 away!');
+      if (!simMode && lastAwayAnnounce !== opp.name) {
+        lastAwayAnnounce = opp.name;
+        announce(opp.name + ' is 1 away.');
+      }
+    }
+    if (opp.bingo && !opp.bingoCall) {
+      opp.bingoCall = called.length;
+      pushFeed(opp.name + ' has a BINGO!');
+    }
+  }
+
+  function considerOpponentClaims(atTime) {
+    var diff = currentDiff();
+    var i, opp;
+    for (i = 0; i < opponents.length; i++) {
+      opp = opponents[i];
+      if (!opp.bingo || opp.claimAt) continue;
+      if (called.length < opp.bingoCall + diff.claimCalls) continue;
+      if (Math.random() < diff.missBingo) continue;
+      opp.claimAt = atTime + claimDelayMs();
+      scheduleJob({ type: 'claim', opp: i, at: opp.claimAt });
+    }
+  }
+
+  function tryOpponentDab(opp, n, missChance) {
+    var idx;
+    if (!opp || opp.pos[n] < 0 || opp.markedNums[n]) return;
+    idx = opp.missed.indexOf(n);
+    if (Math.random() < missChance) {
+      if (idx === -1) opp.missed.push(n);
+      return;
+    }
+    if (idx !== -1) opp.missed.splice(idx, 1);
+    markOpponentNumber(opp, n);
+    noteOpponentProgress(opp);
+  }
+
   function processJobs(until) {
-    var i, job, opp, due;
+    var job, opp;
     var claimed = [];
+    if (gamePaused && !simMode) return;
     jobs.sort(function (a, b) { return a.at - b.at; });
     while (jobs.length && jobs[0].at <= until) {
       job = jobs.shift();
       if (won) return;
-      opp = opponents[job.opp];
-      if (!opp) continue;
+      if (job.type !== 'consider') {
+        opp = opponents[job.opp];
+        if (!opp) continue;
+      } else {
+        opp = null;
+      }
       if (job.type === 'mark') {
-        markOpponentNumber(opp, job.n);
-        if (opp.away === 1 && opp.announcedAway !== 1) {
-          opp.announcedAway = 1;
-          pushFeed(opp.name + ' is 1 away!');
-          if (lastAwayAnnounce !== opp.name) {
-            lastAwayAnnounce = opp.name;
-            announce(opp.name + ' is 1 away.');
-          }
-        }
-        if (opp.bingo && !opp.claimAt) {
-          opp.claimAt = job.at + currentDiff().claimDelay;
-          scheduleJob({ type: 'claim', opp: job.opp, at: opp.claimAt });
-          pushFeed(opp.name + ' has a BINGO!');
-        }
+        tryOpponentDab(opp, job.n, job.catchUp ? currentDiff().missDab * 0.5 : currentDiff().missDab);
+      } else if (job.type === 'consider') {
+        considerOpponentClaims(job.at);
       } else if (job.type === 'claim' && opp.bingo) {
         claimed.push(opp);
       }
@@ -579,7 +622,7 @@
       window.clearTimeout(jobTimer);
       jobTimer = 0;
     }
-    if (simMode || won || !jobs.length || document.hidden) return;
+    if (simMode || won || gamePaused || !jobs.length || document.hidden) return;
     soon = nextJobTime();
     wait = Math.max(0, soon - Date.now());
     jobTimer = window.setTimeout(function () {
@@ -614,30 +657,22 @@
 
   function scheduleOpponentMarks(n) {
     var diff = currentDiff();
-    var i, opp, at;
+    var i, j, opp, at, missed;
     for (i = 0; i < opponents.length; i++) {
       opp = opponents[i];
+      missed = opp.missed.slice();
+      for (j = 0; j < missed.length; j++) {
+        at = nowMs() + diff.markDelay;
+        if (diff.markDelay <= 0) tryOpponentDab(opp, missed[j], diff.missDab * 0.5);
+        else scheduleJob({ type: 'mark', opp: i, n: missed[j], at: at, catchUp: true });
+      }
       if (opp.pos[n] < 0) continue;
       at = nowMs() + diff.markDelay;
-      if (diff.markDelay <= 0) {
-        markOpponentNumber(opp, n);
-        if (opp.away === 1 && opp.announcedAway !== 1) {
-          opp.announcedAway = 1;
-          pushFeed(opp.name + ' is 1 away!');
-          if (!simMode && lastAwayAnnounce !== opp.name) {
-            lastAwayAnnounce = opp.name;
-            announce(opp.name + ' is 1 away.');
-          }
-        }
-        if (opp.bingo && !opp.claimAt) {
-          opp.claimAt = nowMs() + diff.claimDelay;
-          scheduleJob({ type: 'claim', opp: i, at: opp.claimAt });
-          pushFeed(opp.name + ' has a BINGO!');
-        }
-      } else {
-        scheduleJob({ type: 'mark', opp: i, n: n, at: at });
-      }
+      if (diff.markDelay <= 0) tryOpponentDab(opp, n, diff.missDab);
+      else scheduleJob({ type: 'mark', opp: i, n: n, at: at, catchUp: false });
     }
+    if (diff.markDelay <= 0) considerOpponentClaims(nowMs());
+    else scheduleJob({ type: 'consider', at: nowMs() + diff.markDelay + 1 });
     if (!simMode) {
       renderSide();
       armJobTimer();
@@ -685,7 +720,8 @@
     updateBingoBtn();
     if (humanReady && !wasReady && !won) {
       announce('You have BINGO. Press BINGO to claim.');
-      if (autoClaim) claimHuman();
+      if (simMode) humanClaimAt = nowMs() + HUMAN_CLAIM_MS;
+      else if (autoClaim) claimHuman();
     }
   }
 
@@ -1026,7 +1062,15 @@
     pausedSpeed = autoSpeed;
     clearAutoTimer();
     speechWaiters = [];
+    gamePaused = true;
+    pauseJobs();
     updateAutoBtn();
+  }
+
+  function resumePlay() {
+    if (!gamePaused) return;
+    gamePaused = false;
+    if (!document.hidden) resumeJobs();
   }
 
   function scheduleAuto() {
@@ -1045,6 +1089,7 @@
       beginStartCountdown('auto', autoBtn);
       return;
     }
+    resumePlay();
     autoPlaying = true;
     updateAutoBtn();
     if (nextActive && nextFrozen) {
@@ -1067,6 +1112,7 @@
   function requestCall() {
     unlockAudio();
     if (won || !gameReady) return;
+    resumePlay();
     if (startActive && startMode === 'manual') {
       skipStartCountdown();
       return;
@@ -1115,23 +1161,36 @@
     }
   }
 
-  function renderMiniCard(opp) {
+  function humanMask() {
+    var mask = 0;
+    var i;
+    for (i = 0; i < 25; i++) {
+      if (marked[i] && (card[i].free || calledSet[card[i].n])) mask |= (1 << i);
+    }
+    return mask;
+  }
+
+  function renderMiniCard(source) {
     var html = '';
-    var i, sq, line, win;
+    var i, sq, line, win, mask, miniCard;
     if (!winMiniEl) return;
-    if (!opp) {
+    if (!source) {
       winMiniEl.hidden = true;
       winMiniEl.innerHTML = '';
+      winMiniEl.removeAttribute('aria-label');
       return;
     }
-    line = winningLineFromMask(opp.mask);
+    miniCard = source.card;
+    mask = source.mask;
+    line = source.line || winningLineFromMask(mask);
     for (i = 0; i < 25; i++) {
-      sq = opp.card[i];
+      sq = miniCard[i];
       win = line && line.cells.indexOf(i) !== -1;
-      html += '<span class="' + (sq.free ? 'is-free ' : '') + (opp.mask & (1 << i) ? 'is-marked ' : '') + (win ? 'is-win' : '') + '">' + (sq.free ? '★' : sq.n) + '</span>';
+      html += '<span class="' + (sq.free ? 'is-free ' : '') + (mask & (1 << i) ? 'is-marked ' : '') + (win ? 'is-win' : '') + '">' + (sq.free ? '★' : sq.n) + '</span>';
     }
     winMiniEl.innerHTML = html;
     winMiniEl.hidden = false;
+    winMiniEl.setAttribute('aria-label', source.label || 'Winning bingo card');
   }
 
   function showEnd(kind, detail) {
@@ -1150,13 +1209,13 @@
       updateBest();
       if (winTitleEl) winTitleEl.textContent = 'BINGO!';
       winCallsEl.textContent = 'You beat ' + currentDiff().players + ' players!';
-      renderMiniCard(null);
+      renderMiniCard({ card: card, mask: humanMask(), line: winLine, label: 'Your winning bingo card' });
       announce('BINGO! You beat ' + currentDiff().players + ' players in ' + called.length + ' calls.');
       speakText('Bingo!');
     } else {
       if (winTitleEl) winTitleEl.textContent = 'So close!';
       winCallsEl.textContent = detail.name + ' got BINGO first.';
-      renderMiniCard(detail);
+      renderMiniCard({ card: detail.card, mask: detail.mask, label: detail.name + ' winning bingo card' });
       announce(detail.name + ' got BINGO first.');
     }
     winPanel.hidden = false;
@@ -1229,6 +1288,8 @@
     hideStartCountdown();
     cancelSpeech(false);
     clearJobs();
+    gamePaused = false;
+    humanClaimAt = 0;
     dealCard();
     dealOpponents();
     focusIdx = 0;
@@ -1289,7 +1350,6 @@
     if (simMode) {
       markAllCalled();
       refreshHumanReady();
-      if (humanReady) claimHuman();
     } else {
       refreshHumanReady();
     }
@@ -1352,23 +1412,36 @@
     }
   }
 
-  function simulateOne(diffValue) {
+  function simulateOne(diffValue, interval) {
     var guard = 0;
+    var nextAt, stepTo;
     simMode = true;
-    autoClaim = true;
+    autoClaim = false;
+    autoSpeed = interval || 5000;
     applyDifficultyChoice(diffValue);
     gameReady = true;
     resetRound(true);
     simNow = 0;
+    humanClaimAt = 0;
     while (!won && guard < 80) {
       guard += 1;
       callNext();
+      if (humanReady && !humanClaimAt) humanClaimAt = simNow + HUMAN_CLAIM_MS;
+      nextAt = simNow + autoSpeed;
+      stepTo = nextAt;
+      if (humanClaimAt && humanClaimAt < stepTo) stepTo = humanClaimAt;
+      processJobs(stepTo);
+      if (!won && humanClaimAt && humanClaimAt <= nextAt) {
+        simNow = humanClaimAt;
+        claimHuman();
+      }
       if (won) break;
-      simNow += SIM_CALL_MS;
-      processJobs(simNow);
+      processJobs(nextAt);
+      simNow = nextAt;
     }
     simMode = false;
     autoClaim = storageGet(AUTO_CLAIM_KEY) === 'on';
+    autoSpeed = 5000;
     return {
       won: !!(winnerInfo && winnerInfo.kind === 'human'),
       calls: called.length,
@@ -1376,19 +1449,21 @@
     };
   }
 
-  function simulateGames(count, diffValue) {
+  function simulateGames(count, diffValue, interval) {
     var i, result, wins = 0, calls = 0;
     var n = Math.max(1, count || 1000);
     var diff = DIFFS[diffValue] ? diffValue : difficulty;
+    var speed = interval || 5000;
     var started = Date.now();
     for (i = 0; i < n; i++) {
-      result = simulateOne(diff);
+      result = simulateOne(diff, speed);
       if (result.won) wins += 1;
       calls += result.calls;
     }
     gameReady = false;
     showLobby();
     resetRound(true);
+    updateSpeedBtns();
     return {
       difficulty: diff,
       games: n,
@@ -1396,9 +1471,11 @@
       winRate: wins / n,
       avgCalls: calls / n,
       ms: Date.now() - started,
-      markDelay: DIFFS[diff].markDelay,
-      claimDelay: DIFFS[diff].claimDelay,
-      callInterval: SIM_CALL_MS
+      missDab: DIFFS[diff].missDab,
+      missBingo: DIFFS[diff].missBingo,
+      claimCalls: DIFFS[diff].claimCalls,
+      callInterval: speed,
+      humanClaimMs: HUMAN_CLAIM_MS
     };
   }
 
@@ -1457,8 +1534,7 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         pauseAuto();
-        pauseJobs();
-      } else {
+      } else if (!gamePaused) {
         resumeJobs();
       }
     });
@@ -1560,7 +1636,11 @@
           autoClaim: autoClaim,
           gameReady: gameReady,
           winner: winnerInfo,
+          paused: gamePaused,
           feed: feed.slice(),
+          opponentSnap: opponents.map(function (opp) {
+            return { name: opp.name, away: opp.away, bingo: opp.bingo, mask: opp.mask, missed: opp.missed.length, claimAt: opp.claimAt };
+          }),
           top: opponents.slice().sort(function (a, b) { return a.away - b.away; }).slice(0, 5).map(function (opp) {
             return { name: opp.name, away: opp.away };
           })
@@ -1580,12 +1660,7 @@
         if (autoClaimEl) autoClaimEl.checked = autoClaim;
         storageSet(AUTO_CLAIM_KEY, autoClaim ? 'on' : 'off');
       },
-      simulateGames: simulateGames,
-      setDelays: function (diffValue, markDelay, claimDelay) {
-        if (!DIFFS[diffValue]) return;
-        if (typeof markDelay === 'number') DIFFS[diffValue].markDelay = markDelay;
-        if (typeof claimDelay === 'number') DIFFS[diffValue].claimDelay = claimDelay;
-      }
+      simulateGames: simulateGames
     };
   }
 
