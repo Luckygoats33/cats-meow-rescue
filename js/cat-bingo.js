@@ -99,6 +99,19 @@
   var audioCtx = null;
   var audioUnlocked = false;
   var lastSpeech = '';
+  var CLIP_DIR = 'audio/bingo/';
+  var WARM_COUNT = 8;
+  var LOOKAHEAD = 3;
+  var clipsArmed = false;
+  var clipCache = {};
+  var clipFailed = {};
+  var upcomingDraws = [];
+  var clipQueue = [];
+  var clipCurrent = null;
+  var clipSeq = 0;
+  var clipGapTimer = 0;
+  var callsSinceWarm = 0;
+  var lastWarmIdx = -1;
   var startActive = false;
   var startStep = 0;
   var startTimer = 0;
@@ -245,6 +258,7 @@
     var synth = speechApi();
     speechToken += 1;
     lastSpeech = '';
+    stopClips();
     if (synth && typeof synth.cancel === 'function') {
       try { synth.cancel(); } catch (err) { /* speech unavailable */ }
     }
@@ -324,6 +338,367 @@
     } catch (err) { /* tick is optional */ }
   }
 
+
+  /* Pre-recorded caller clips (warm, gentle older woman's voice). Loaded only after Start. */
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function callClipSrc(n) {
+    return CLIP_DIR + 'call-' + pad2(n) + '.mp3';
+  }
+
+  function warmClipSrc(i) {
+    return CLIP_DIR + 'warm-' + (i + 1) + '.mp3';
+  }
+
+  function loadClip(src) {
+    var entry = clipCache[src];
+    var audio;
+    if (entry) return entry;
+    if (!clipsArmed || simMode || typeof window.Audio !== 'function') return null;
+    try {
+      audio = new window.Audio();
+      audio.preload = 'auto';
+      entry = { audio: audio, ready: false, failed: false, waiters: [] };
+      clipCache[src] = entry;
+      audio.addEventListener('canplaythrough', function () {
+        entry.ready = true;
+        settleClip(entry, true);
+      });
+      audio.addEventListener('error', function () {
+        entry.failed = true;
+        clipFailed[src] = true;
+        settleClip(entry, false);
+      });
+      audio.src = src;
+      audio.load();
+    } catch (err) {
+      clipFailed[src] = true;
+      return null;
+    }
+    return entry;
+  }
+
+  function settleClip(entry, ok) {
+    var waiters = entry.waiters.slice();
+    var i;
+    entry.waiters = [];
+    for (i = 0; i < waiters.length; i++) waiters[i](ok);
+  }
+
+  function whenClipReady(entry, cb) {
+    if (!entry || entry.failed) {
+      cb(false);
+      return;
+    }
+    if (entry.ready || entry.audio.readyState >= 3) {
+      entry.ready = true;
+      cb(true);
+      return;
+    }
+    entry.waiters.push(cb);
+    window.setTimeout(function () {
+      var idx = entry.waiters.indexOf(cb);
+      if (idx !== -1) {
+        entry.waiters.splice(idx, 1);
+        cb(entry.ready || entry.audio.readyState >= 3);
+      }
+    }, 2500);
+  }
+
+  function fillUpcomingDraws() {
+    var left, n, i;
+    if (simMode) return;
+    while (upcomingDraws.length < LOOKAHEAD) {
+      left = [];
+      for (n = 1; n <= 75; n++) {
+        if (!calledSet[n] && upcomingDraws.indexOf(n) === -1) left.push(n);
+      }
+      if (!left.length) break;
+      i = Math.floor(Math.random() * left.length);
+      upcomingDraws.push(left[i]);
+    }
+  }
+
+  function preloadUpcoming() {
+    var i;
+    if (!clipsArmed || simMode) return;
+    fillUpcomingDraws();
+    for (i = 0; i < upcomingDraws.length; i++) loadClip(callClipSrc(upcomingDraws[i]));
+  }
+
+  function armClips() {
+    var i;
+    if (clipsArmed || simMode) return;
+    clipsArmed = true;
+    loadCountdownClips();
+    for (i = 0; i < WARM_COUNT; i++) loadClip(warmClipSrc(i));
+    loadClip(CLIP_DIR + 'win.mp3');
+    loadClip(CLIP_DIR + 'loss.mp3');
+  }
+
+  var COUNTDOWN_CLIPS = {
+    '3': CLIP_DIR + 'countdown-3.mp3',
+    '2': CLIP_DIR + 'countdown-2.mp3',
+    '1': CLIP_DIR + 'countdown-1.mp3',
+    'Go!': CLIP_DIR + 'countdown-go.mp3'
+  };
+
+  function loadCountdownClips() {
+    var key;
+    for (key in COUNTDOWN_CLIPS) loadClip(COUNTDOWN_CLIPS[key]);
+  }
+
+  var countdownWaiting = false;
+  var countdownWaitDeadline = 0;
+  var countdownUseFallback = false;
+  var countdownHoldSince = 0;
+
+  function countdownClipReady(entry) {
+    return !!(entry && !entry.failed && (entry.ready || entry.audio.readyState >= 4));
+  }
+
+  function countdownLoadState() {
+    var key, entry, pending = false, failed = false;
+    for (key in COUNTDOWN_CLIPS) {
+      entry = clipCache[COUNTDOWN_CLIPS[key]];
+      if (!entry || entry.failed) failed = true;
+      else if (!countdownClipReady(entry)) pending = true;
+    }
+    return { pending: pending, failed: failed };
+  }
+
+  function waitForCountdownClips() {
+    var state, left;
+    if (!startActive || !countdownWaiting || pauseActive() || startFrozen) return;
+    state = countdownLoadState();
+    left = countdownWaitDeadline - Date.now();
+    if (soundOn && state.pending && !state.failed && left > 0) {
+      startTimer = window.setTimeout(waitForCountdownClips, Math.min(50, left));
+      startEndsAt = Date.now() + Math.min(50, left);
+      return;
+    }
+    startTimer = 0;
+    countdownWaiting = false;
+    countdownUseFallback = soundOn && (state.pending || state.failed);
+    if (startEl) startEl.hidden = false;
+    showStartStep();
+  }
+
+  function playCountdownStep(label) {
+    var src = COUNTDOWN_CLIPS[label];
+    var text = label === 'Go!' ? 'Here we go, dear' : label;
+    if (!soundOn || simMode || pauseActive() || document.hidden) return false;
+    if (!clipsArmed) armClips();
+    if (src && typeof window.Audio === 'function' && !clipFailed[src] && !countdownUseFallback && countdownClipReady(clipCache[src])) {
+      startClipQueue([{ src: src, fallback: text, rate: 1, countdown: true, at: Date.now() }]);
+      return true;
+    }
+    return speakText(text);
+  }
+
+  function stopClips() {
+    var item = clipCurrent;
+    clipSeq += 1;
+    clipQueue = [];
+    clipCurrent = null;
+    if (clipGapTimer) {
+      window.clearTimeout(clipGapTimer);
+      clipGapTimer = 0;
+    }
+    if (item && item.audio) {
+      try {
+        item.audio.pause();
+        item.audio.currentTime = 0;
+      } catch (err) { /* clip already stopped */ }
+    }
+  }
+
+  function clipOutputBlocked(item) {
+    if (!soundOn || document.hidden || pauseHidden) return true;
+    /* The end-of-game lines play after showEnd pauses auto-call. */
+    if (item && item.endLine) return false;
+    return pauseActive() || won;
+  }
+
+  function finishClipQueue(seq) {
+    if (seq !== clipSeq) return;
+    clipCurrent = null;
+    flushSpeechWaiters();
+  }
+
+  function fallbackForItem(item) {
+    if (!item || !item.fallback) {
+      flushSpeechWaiters();
+      return;
+    }
+    if (clipOutputBlocked(item)) {
+      flushSpeechWaiters();
+      return;
+    }
+    synthSpeak(item.fallback, item.rate || 0.95, 8000);
+  }
+
+  function playQueueItem(seq) {
+    var item, entry;
+    if (seq !== clipSeq) return;
+    if (!clipQueue.length) {
+      finishClipQueue(seq);
+      return;
+    }
+    item = clipQueue.shift();
+    if (clipOutputBlocked(item)) {
+      clipQueue = [];
+      finishClipQueue(seq);
+      return;
+    }
+    entry = loadClip(item.src);
+    clipCurrent = { item: item, audio: entry ? entry.audio : null };
+    whenClipReady(entry, function (ok) {
+      var played;
+      if (seq !== clipSeq) return;
+      if (clipOutputBlocked(item)) {
+        clipQueue = [];
+        finishClipQueue(seq);
+        return;
+      }
+      if (!ok || !entry) {
+        clipCurrent = null;
+        if (!item.fallback && item.callItem && clipQueue.length) {
+          /* A warm line failed to load: skip it and still play the recorded call. */
+          playQueueItem(seq);
+          return;
+        }
+        clipQueue = [];
+        fallbackForItem(item.fallback ? item : item.callItem);
+        return;
+      }
+      if (item.countdown && Date.now() - item.at > 700) {
+        clipQueue = [];
+        finishClipQueue(seq);
+        return;
+      }
+      try {
+        entry.audio.currentTime = 0;
+        entry.audio.muted = false;
+        played = entry.audio.play();
+      } catch (err) {
+        played = null;
+        ok = false;
+      }
+      entry.audio.onended = function () {
+        if (seq !== clipSeq) return;
+        clipCurrent = null;
+        if (clipQueue.length) {
+          clipGapTimer = window.setTimeout(function () {
+            clipGapTimer = 0;
+            playQueueItem(seq);
+          }, 180);
+        } else {
+          finishClipQueue(seq);
+        }
+      };
+      entry.audio.onerror = function () {
+        if (seq !== clipSeq) return;
+        clipCurrent = null;
+        clipQueue = [];
+        fallbackForItem(item.fallback ? item : item.callItem);
+      };
+      if (played && typeof played.catch === 'function') {
+        played.catch(function () {
+          if (seq !== clipSeq) return;
+          clipCurrent = null;
+          clipQueue = [];
+          fallbackForItem(item.fallback ? item : item.callItem);
+        });
+      } else if (!ok) {
+        clipCurrent = null;
+        clipQueue = [];
+        fallbackForItem(item.fallback ? item : item.callItem);
+      }
+    });
+  }
+
+  function startClipQueue(items) {
+    cancelSpeech(false);
+    clipSeq += 1;
+    clipQueue = items.slice();
+    speechBusy = true;
+    playQueueItem(clipSeq);
+  }
+
+  function pickWarmLine() {
+    var idx;
+    callsSinceWarm += 1;
+    if (autoSpeed <= 3000) return -1;
+    if (callsSinceWarm < 4) return -1;
+    if (callsSinceWarm < 6 && Math.random() > 0.5) return -1;
+    idx = Math.floor(Math.random() * WARM_COUNT);
+    if (idx === lastWarmIdx) idx = (idx + 1) % WARM_COUNT;
+    lastWarmIdx = idx;
+    callsSinceWarm = 0;
+    return idx;
+  }
+
+  function playClipCall(n) {
+    var items = [];
+    var warm = -1;
+    var callItem;
+    if (!clipsArmed) armClips();
+    callItem = { src: callClipSrc(n), fallback: speechText(n), rate: 0.95 };
+    if (soundOn && !clipFailed[callItem.src]) warm = pickWarmLine();
+    else callsSinceWarm += 1;
+    if (warm !== -1 && !clipFailed[warmClipSrc(warm)]) {
+      items.push({ src: warmClipSrc(warm), callItem: callItem });
+    }
+    items.push(callItem);
+    lastSpeech = speechText(n);
+    startClipQueue(items);
+    preloadUpcoming();
+    return true;
+  }
+
+  function playClipLine(src, fallback) {
+    if (!clipsArmed) armClips();
+    lastSpeech = fallback;
+    startClipQueue([{ src: src, fallback: fallback, rate: 1, endLine: true }]);
+    return true;
+  }
+
+  function synthSpeak(text, rate, watchMs) {
+    var synth = speechApi();
+    var utter, token;
+    if (!voiceWillSpeak()) {
+      flushSpeechWaiters();
+      return false;
+    }
+    token = speechToken;
+    try {
+      utter = new window.SpeechSynthesisUtterance(text);
+      utter.lang = (chosenVoice && chosenVoice.lang) || 'en-US';
+      utter.rate = rate;
+      if (chosenVoice) {
+        try { utter.voice = chosenVoice; } catch (err) { /* keep the default voice */ }
+      }
+      lastSpeech = utter.text;
+      speechBusy = true;
+      utter.onend = utter.onerror = function () {
+        if (token !== speechToken) return;
+        flushSpeechWaiters();
+      };
+      synth.speak(utter);
+      speechWatch = window.setTimeout(function () {
+        if (token !== speechToken) return;
+        flushSpeechWaiters();
+      }, watchMs);
+      return true;
+    } catch (err) {
+      flushSpeechWaiters();
+      return false;
+    }
+  }
+
   function speakText(text) {
     var synth = speechApi();
     var utter, token;
@@ -359,6 +734,9 @@
     var synth = speechApi();
     var utter, token;
     lastSpeech = '';
+    if (!simMode && soundOn && typeof window.Audio === 'function' && !clipFailed[callClipSrc(n)]) {
+      return playClipCall(n);
+    }
     if (!voiceWillSpeak()) {
       flushSpeechWaiters();
       return false;
@@ -675,7 +1053,7 @@
 
   function freezeStartCountdown() {
     if (!startActive || startFrozen) return;
-    startLeftMs = Math.max(0, startEndsAt - Date.now());
+    startLeftMs = Math.max(0, (countdownWaiting ? countdownWaitDeadline : startEndsAt) - Date.now());
     startFrozen = true;
     clearStartTimer();
   }
@@ -683,8 +1061,13 @@
   function resumeStartCountdown() {
     if (!startActive || !startFrozen || pauseActive()) return;
     startFrozen = false;
+    if (countdownWaiting) {
+      countdownWaitDeadline = Date.now() + Math.min(1500, Math.max(0, startLeftMs));
+      waitForCountdownClips();
+      return;
+    }
     startEndsAt = Date.now() + startLeftMs;
-    startTimer = window.setTimeout(startFinishPending ? finishStartCountdown : showStartStep, startLeftMs);
+    startTimer = window.setTimeout(advanceStartCountdown, startLeftMs);
   }
 
   function capturePauseClock() {
@@ -694,6 +1077,7 @@
     freezeStartCountdown();
     clearAutoTimer();
     speechWaiters = [];
+    cancelSpeech(false);
   }
 
   function restorePauseClock() {
@@ -753,8 +1137,12 @@
   function drawNumber() {
     var left = [];
     var n;
+    if (!simMode && upcomingDraws.length) {
+      n = upcomingDraws.shift();
+      if (!calledSet[n]) return n;
+    }
     for (n = 1; n <= 75; n++) {
-      if (!calledSet[n]) left.push(n);
+      if (!calledSet[n] && upcomingDraws.indexOf(n) === -1) left.push(n);
     }
     if (!left.length) return 0;
     return left[Math.floor(Math.random() * left.length)];
@@ -1084,6 +1472,9 @@
     startFinishPending = false;
     startLeftMs = 0;
     startEndsAt = 0;
+    countdownWaiting = false;
+    countdownUseFallback = false;
+    countdownHoldSince = 0;
     clearStartTimer();
     if (startEl) startEl.hidden = true;
   }
@@ -1112,32 +1503,59 @@
     }
   }
 
+  function advanceStartCountdown() {
+    var now = Date.now();
+    startTimer = 0;
+    if (!startActive || startFrozen || pauseActive()) return;
+    /* Let the current countdown clip finish before moving to the next step. */
+    if (soundOn && clipCurrent && clipCurrent.item && clipCurrent.item.countdown &&
+        clipCurrent.audio && !clipCurrent.audio.ended) {
+      if (!countdownHoldSince) countdownHoldSince = now;
+      if (now - countdownHoldSince < 1200) {
+        startEndsAt = now + 30;
+        startTimer = window.setTimeout(advanceStartCountdown, 30);
+        return;
+      }
+    }
+    countdownHoldSince = 0;
+    if (startFinishPending) finishStartCountdown();
+    else showStartStep();
+  }
+
   function showStartStep() {
     var labels = ['3', '2', '1', 'Go!'];
     var label;
     var waitMs;
+    if (countdownWaiting) {
+      waitForCountdownClips();
+      return;
+    }
     if (!startActive || pauseActive()) return;
+    countdownHoldSince = 0;
     label = labels[startStep] || 'Go!';
     if (startNumEl) startNumEl.textContent = label;
     playTick(false);
-    speakText(label === 'Go!' ? 'Go' : label);
+    playCountdownStep(label);
     if (startStep >= 3) {
       startFinishPending = true;
       waitMs = 700;
       startEndsAt = Date.now() + waitMs;
-      startTimer = window.setTimeout(finishStartCountdown, waitMs);
+      startTimer = window.setTimeout(advanceStartCountdown, waitMs);
       return;
     }
     startFinishPending = false;
     startStep += 1;
     waitMs = 1000;
     startEndsAt = Date.now() + waitMs;
-    startTimer = window.setTimeout(showStartStep, waitMs);
+    startTimer = window.setTimeout(advanceStartCountdown, waitMs);
   }
 
   function beginStartCountdown(mode, btn) {
     unlockAudio();
     if (won || startActive || !gameReady) return;
+    armClips();
+    loadCountdownClips();
+    preloadUpcoming();
     startActive = true;
     startMode = mode;
     startSkipBtn = btn || null;
@@ -1145,9 +1563,16 @@
     startFrozen = false;
     startFinishPending = false;
     startLeftMs = 0;
-    if (startEl) startEl.hidden = false;
+    countdownWaiting = true;
+    countdownUseFallback = false;
+    countdownHoldSince = 0;
+    countdownWaitDeadline = Date.now() + 1500;
     announce('Countdown starting.');
-    showStartStep();
+    if (pauseActive() || document.hidden) {
+      freezeStartCountdown();
+      return;
+    }
+    waitForCountdownClips();
   }
 
   function skipStartCountdown() {
@@ -1190,10 +1615,10 @@
   function scheduleAuto() {
     clearAutoTimer();
     if (!autoPlaying || won || pauseActive() || document.hidden) return;
-    whenSpeechDone(function () {
-      if (!autoPlaying || won || pauseActive() || document.hidden) return;
-      beginNextCountdown(autoSpeed);
-    });
+    /* Keep the chosen 3s / 5s / 8s cadence: start the countdown right away
+       instead of waiting for the caller clip to finish. A clip still playing
+       when the next call arrives is stopped by that call. */
+    beginNextCountdown(autoSpeed);
   }
 
   function startAuto() {
@@ -1328,12 +1753,14 @@
       winCallsEl.textContent = 'You beat ' + currentDiff().players + ' players!';
       renderMiniCard({ card: card, mask: humanMask(), line: winLine, label: 'Your winning bingo card' });
       announce('BINGO! You beat ' + currentDiff().players + ' players in ' + called.length + ' calls.');
-      speakText('Bingo!');
+      if (!simMode && soundOn && typeof window.Audio === 'function' && !clipFailed[CLIP_DIR + 'win.mp3']) playClipLine(CLIP_DIR + 'win.mp3', 'Bingo! Oh, well done, honey.');
+      else speakText('Bingo!');
     } else {
       if (winTitleEl) winTitleEl.textContent = 'So close!';
       winCallsEl.textContent = detail.name + ' got BINGO first.';
       renderMiniCard({ card: detail.card, mask: detail.mask, label: detail.name + ' winning bingo card' });
       announce(detail.name + ' got BINGO first.');
+      if (!simMode && soundOn && typeof window.Audio === 'function' && !clipFailed[CLIP_DIR + 'loss.mp3']) playClipLine(CLIP_DIR + 'loss.mp3', 'Oh, so close, sweetheart. Let\'s play again.');
     }
     winPanel.hidden = false;
     window.setTimeout(function () {
@@ -1407,6 +1834,8 @@
     hideStartCountdown();
     cancelSpeech(false);
     clearJobs();
+    upcomingDraws = [];
+    callsSinceWarm = 0;
     pauseUser = false;
     pauseHidden = !!document.hidden;
     gamePaused = pauseActive();
@@ -1432,9 +1861,12 @@
       announce('New card dealt. The free square is marked. Call next to start.');
       if (callBtn) callBtn.focus();
     }
+    preloadUpcoming();
   }
 
   function startGame(diffValue) {
+    unlockAudio();
+    armClips();
     applyDifficultyChoice(diffValue || selectedDifficulty());
     hideLobby();
     gameReady = true;
