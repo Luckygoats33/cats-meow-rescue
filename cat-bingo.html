@@ -19,6 +19,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="logo-cats-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="logo-cats-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="shared.css">
 <style>
@@ -28,7 +30,7 @@
 }
 .cb-hero .kicker{color:#F3D48A}
 .cb-hero h1{
-  font-family:var(--serif);font-size:clamp(1.85rem,4vw,2.7rem);
+  font-family:'Fredoka',var(--serif);font-size:clamp(1.85rem,4vw,2.7rem);
   font-weight:700;line-height:1.08;position:relative;z-index:1;
 }
 .cb-hero p{
@@ -41,12 +43,12 @@
 }
 .cb-panel[hidden],.cb-play[hidden],.cb-win[hidden]{display:none !important}
 .cb-start{text-align:center}
-.cb-start h2,.cb-win h2{font-family:var(--serif);font-size:clamp(1.4rem,3.4vw,1.8rem);line-height:1.15;margin-bottom:.4rem}
+.cb-start h2,.cb-win h2{font-family:'Fredoka',var(--serif);font-size:clamp(1.4rem,3.4vw,1.8rem);font-weight:700;line-height:1.15;margin-bottom:.4rem}
 .cb-start p,.cb-win p{color:var(--stone);font-size:.95rem;line-height:1.5;margin-bottom:.85rem}
-.cb-best{font-family:var(--serif);font-weight:700;color:var(--ink);margin:.15rem 0 .9rem}
+.cb-best{font-family:'Fredoka',var(--serif);font-weight:700;color:var(--ink);margin:.15rem 0 .9rem}
 .cb-start-btn,.cb-call,.cb-again{
   min-height:52px;min-width:44px;width:100%;justify-content:center;
-  font-family:var(--serif);font-size:1.2rem;font-weight:700;
+  font-family:'Fredoka',var(--serif);font-size:1.2rem;font-weight:700;
 }
 .cb-toggles{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .75rem}
 .cb-toggles button{
@@ -63,7 +65,7 @@
 }
 .cb-caller.is-pop .cb-call-icon{animation:cb-pop .45s ease}
 .cb-call-icon{display:block;font-size:2.4rem;line-height:1;margin-bottom:.25rem}
-.cb-call-label{font-family:var(--serif);font-size:clamp(1.2rem,3.5vw,1.55rem);font-weight:700;line-height:1.2}
+.cb-call-label{font-family:'Fredoka',var(--serif);font-size:clamp(1.2rem,3.5vw,1.55rem);font-weight:700;line-height:1.2}
 .cb-call-hint{color:#F3D48A;font-size:.82rem;margin-top:.3rem;line-height:1.4}
 .cb-call{margin:.15rem 0 .75rem}
 .cb-card{
@@ -86,7 +88,7 @@
 .cb-cell.is-win{background:#D4A017;border-color:#B8890F;color:#2A1208}
 .cb-cell.is-win .cb-cell-label{color:#2A1208}
 .cb-called-wrap{margin-top:.85rem}
-.cb-called-wrap h2{font-family:var(--serif);font-size:1.1rem;margin-bottom:.35rem}
+.cb-called-wrap h2{font-family:'Fredoka',var(--serif);font-size:1.1rem;font-weight:700;margin-bottom:.35rem}
 .cb-called-wrap p{color:var(--stone);font-size:.82rem;margin-bottom:.35rem}
 .cb-called{
   max-height:9.5rem;overflow:auto;border:1px solid var(--mist);border-radius:10px;
@@ -114,7 +116,7 @@
   animation:cb-burst 1.35s ease-out forwards;
 }
 .cb-how,.cb-note{width:min(42rem,calc(100% - 2rem));margin:1.15rem auto 0}
-.cb-how h2{font-family:var(--serif);font-size:1.35rem;margin-bottom:.45rem}
+.cb-how h2{font-family:'Fredoka',var(--serif);font-size:1.35rem;font-weight:700;margin-bottom:.45rem}
 .cb-how ol{list-style:decimal;padding-left:1.2rem;color:var(--stone);line-height:1.6}
 .cb-how li{margin:.28rem 0}
 .cb-how li strong{color:var(--ink);font-weight:700}
