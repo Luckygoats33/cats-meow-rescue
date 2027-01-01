@@ -37,9 +37,13 @@ const JUMP_V = 7.4;
 const ROOM_W = 16;
 const ROOM_D = 14;
 const WALL_H = 3.4;
-const CAM_MARGIN = 0.45;
-const CAM_MIN_DIST = 2.5;
-const CAM_SWINGS = [0, 0.52, -0.52, 1.05, -1.05, 1.57, -1.57];
+const CAM_DIST = 4.6;
+const CAM_PITCH = 25 * Math.PI / 180;
+const CAM_PITCH_MIN = 20 * Math.PI / 180;
+const CAM_PITCH_MAX = 30 * Math.PI / 180;
+const FADE_OPACITY = 0.2;
+const FADE_SEC = 0.2;
+const FADE_HOLD = 0.2;
 
 const LEVELS = [
   {
@@ -155,7 +159,12 @@ let stickVec = { x: 0, y: 0 };
 let stickId = null;
 let bound = false;
 let lastFocus = null;
-let camSwing = 0;
+let camYaw = 0;
+let frameDt = 0.016;
+let camSnapped = true;
+let maxCamDelta = 0;
+let maxCamTurn = 0;
+let prevCam = null;
 let occluders = [];
 
 const keys = { f: false, b: false, l: false, r: false, turnL: false, turnR: false };
@@ -493,8 +502,9 @@ function resetCat() {
   cat.vx = 0; cat.vy = 0; cat.vz = 0;
   cat.face = Math.PI;
   yaw = 0;
-  camSwing = 0;
-  pitch = firstPerson ? 0 : 0.12;
+  camYaw = 0;
+  pitch = firstPerson ? 0 : CAM_PITCH;
+  camSnapped = true;
   onGround = true;
   moveTarget = null;
   jumpQueued = false;
@@ -570,7 +580,7 @@ function startLevel(announceStart) {
   doorOpen = false;
   updateHud();
   hud.hidden = false;
-  if (camera) camera.position.set(cat.x, cat.y + 3.05, cat.z + 5.2);
+  if (camera) snapChaseCamera();
   showOverlay(roomIntroHTML());
   canvas.focus({ preventScroll: true });
   if (announceStart) announce(level().name + '. ' + level().tip);
@@ -788,80 +798,20 @@ function updateCatMesh() {
   }
 }
 
-function cameraBlocked(x, y, z) {
-  if (x < -ROOM_W / 2 + CAM_MARGIN || x > ROOM_W / 2 - CAM_MARGIN) return true;
-  if (z < -ROOM_D / 2 + CAM_MARGIN || z > ROOM_D / 2 - CAM_MARGIN) return true;
-  for (let i = 0; i < solids.length; i++) {
-    const s = solids[i];
-    if (x > s.minX - 0.12 && x < s.maxX + 0.12 && z > s.minZ - 0.12 && z < s.maxZ + 0.12 && y < s.top + 0.25) return true;
-  }
-  return false;
+function wrapAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
 }
 
-function lineBlocked(ax, ay, az, bx, by, bz) {
-  for (let i = 1; i <= 8; i++) {
-    const t = i / 9;
-    if (cameraBlocked(ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t)) return true;
-  }
-  return false;
-}
-
-function cameraSpot(orbitYaw, dist, height) {
-  const fx = Math.sin(orbitYaw);
-  const fz = -Math.cos(orbitYaw);
-  return {
-    x: cat.x - fx * dist,
-    y: height,
-    z: cat.z - fz * dist
-  };
-}
-
-function spotClear(orbitYaw, dist, height) {
-  const p = cameraSpot(orbitYaw, dist, height);
-  if (cameraBlocked(p.x, p.y, p.z)) return false;
-  const samples = catSamplePoints();
-  for (let i = 0; i < samples.length; i++) {
-    const s = samples[i];
-    if (lineBlocked(p.x, p.y, p.z, s.x, s.y, s.z)) return false;
-  }
-  return true;
-}
-
-function chooseSwing(dist, height) {
-  let best = camSwing;
-  let bestScore = Infinity;
-  for (let i = 0; i < CAM_SWINGS.length; i++) {
-    const swing = CAM_SWINGS[i];
-    if (!spotClear(yaw + swing, dist, height)) continue;
-    const score = Math.abs(swing - camSwing) + Math.abs(swing) * 0.15;
-    if (score < bestScore) {
-      bestScore = score;
-      best = swing;
-    }
-  }
-  if (bestScore < Infinity) return best;
-  for (let i = 0; i < CAM_SWINGS.length; i++) {
-    const swing = CAM_SWINGS[i];
-    const p = cameraSpot(yaw + swing, dist, height);
-    if (cameraBlocked(p.x, p.y, p.z)) continue;
-    const score = Math.abs(swing - camSwing) + Math.abs(swing) * 0.15;
-    if (score < bestScore) {
-      bestScore = score;
-      best = swing;
-    }
-  }
-  return bestScore < Infinity ? best : 0;
-}
-
-function catSamplePoints() {
+function catFadePoints() {
+  const fx = Math.sin(cat.face);
+  const fz = Math.cos(cat.face);
   return [
-    { x: cat.x, y: cat.y + 0.55, z: cat.z },
-    { x: cat.x, y: cat.y + 0.95, z: cat.z },
-    { x: cat.x, y: cat.y + 0.18, z: cat.z },
-    { x: cat.x + 0.38, y: cat.y + 0.5, z: cat.z },
-    { x: cat.x - 0.38, y: cat.y + 0.5, z: cat.z },
-    { x: cat.x, y: cat.y + 0.5, z: cat.z + 0.38 },
-    { x: cat.x, y: cat.y + 0.5, z: cat.z - 0.38 }
+    { x: cat.x + fx * 0.46, y: cat.y + 0.82, z: cat.z + fz * 0.46 },
+    { x: cat.x, y: cat.y + 0.48, z: cat.z },
+    { x: cat.x - fx * 0.5, y: cat.y + 0.4, z: cat.z - fz * 0.5 },
+    { x: cat.x, y: cat.y + 1.02, z: cat.z }
   ];
 }
 
@@ -871,29 +821,66 @@ function hitsToward(point) {
   const dist = tmpV.length() || 1;
   tmpV.multiplyScalar(1 / dist);
   raycaster.set(origin, tmpV);
-  raycaster.far = Math.max(0.1, dist - 0.12);
+  raycaster.far = Math.max(0.1, dist - 0.08);
   return raycaster.intersectObjects(occluders, false);
 }
 
-function meshBounds(mesh) {
-  const geo = mesh.geometry;
-  if (!geo.boundingBox) geo.computeBoundingBox();
-  const bb = geo.boundingBox;
-  return {
-    minX: mesh.position.x + bb.min.x,
-    maxX: mesh.position.x + bb.max.x,
-    minY: mesh.position.y + bb.min.y,
-    maxY: mesh.position.y + bb.max.y,
-    minZ: mesh.position.z + bb.min.z,
-    maxZ: mesh.position.z + bb.max.z
-  };
+function fadeMaterial(mesh) {
+  if (!mesh.userData.baseMaterial) mesh.userData.baseMaterial = mesh.material;
+  if (!mesh.userData.fadeMaterial) {
+    const fade = mesh.userData.baseMaterial.clone();
+    fade.transparent = true;
+    fade.opacity = 1;
+    fade.depthWrite = false;
+    mesh.userData.fadeMaterial = fade;
+    mesh.userData.fadeOpacity = 1;
+    mesh.userData.fadeHold = 0;
+  }
+  return mesh.userData.fadeMaterial;
 }
 
-function distToBounds(px, py, pz, b) {
-  const x = clamp(px, b.minX, b.maxX);
-  const y = clamp(py, b.minY, b.maxY);
-  const z = clamp(pz, b.minZ, b.maxZ);
-  return Math.hypot(px - x, py - y, pz - z);
+function fadeOccluders() {
+  if (!camera || !catGroup) return;
+  const hit = {};
+  catFadePoints().forEach(function (point) {
+    hitsToward(point).forEach(function (item) {
+      hit[item.object.uuid] = true;
+    });
+  });
+  const step = frameDt / FADE_SEC;
+  occluders.forEach(function (mesh) {
+    const fade = fadeMaterial(mesh);
+    if (hit[mesh.uuid]) mesh.userData.fadeHold = FADE_HOLD;
+    else mesh.userData.fadeHold = Math.max(0, (mesh.userData.fadeHold || 0) - frameDt);
+    const target = (hit[mesh.uuid] || mesh.userData.fadeHold > 0) ? FADE_OPACITY : 1;
+    let opacity = mesh.userData.fadeOpacity == null ? 1 : mesh.userData.fadeOpacity;
+    if (opacity < target) opacity = Math.min(target, opacity + step * (1 - FADE_OPACITY));
+    else if (opacity > target) opacity = Math.max(target, opacity - step * (1 - FADE_OPACITY));
+    mesh.userData.fadeOpacity = opacity;
+    if (opacity >= 0.995) {
+      mesh.material = mesh.userData.baseMaterial;
+      mesh.userData.faded = false;
+    } else {
+      fade.opacity = opacity;
+      fade.transparent = true;
+      fade.depthWrite = false;
+      mesh.material = fade;
+      mesh.userData.faded = opacity <= 0.4;
+    }
+  });
+}
+
+function meshIsCutAway(mesh) {
+  return !!(mesh.userData && mesh.userData.fadeOpacity != null && mesh.userData.fadeOpacity <= 0.35);
+}
+
+function catOccluded() {
+  if (!camera) return true;
+  return catFadePoints().some(function (point) {
+    return hitsToward(point).some(function (item) {
+      return !meshIsCutAway(item.object);
+    });
+  });
 }
 
 function syncCameraMatrices() {
@@ -901,134 +888,82 @@ function syncCameraMatrices() {
   camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
 }
 
-function screenRectFromPoints(points) {
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  let seen = false;
-  points.forEach(function (p) {
-    tmpV.set(p.x, p.y, p.z).project(camera);
-    if (tmpV.z > 1) return;
-    seen = true;
-    minX = Math.min(minX, tmpV.x);
-    maxX = Math.max(maxX, tmpV.x);
-    minY = Math.min(minY, tmpV.y);
-    maxY = Math.max(maxY, tmpV.y);
-  });
-  return seen ? { minX: minX, minY: minY, maxX: maxX, maxY: maxY } : null;
+function projectPoint(x, y, z) {
+  tmpV.set(x, y, z).project(camera);
+  return { x: tmpV.x, y: tmpV.y, z: tmpV.z };
 }
 
-function boundsCorners(b) {
-  return [
-    { x: b.minX, y: b.minY, z: b.minZ },
-    { x: b.minX, y: b.minY, z: b.maxZ },
-    { x: b.minX, y: b.maxY, z: b.minZ },
-    { x: b.minX, y: b.maxY, z: b.maxZ },
-    { x: b.maxX, y: b.minY, z: b.minZ },
-    { x: b.maxX, y: b.minY, z: b.maxZ },
-    { x: b.maxX, y: b.maxY, z: b.minZ },
-    { x: b.maxX, y: b.maxY, z: b.maxZ }
-  ];
-}
-
-function rectsOverlap(a, b) {
-  return a.minX <= b.maxX && a.maxX >= b.minX && a.minY <= b.maxY && a.maxY >= b.minY;
-}
-
-function meshCoversCat(mesh, catRect, catDist) {
-  const bounds = meshBounds(mesh);
-  const camGap = distToBounds(camera.position.x, camera.position.y, camera.position.z, bounds);
-  const catGap = distToBounds(cat.x, cat.y + 0.45, cat.z, bounds);
-  if (camGap < 1.25 && catGap < 1.45) return true;
-  if (camGap >= catDist - 0.08) return false;
-  const rect = screenRectFromPoints(boundsCorners(bounds));
-  return !!(rect && catRect && rectsOverlap(rect, catRect));
-}
-
-function setMeshFaded(mesh, faded) {
-  if (faded) {
-    if (!mesh.userData.baseMaterial) mesh.userData.baseMaterial = mesh.material;
-    if (!mesh.userData.fadeMaterial) {
-      const fade = mesh.userData.baseMaterial.clone();
-      fade.transparent = true;
-      fade.opacity = 0.25;
-      fade.depthWrite = false;
-      mesh.userData.fadeMaterial = fade;
-    }
-    mesh.material = mesh.userData.fadeMaterial;
-    mesh.userData.faded = true;
-  } else if (mesh.userData.baseMaterial) {
-    mesh.material = mesh.userData.baseMaterial;
-    mesh.userData.faded = false;
-  }
-}
-
-function meshIsFaded(mesh) {
-  return !!(mesh.userData && mesh.userData.faded);
-}
-
-function fadeOccluders() {
-  if (!camera || !catGroup) return;
+function catScreen() {
+  if (!camera) return null;
   syncCameraMatrices();
-  const faded = {};
-  catSamplePoints().forEach(function (point) {
-    hitsToward(point).forEach(function (hit) {
-      faded[hit.object.uuid] = true;
-    });
-  });
-  const catRect = screenRectFromPoints(catSamplePoints());
-  const catDist = Math.hypot(camera.position.x - cat.x, camera.position.y - (cat.y + 0.55), camera.position.z - cat.z);
-  occluders.forEach(function (mesh) {
-    if (!faded[mesh.uuid] && meshCoversCat(mesh, catRect, catDist)) faded[mesh.uuid] = true;
-    setMeshFaded(mesh, !!faded[mesh.uuid]);
-  });
+  const fx = Math.sin(cat.face);
+  const fz = Math.cos(cat.face);
+  const body = projectPoint(cat.x, cat.y + 0.5, cat.z);
+  const face = projectPoint(cat.x + fx * 0.42, cat.y + 0.78, cat.z + fz * 0.42);
+  const ears = projectPoint(cat.x, cat.y + 1.05, cat.z);
+  const tail = projectPoint(cat.x - fx * 0.48, cat.y + 0.4, cat.z - fz * 0.48);
+  return { body: body, face: face, ears: ears, tail: tail };
 }
 
-function catOccluded() {
-  if (!camera) return true;
-  syncCameraMatrices();
-  const rayHit = catSamplePoints().some(function (point) {
-    return hitsToward(point).some(function (hit) {
-      return !meshIsFaded(hit.object);
-    });
-  });
-  if (rayHit) return true;
-  const catRect = screenRectFromPoints(catSamplePoints());
-  const catDist = Math.hypot(camera.position.x - cat.x, camera.position.y - (cat.y + 0.55), camera.position.z - cat.z);
-  return occluders.some(function (mesh) {
-    return !meshIsFaded(mesh) && meshCoversCat(mesh, catRect, catDist);
-  });
+function pointInFrame(p) {
+  return p && p.x > -0.92 && p.x < 0.92 && p.y > -0.92 && p.y < 0.92 && p.z < 1;
 }
 
 function catInFrame() {
-  if (!camera) return false;
-  syncCameraMatrices();
-  return catSamplePoints().every(function (point) {
-    tmpV.set(point.x, point.y, point.z).project(camera);
-    return tmpV.x > -0.96 && tmpV.x < 0.96 && tmpV.y > -0.96 && tmpV.y < 0.96 && tmpV.z < 1;
-  });
+  const screen = catScreen();
+  if (!screen) return false;
+  return pointInFrame(screen.body) && pointInFrame(screen.face) && pointInFrame(screen.ears) && pointInFrame(screen.tail);
 }
 
-function keepMinDistance() {
-  let dx = camera.position.x - cat.x;
-  let dz = camera.position.z - cat.z;
-  let dist = Math.hypot(dx, dz);
-  if (dist >= CAM_MIN_DIST) return;
-  if (dist < 0.001) {
-    dx = -Math.sin(yaw + camSwing);
-    dz = Math.cos(yaw + camSwing);
-    dist = 1;
+function chasePose() {
+  pitch = clamp(firstPerson ? pitch : CAM_PITCH, firstPerson ? -0.35 : CAM_PITCH_MIN, firstPerson ? 0.35 : CAM_PITCH_MAX);
+  const fx = Math.sin(camYaw);
+  const fz = -Math.cos(camYaw);
+  const horiz = CAM_DIST * Math.cos(CAM_PITCH);
+  const lift = CAM_DIST * Math.sin(CAM_PITCH);
+  return {
+    x: cat.x - fx * horiz,
+    y: cat.y + 0.55 + lift,
+    z: cat.z - fz * horiz,
+    lookX: cat.x + fx * 0.85,
+    lookY: cat.y + 0.42,
+    lookZ: cat.z + fz * 0.85
+  };
+}
+
+function snapChaseCamera() {
+  if (!camera || firstPerson) return;
+  camYaw = yaw;
+  const pose = chasePose();
+  camera.position.set(pose.x, pose.y, pose.z);
+  camera.lookAt(pose.lookX, pose.lookY, pose.lookZ);
+  camSnapped = true;
+  prevCam = null;
+}
+
+function noteCameraMotion() {
+  if (!prevCam || camSnapped) {
+    prevCam = { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: camYaw };
+    camSnapped = false;
+    return;
   }
-  const scale = CAM_MIN_DIST / dist;
-  camera.position.x = clamp(cat.x + dx * scale, -ROOM_W / 2 + CAM_MARGIN, ROOM_W / 2 - CAM_MARGIN);
-  camera.position.z = clamp(cat.z + dz * scale, -ROOM_D / 2 + CAM_MARGIN, ROOM_D / 2 - CAM_MARGIN);
+  const delta = Math.hypot(
+    camera.position.x - prevCam.x,
+    camera.position.y - prevCam.y,
+    camera.position.z - prevCam.z
+  );
+  const turn = Math.abs(wrapAngle(camYaw - prevCam.yaw));
+  if (delta > maxCamDelta) maxCamDelta = delta;
+  if (turn > maxCamTurn) maxCamTurn = turn;
+  prevCam.x = camera.position.x;
+  prevCam.y = camera.position.y;
+  prevCam.z = camera.position.z;
+  prevCam.yaw = camYaw;
 }
 
 function updateCamera() {
   if (!camera) return;
   const shake = (!reduce && camShake > 0) ? (Math.sin(animT * 40) * camShake * 0.12) : 0;
-  const lookAhead = 1.35;
   const fx = Math.sin(yaw);
   const fz = -Math.cos(yaw);
   if (firstPerson) {
@@ -1043,28 +978,18 @@ function updateCamera() {
     fadeOccluders();
     return;
   }
-  pitch = clamp(pitch, -0.05, 0.5);
-  const dist = Math.max(CAM_MIN_DIST, mobile ? 5.0 : 5.7);
-  const height = clamp(cat.y + 2.95 + pitch * 1.05 + shake, 2.15, 3.55);
-  const targetSwing = chooseSwing(dist, height);
-  camSwing += (targetSwing - camSwing) * (reduce ? 1 : 0.16);
-  const orbit = yaw + camSwing;
-  let useDist = dist;
-  while (useDist > CAM_MIN_DIST && !spotClear(orbit, useDist, height) && cameraBlocked(cameraSpot(orbit, useDist, height).x, height, cameraSpot(orbit, useDist, height).z)) {
-    useDist -= 0.2;
+  const follow = 1 - Math.exp(-frameDt * 8);
+  camYaw = wrapAngle(camYaw + wrapAngle(yaw - camYaw) * follow);
+  const pose = chasePose();
+  if (camSnapped || !prevCam) {
+    camera.position.set(pose.x, pose.y + shake, pose.z);
+  } else {
+    camera.position.x += (pose.x - camera.position.x) * follow;
+    camera.position.y += (pose.y + shake - camera.position.y) * follow;
+    camera.position.z += (pose.z - camera.position.z) * follow;
   }
-  useDist = Math.max(CAM_MIN_DIST, useDist);
-  const spot = cameraSpot(orbit, useDist, height);
-  const cx = clamp(spot.x, -ROOM_W / 2 + CAM_MARGIN, ROOM_W / 2 - CAM_MARGIN);
-  const cz = clamp(spot.z, -ROOM_D / 2 + CAM_MARGIN, ROOM_D / 2 - CAM_MARGIN);
-  camera.position.x += (cx - camera.position.x) * 0.22;
-  camera.position.y += (height - camera.position.y) * 0.22;
-  camera.position.z += (cz - camera.position.z) * 0.22;
-  camera.position.y = clamp(camera.position.y, 2.15, 3.55);
-  keepMinDistance();
-  const ofx = Math.sin(orbit);
-  const ofz = -Math.cos(orbit);
-  camera.lookAt(cat.x + ofx * lookAhead, cat.y + 0.72, cat.z + ofz * lookAhead);
+  camera.lookAt(pose.lookX, pose.lookY, pose.lookZ);
+  noteCameraMotion();
   fadeOccluders();
 }
 
@@ -1091,6 +1016,7 @@ function draw() {
 
 function loop(now) {
   const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+  frameDt = dt;
   last = now;
   if (!hiddenPause) {
     tick(dt);
@@ -1150,7 +1076,7 @@ function bind() {
     if (Math.hypot(dx, dy) > 4) dragMoved = true;
     if (dragMoved) {
       yaw -= dx * 0.005;
-      pitch = clamp(pitch + dy * 0.003, firstPerson ? -0.35 : -0.05, firstPerson ? 0.35 : 0.5);
+      if (firstPerson) pitch = clamp(pitch + dy * 0.003, -0.35, 0.35);
       lastPointer.x = e.clientX;
       lastPointer.y = e.clientY;
     }
@@ -1167,7 +1093,8 @@ function bind() {
   helpBtn.addEventListener('click', openHelp);
   viewBtn.addEventListener('click', function () {
     firstPerson = !firstPerson;
-    pitch = firstPerson ? 0 : 0.12;
+    pitch = firstPerson ? 0 : CAM_PITCH;
+    camSnapped = true;
     viewBtn.setAttribute('aria-pressed', firstPerson ? 'true' : 'false');
     viewBtn.textContent = firstPerson ? 'Third person' : 'First person';
     announce(firstPerson ? 'First person view.' : 'Third person view.');
@@ -1299,12 +1226,16 @@ function exposeApi() {
         firstPerson: firstPerson,
         pitch: pitch,
         yaw: yaw,
+        camYaw: camYaw,
         camera: camera ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : null,
-        camDist: camera ? Math.hypot(camera.position.x - cat.x, camera.position.z - cat.z) : 0,
-        camSwing: camSwing,
+        camDist: camera ? Math.hypot(camera.position.x - cat.x, camera.position.y - (cat.y + 0.55), camera.position.z - cat.z) : 0,
+        camPitchDeg: camera ? Math.atan2(camera.position.y - (cat.y + 0.55), Math.hypot(camera.position.x - cat.x, camera.position.z - cat.z)) * 180 / Math.PI : 0,
+        maxCamDelta: maxCamDelta,
+        maxCamTurn: maxCamTurn,
+        catScreen: catScreen(),
         catInFrame: catInFrame(),
         catOccluded: catOccluded(),
-        cat: { x: cat.x, y: cat.y, z: cat.z },
+        cat: { x: cat.x, y: cat.y, z: cat.z, face: cat.face },
         toysLeft: toyMeshes.filter(function (t) { return !t.got; }).map(function (t) {
           return { x: t.x, z: t.z, label: t.label };
         }),
@@ -1317,8 +1248,13 @@ function exposeApi() {
     beginRoom: beginRoom,
     goto: function (x, z) { moveTarget = { x: x, z: z }; },
     jump: function () { jumpQueued = true; },
-    setYaw: function (v) { yaw = v; camSwing = 0; },
-    setCat: function (x, z) { cat.x = x; cat.z = z; cat.vx = 0; cat.vz = 0; },
+    setYaw: function (v) { yaw = v; camYaw = v; camSnapped = true; },
+    setCat: function (x, z) {
+      if (Math.hypot(x - cat.x, z - cat.z) > 1.2) camSnapped = true;
+      cat.x = x; cat.z = z; cat.vx = 0; cat.vz = 0;
+    },
+    holdSafe: function () { safeT = 999; },
+    resetCamStats: function () { maxCamDelta = 0; maxCamTurn = 0; prevCam = null; },
     skipToRoom: function (i) {
       levelIndex = clamp(i, 0, LEVELS.length - 1);
       startLevel(false);
