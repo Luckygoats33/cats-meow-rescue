@@ -36,7 +36,8 @@
     + '<a href="' + href('faq.html') + '">FAQ</a>'
     + '<a href="' + href('about.html') + '">About</a>'
     + '<a href="' + href('cat-run.html') + '">Cat Run</a>'
-    + '<a href="' + href('laser-cats.html') + '">Laser Cats</a>';
+    + '<a href="' + href('laser-cats.html') + '">Laser Cats</a>'
+    + '<a href="' + href('cat-bingo.html') + '">Cat Bingo</a>';
   function desktopDrop(label, landing, items, extra) {
     return '<div class="nav-dropdown"><a href="' + landing + '"' + (extra || '') + ' aria-haspopup="true" aria-expanded="false">' + label + '</a>'
       + '<div class="nav-dropdown-menu">' + items + '</div></div>';
@@ -105,6 +106,7 @@
     + '<li><a href="' + href('about.html') + '">About Us</a></li>'
     + '<li><a href="' + href('cat-run.html') + '">Cat Run</a></li>'
     + '<li><a href="' + href('laser-cats.html') + '">Laser Cats</a></li>'
+    + '<li><a href="' + href('cat-bingo.html') + '">Cat Bingo</a></li>'
     + '<li><a href="' + href('faq.html') + '">FAQ</a></li>'
     + '<li><a href="' + href('privacy.html') + '">Privacy</a></li>'
     + '<li><a href="' + href('#contact-us') + '">Contact Us</a></li>'

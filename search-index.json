@@ -48,6 +48,12 @@
     "cat": "main"
   },
   {
+    "url": "/cat-bingo",
+    "title": "Cat Bingo — Cat's Meow Cat Rescue",
+    "desc": "Play Cat Bingo, a simple cat-themed bingo game. Deal a card, tap Meow, and fill a row. Then adopt, foster, or donate.",
+    "cat": "main"
+  },
+  {
     "url": "/blog/adopt-dont-shop",
     "title": "Why 'Adopt Don't Shop' Matters More Than Ever",
     "desc": "Why adopting rescue cats matters — the case for 'adopt don't shop.' From Cat's Meow Cat Rescue.",
