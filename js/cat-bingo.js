@@ -432,10 +432,34 @@
     var i;
     if (clipsArmed || simMode) return;
     clipsArmed = true;
+    loadCountdownClips();
     for (i = 0; i < WARM_COUNT; i++) loadClip(warmClipSrc(i));
     loadClip(CLIP_DIR + 'win.mp3');
     loadClip(CLIP_DIR + 'loss.mp3');
-    preloadUpcoming();
+  }
+
+  var COUNTDOWN_CLIPS = {
+    '3': CLIP_DIR + 'countdown-3.mp3',
+    '2': CLIP_DIR + 'countdown-2.mp3',
+    '1': CLIP_DIR + 'countdown-1.mp3',
+    'Go!': CLIP_DIR + 'countdown-go.mp3'
+  };
+
+  function loadCountdownClips() {
+    var key;
+    for (key in COUNTDOWN_CLIPS) loadClip(COUNTDOWN_CLIPS[key]);
+  }
+
+  function playCountdownStep(label) {
+    var src = COUNTDOWN_CLIPS[label];
+    var text = label === 'Go!' ? 'Here we go, dear' : label;
+    if (!soundOn || simMode || pauseActive() || document.hidden) return false;
+    if (!clipsArmed) armClips();
+    if (src && typeof window.Audio === 'function' && !clipFailed[src]) {
+      startClipQueue([{ src: src, fallback: text, rate: 1, countdown: true, at: Date.now() }]);
+      return true;
+    }
+    return speakText(text);
   }
 
   function stopClips() {
@@ -512,6 +536,11 @@
         }
         clipQueue = [];
         fallbackForItem(item.fallback ? item : item.callItem);
+        return;
+      }
+      if (item.countdown && Date.now() - item.at > 700) {
+        clipQueue = [];
+        finishClipQueue(seq);
         return;
       }
       try {
@@ -1438,10 +1467,15 @@
     label = labels[startStep] || 'Go!';
     if (startNumEl) startNumEl.textContent = label;
     playTick(false);
-    speakText(label === 'Go!' ? 'Go' : label);
+    playCountdownStep(label);
     if (startStep >= 3) {
       startFinishPending = true;
       waitMs = 700;
+      /* Give "Here we go, dear" time to finish before the first ball. */
+      var goEntry = clipCache[COUNTDOWN_CLIPS['Go!']];
+      if (soundOn && goEntry && !goEntry.failed && isFinite(goEntry.audio.duration) && goEntry.audio.duration > 0) {
+        waitMs = Math.max(700, Math.min(1500, Math.ceil(goEntry.audio.duration * 1000) - 100));
+      }
       startEndsAt = Date.now() + waitMs;
       startTimer = window.setTimeout(finishStartCountdown, waitMs);
       return;
@@ -1456,6 +1490,9 @@
   function beginStartCountdown(mode, btn) {
     unlockAudio();
     if (won || startActive || !gameReady) return;
+    armClips();
+    loadCountdownClips();
+    preloadUpcoming();
     startActive = true;
     startMode = mode;
     startSkipBtn = btn || null;
@@ -1754,6 +1791,7 @@
       announce('New card dealt. The free square is marked. Call next to start.');
       if (callBtn) callBtn.focus();
     }
+    preloadUpcoming();
   }
 
   function startGame(diffValue) {
