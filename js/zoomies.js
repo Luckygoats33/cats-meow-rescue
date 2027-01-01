@@ -507,7 +507,7 @@
       ctx.fillStyle = 'rgba(120, 176, 196, 0.55)';
       ctx.fillRect(slip.x, slip.y, slip.w, slip.h);
       ctx.fillStyle = '#2D1810';
-      ctx.font = '700 14px Montserrat, sans-serif';
+      ctx.font = labelFont(14);
       ctx.textAlign = 'center';
       ctx.fillText(slip.label, slip.x + slip.w / 2, slip.y + slip.h / 2);
     }
@@ -517,19 +517,20 @@
       ctx.ellipse(dog.x + dog.w / 2, dog.y + dog.h / 2 + 6, dog.w / 2, dog.h / 2.4, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#FFF9F2';
-      ctx.font = '700 13px Montserrat, sans-serif';
+      ctx.font = labelFont(13);
       ctx.textAlign = 'center';
       ctx.fillText(dog.label, dog.x + dog.w / 2, dog.y + dog.h / 2 + 4);
-      ctx.fillText('Zzz', dog.x + dog.w / 2 + 48, dog.y + 18);
+      ctx.fillStyle = '#2D1810';
+      ctx.fillText('Zzz', dog.x + dog.w / 2 + 48, dog.y + 8);
     }
 
     ctx.fillStyle = doorOpen ? '#B22222' : '#6E3B24';
     ctx.fillRect(W - (portrait ? 58 : 70), H / 2 - 54, portrait ? 46 : 52, 108);
-    ctx.fillStyle = '#FFF9F2';
-    ctx.font = labelFont(13);
+    ctx.fillStyle = '#2D1810';
+    ctx.font = labelFont(12);
     ctx.textAlign = 'center';
-    ctx.fillText(doorOpen ? 'Forever' : 'Locked', W - (portrait ? 35 : 44), H / 2 - 4);
-    ctx.fillText(doorOpen ? 'Home' : 'Door', W - (portrait ? 35 : 44), H / 2 + 14);
+    ctx.fillText(doorOpen ? 'Forever' : 'Locked', W - (portrait ? 35 : 44), H / 2 + 72);
+    ctx.fillText(doorOpen ? 'Home' : 'Door', W - (portrait ? 35 : 44), H / 2 + 88);
 
     for (i = 0; i < blocks.length; i++) {
       b = blocks[i];
@@ -544,9 +545,9 @@
       ctx.beginPath();
       ctx.arc(hazard.x, hazard.y, hazard.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#FFF9F2';
+      ctx.fillStyle = '#2D1810';
       ctx.font = labelFont(12);
-      ctx.fillText(hazard.label, hazard.x, hazard.y + 4);
+      ctx.fillText(hazard.label, hazard.x, hazard.y + hazard.r + 16);
     }
     for (i = 0; i < items.length; i++) {
       it = items[i];
