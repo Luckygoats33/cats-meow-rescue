@@ -90,20 +90,42 @@
   }
 
   function bindBootstrap() {
-    overlay.addEventListener('click', function (e) {
-      const act = e.target.closest('[data-act="start"]');
-      if (!act || game) return;
-      act.disabled = true;
-      act.textContent = 'Loading…';
+    function beginLoad(btn) {
+      if (game || loading) return;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Loading…';
+      }
       loadGame().then(function (mod) {
         mod.startFromHowTo();
       }).catch(function () {
-        act.disabled = false;
-        act.textContent = 'Start';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Start';
+        }
         announce('The 3D game could not load.');
       });
+    }
+    overlay.addEventListener('click', function (e) {
+      const act = e.target.closest('[data-act="start"]');
+      if (!act || game) return;
+      beginLoad(act);
+    });
+    canvas.addEventListener('click', function () {
+      if (!game && overlay.hidden) beginLoad(null);
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !game && overlay.hidden) beginLoad(null);
     });
     overlay.addEventListener('keydown', trapFocus);
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || overlay.hidden || game) return;
+      overlay.hidden = true;
+      overlay.innerHTML = '';
+      canvas.focus({ preventScroll: true });
+      announce('How to play closed. Press Enter or tap the play area to start.');
+      e.preventDefault();
+    });
   }
 
   function init() {
