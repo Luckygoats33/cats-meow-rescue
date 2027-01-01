@@ -25,7 +25,7 @@
   })();
 
   var cardEl, callBtn, newBtn, againBtn, autoBtn, soundBtn, speedEl, callNowEl, callsEl, recentEl, bestEl, hintEl, liveEl, winPanel, winCallsEl;
-  var ballEl, ballLetterEl, ballNumEl, startEl, startNumEl, nextEl, nextEqEl, ringEl, ringValueEl;
+  var ballEl, ballLetterEl, ballNumEl, startEl, startNumEl, nextEl, ringEl, ringValueEl;
   var card = [];
   var marked = [];
   var called = [];
@@ -58,6 +58,7 @@
   var nextLeftMs = 0;
   var nextRaf = 0;
   var nextShownSec = -1;
+  var pausedSpeed = 0;
   var RING = 2 * Math.PI * 54;
 
   function storageGet(key) {
@@ -554,8 +555,15 @@
       nextEl.hidden = true;
       nextEl.textContent = '';
     }
-    if (nextEqEl) nextEqEl.textContent = '';
-    if (ringEl) ringEl.hidden = true;
+    if (ringEl) {
+      ringEl.hidden = true;
+      ringEl.setAttribute('hidden', '');
+      ringEl.style.display = 'none';
+    }
+    if (ringValueEl) {
+      ringValueEl.style.strokeDasharray = String(RING);
+      ringValueEl.style.strokeDashoffset = String(RING);
+    }
   }
 
   function paintNextCountdown(leftMs) {
@@ -566,9 +574,10 @@
       nextEl.hidden = false;
       nextEl.textContent = label;
     }
-    if (nextEqEl) nextEqEl.textContent = label;
     if (ringEl && ringValueEl) {
       ringEl.hidden = false;
+      ringEl.removeAttribute('hidden');
+      ringEl.style.display = '';
       ringValueEl.style.strokeDasharray = String(RING);
       ringValueEl.style.strokeDashoffset = String(RING * (1 - progress));
     }
@@ -599,6 +608,10 @@
     nextLeftMs = leftMs;
     nextEndsAt = Date.now() + leftMs;
     nextShownSec = -1;
+    if (ringValueEl) {
+      ringValueEl.style.strokeDasharray = String(RING);
+      ringValueEl.style.strokeDashoffset = '0';
+    }
     paintNextCountdown(leftMs);
     stopNextLoop();
     nextRaf = window.requestAnimationFrame(nextLoop);
@@ -666,6 +679,7 @@
     startSkipBtn = btn || null;
     startStep = 0;
     if (startEl) startEl.hidden = false;
+    announce('Countdown starting.');
     showStartStep();
   }
 
@@ -677,6 +691,7 @@
   function pauseAuto() {
     autoPlaying = false;
     freezeNextCountdown();
+    pausedSpeed = autoSpeed;
     clearAutoTimer();
     speechWaiters = [];
     updateAutoBtn();
@@ -701,7 +716,8 @@
     autoPlaying = true;
     updateAutoBtn();
     if (nextActive && nextFrozen) {
-      beginNextCountdown(nextLeftMs || autoSpeed);
+      beginNextCountdown(pausedSpeed && pausedSpeed !== autoSpeed ? autoSpeed : (nextLeftMs || autoSpeed));
+      pausedSpeed = 0;
       return;
     }
     callNext();
@@ -868,6 +884,14 @@
   }
 
   function bind() {
+    function ignoreHeldKey(e) {
+      if (e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+    callBtn.addEventListener('keydown', ignoreHeldKey);
+    autoBtn.addEventListener('keydown', ignoreHeldKey);
     callBtn.addEventListener('click', requestCall);
     autoBtn.addEventListener('click', toggleAuto);
     soundBtn.addEventListener('click', function () {
@@ -931,7 +955,6 @@
     startEl = document.getElementById('cb-start');
     startNumEl = document.getElementById('cb-start-num');
     nextEl = document.getElementById('cb-next');
-    nextEqEl = document.getElementById('cb-next-eq');
     ringEl = document.getElementById('cb-ring');
     ringValueEl = document.getElementById('cb-ring-value');
     if (ringValueEl) {

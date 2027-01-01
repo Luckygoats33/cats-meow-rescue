@@ -63,6 +63,7 @@
   position:absolute;inset:0;width:100%;height:100%;
   transform:rotate(-90deg);pointer-events:none;
 }
+.cb-ring[hidden]{display:none !important}
 .cb-ring circle{fill:none;stroke-width:6}
 .cb-ring .cb-ring-track{stroke:#E8DDD2}
 .cb-ring .cb-ring-value{stroke:#8B1A1A;stroke-linecap:round;transition:stroke-dashoffset .2s linear}
@@ -222,7 +223,7 @@
 @media (prefers-reduced-motion:reduce){
   .cb-ball.is-pop{animation:cb-ball-fade .28s ease}
   .cb-ring .cb-ring-value{transition:none}
-  .cb-ring{display:none}
+  .cb-ring,.cb-ring[hidden]{display:none !important}
 }
 @media (prefers-color-scheme:dark){
   .cb-note a,.cb-how a{color:#F3D48A}
@@ -259,7 +260,7 @@
   .cb-sound,.cb-new{grid-column:auto}
   .cb-call-now{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
   .cb-ball-stage{min-height:4.6rem;margin:0}
-  .cb-ball-wrap{width:3.7rem;height:3.7rem}
+  .cb-ball-wrap{width:4.15rem;height:4.15rem}
   .cb-ball{width:3.15rem;height:3.15rem;border-width:2px}
   .cb-next{font-size:1rem;margin:0}
   .cb-start-num{font-size:2.1rem}
@@ -283,8 +284,8 @@
   .cb-hero{padding:.1rem .7rem .08rem}
   .cb-stage{margin-top:.12rem;gap:.16rem}
   .cb-caller{padding:.22rem .3rem .18rem}
-  .cb-ball-stage{min-height:4.5rem}
-  .cb-ball-wrap{width:3.55rem;height:3.55rem}
+  .cb-ball-stage{min-height:4.7rem}
+  .cb-ball-wrap{width:4.05rem;height:4.05rem}
   .cb-ball{width:3.05rem;height:3.05rem}
   .cb-board-wrap{padding:.32rem}
   .cb-letters,.cb-card{gap:.2rem}
@@ -335,7 +336,6 @@
       </div>
       <p class="cb-call-now" id="cb-call-now">—</p>
       <p class="cb-next" id="cb-next" hidden>Next ball in 5</p>
-      <p class="cb-sr" id="cb-next-eq"></p>
       <p class="cb-calls" id="cb-calls">Calls: 0</p>
       <button type="button" class="btn btn--pri cb-call" id="cb-call">Call next</button>
       <button type="button" class="btn btn--outline cb-auto" id="cb-auto" aria-pressed="false">Play auto-call</button>
