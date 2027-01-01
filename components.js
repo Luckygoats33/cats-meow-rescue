@@ -111,7 +111,7 @@
     + '<li><a href="https://catadoptionteam.org/" target="_blank" rel="noopener">Cat Adoption Team</a></li>'
     + '<li><a href="https://www.petfinder.com/" target="_blank" rel="noopener">Petfinder</a></li>'
     + '</ul></div>'
-    + '<div class="footer-col"><p class="footer-heading">Got the Zoomies</p><ul>'
+    + '<div class="footer-col"><p class="footer-heading">Free Cat Games</p><ul>'
     + '<li><a href="' + href('cat-run.html') + '">Cat Run</a></li>'
     + '<li><a href="' + href('laser-cats.html') + '">Laser Cats</a></li>'
     + '<li><a href="' + href('cat-bingo.html') + '">Cat Bingo</a></li>'
