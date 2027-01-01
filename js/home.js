@@ -474,6 +474,26 @@ attachDonateTriggers();
 window.addEventListener('DOMContentLoaded',attachDonateTriggers);
 
 /* ── Confetti Celebration ── */
+/* ── Forms on the old GitHub copy ──
+   catsmeowcatrescue.com sends its forms through its own service. That service does not accept
+   the github.io address, so here each form opens the visitor's email app with the message filled in. */
+if(/\.github\.io$/.test(location.hostname)){
+  window.cmcrSubmit=function(payload, form){
+    var adoption=(form&&form.id==='adopt-form')||payload.subject==='Adoption Inquiry';
+    var to=adoption?'cmcr.applications@gmail.com':'catsmeowcatrescue@gmail.com';
+    var newsletter=form&&/nl-form$/.test(form.id);
+    var subject=newsletter?'Newsletter signup':(payload.subject||'Adoption Inquiry');
+    var body=Object.keys(payload).filter(function(k){return k.charAt(0)!=='_'&&payload[k]}).map(function(k){return k.replace(/_/g,' ')+': '+payload[k]}).join('\r\n');
+    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    return Promise.reject(new Error('Your email app should open with this message ready. Press Send there to finish. If nothing opened, email '+to+'.'));
+  };
+  (function(){
+    var form=document.getElementById('nl-form');
+    if(!form||document.getElementById('nl-error'))return;
+    var p=document.createElement('p');p.className='form-error';p.id='nl-error';p.setAttribute('role','alert');form.appendChild(p);
+  })();
+}
+
 function launchConfetti(){
   var stage=document.createElement('div');
   stage.className='confetti-stage';
