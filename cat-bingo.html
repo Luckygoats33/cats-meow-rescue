@@ -38,7 +38,7 @@
   width:min(58rem,calc(100% - 1.25rem));
   margin:.55rem auto 0;
   display:grid;
-  grid-template-columns:minmax(13.5rem,17.5rem) minmax(0,1fr);
+  grid-template-columns:minmax(14.5rem,18.5rem) minmax(0,1fr);
   gap:.75rem 1rem;
   align-items:start;
 }
@@ -46,32 +46,80 @@
   background:#FFF9F2;color:#2D1810;border:1px solid #E8DDD2;border-radius:14px;
   box-shadow:0 10px 28px rgba(45,24,16,.08);
 }
-.cb-caller{padding:.75rem .75rem .7rem;text-align:center}
+.cb-caller{padding:.65rem .7rem .6rem;text-align:center}
 .cb-call-kicker{
   font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5C4E45;margin:0 0 .2rem;
 }
+.cb-ball-stage{
+  display:flex;align-items:center;justify-content:center;
+  min-height:6.4rem;margin:0 0 .15rem;
+}
+.cb-ball{
+  width:6.1rem;height:6.1rem;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.02rem;border:3px solid rgba(45,24,16,.18);
+  box-shadow:inset -8px -10px 0 rgba(45,24,16,.12),0 8px 16px rgba(45,24,16,.16);
+  font-family:'Fredoka',var(--serif);font-weight:700;line-height:1;
+  background:#FFF9F2;color:#2D1810;
+}
+.cb-ball.is-empty{opacity:.72;box-shadow:none}
+.cb-ball-letter{font-size:1.05rem;letter-spacing:.08em}
+.cb-ball-num{font-size:1.85rem}
+.cb-ball.is-b,.cb-mini-ball.is-b{background:#1A4F8B;color:#FFFFFF;border-color:#12365F}
+.cb-ball.is-i,.cb-mini-ball.is-i{background:#8B1A1A;color:#FFF9F2;border-color:#6E1414}
+.cb-ball.is-n,.cb-mini-ball.is-n{background:#FFF9F2;color:#2D1810;border-color:#2D1810}
+.cb-ball.is-g,.cb-mini-ball.is-g{background:#1B5E32;color:#FFFFFF;border-color:#134526}
+.cb-ball.is-o,.cb-mini-ball.is-o{background:#D4A017;color:#2D1810;border-color:#8A6A0C}
+.cb-ball.is-pop{animation:cb-ball-pop .58s cubic-bezier(.2,.85,.25,1.15)}
+@keyframes cb-ball-pop{
+  0%{transform:translateX(-42%) scale(.35) rotate(-18deg);opacity:0}
+  58%{transform:translateX(6%) scale(1.08) rotate(5deg);opacity:1}
+  100%{transform:none;opacity:1}
+}
+@keyframes cb-ball-fade{
+  from{opacity:0}
+  to{opacity:1}
+}
 .cb-call-now{
-  font-family:'Fredoka',var(--serif);font-weight:700;font-size:clamp(2rem,4vw,2.7rem);
-  line-height:1;color:#2D1810;min-height:2.7rem;margin:0 0 .2rem;
+  font-family:'Fredoka',var(--serif);font-weight:700;font-size:1.15rem;
+  line-height:1.1;color:#2D1810;min-height:1.2rem;margin:0 0 .15rem;
 }
-.cb-calls{margin:0 0 .45rem;font-size:.86rem;font-weight:800;color:#2D1810}
-.cb-call,.cb-new,.cb-again{
-  min-height:48px;min-width:44px;width:100%;justify-content:center;
-  font-family:'Fredoka',var(--serif);font-size:1.05rem;font-weight:700;
+.cb-calls{margin:0 0 .4rem;font-size:.86rem;font-weight:800;color:#2D1810}
+.cb-call,.cb-new,.cb-again,.cb-auto,.cb-sound{
+  min-height:44px;min-width:44px;width:100%;justify-content:center;
+  font-family:'Fredoka',var(--serif);font-size:1rem;font-weight:700;
 }
-.cb-new{margin-top:.4rem;color:#2D1810;border-color:#CDBFB2;background:#FFFFFF}
+.cb-auto,.cb-sound{margin-top:.35rem;color:#2D1810;border-color:#CDBFB2;background:#FFFFFF}
+.cb-auto[aria-pressed="true"]{background:#2D1810;color:#FFF9F2;border-color:#2D1810}
+.cb-sound[aria-pressed="false"]{background:#F3E6D8;color:#2D1810}
+.cb-new{margin-top:.35rem;color:#2D1810;border-color:#CDBFB2;background:#FFFFFF}
 .cb-win .btn--outline{color:#2D1810;border-color:#CDBFB2;background:#FFFFFF}
+.cb-speed{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.28rem;margin-top:.35rem;
+}
+.cb-speed button{
+  min-height:44px;min-width:44px;border:1.5px solid #CDBFB2;border-radius:10px;
+  background:#FFFFFF;color:#2D1810;font-weight:800;font-size:.72rem;line-height:1.15;padding:.2rem .15rem;
+}
+.cb-speed button[aria-pressed="true"]{background:#2D1810;color:#FFF9F2;border-color:#2D1810}
 .cb-recent-label{
-  margin:.65rem 0 .3rem;font-size:.72rem;font-weight:800;letter-spacing:.1em;
+  margin:.5rem 0 .25rem;font-size:.72rem;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:#5C4E45;
 }
-.cb-recent{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;min-height:1.8rem;list-style:none;padding:0;margin:0}
-.cb-recent li{
-  background:#FFFFFF;border:1px solid #E8DDD2;border-radius:999px;
-  padding:.18rem .5rem;font-weight:800;font-size:.82rem;color:#2D1810;
+.cb-recent{display:flex;flex-wrap:wrap;gap:.28rem;justify-content:center;min-height:2.15rem;list-style:none;padding:0;margin:0}
+.cb-recent li{list-style:none}
+.cb-mini-ball{
+  width:2.15rem;height:2.15rem;border-radius:50%;border:2px solid rgba(45,24,16,.18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Fredoka',var(--serif);font-weight:700;line-height:1;font-size:.62rem;
+  background:#FFFFFF;color:#2D1810;
 }
-.cb-recent .is-empty{border:none;background:transparent;color:#5C4E45;font-weight:600}
-.cb-best{margin:.55rem 0 0;font-size:.78rem;font-weight:700;color:#5C4E45}
+.cb-mini-ball span:last-child{font-size:.78rem}
+.cb-recent .is-empty{
+  border:none;background:transparent;color:#5C4E45;font-weight:600;width:auto;height:auto;
+  border-radius:0;font-size:.82rem;
+}
+.cb-best{margin:.4rem 0 0;font-size:.78rem;font-weight:700;color:#5C4E45}
 .cb-hint{
   position:fixed;left:50%;top:6.6rem;bottom:auto;transform:translateX(-50%);
   z-index:180;width:min(22rem,calc(100% - 1.5rem));
@@ -116,7 +164,7 @@
   color:#2D1810;background:transparent;padding:0;
   font-size:14px;font-weight:700;letter-spacing:.04em;line-height:1.1;
 }
-.cb-cell:focus-visible,.cb-call:focus-visible,.cb-new:focus-visible,.cb-win a:focus-visible,.cb-win button:focus-visible{
+.cb-cell:focus-visible,.cb-call:focus-visible,.cb-new:focus-visible,.cb-auto:focus-visible,.cb-sound:focus-visible,.cb-speed button:focus-visible,.cb-win a:focus-visible,.cb-win button:focus-visible{
   outline:3px solid #D4A017;outline-offset:2px;
 }
 .cb-win{
@@ -142,6 +190,9 @@
 .cb-note{color:var(--stone);font-size:.88rem;line-height:1.55;margin-bottom:2.5rem}
 .cb-note a,.cb-how a{color:#B22222;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .cb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@media (prefers-reduced-motion:reduce){
+  .cb-ball.is-pop{animation:cb-ball-fade .28s ease}
+}
 @media (prefers-color-scheme:dark){
   .cb-note a,.cb-how a{color:#F3D48A}
   .cb-how h2,.cb-how li strong{color:#F5EDE7}
@@ -160,33 +211,64 @@
   .cb-hint{top:6.4rem}
 }
 @media (max-width:800px){
-  .cb-stage{grid-template-columns:1fr;width:min(26rem,calc(100% - 1rem));margin-top:.4rem}
-  .cb-caller{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .5rem;text-align:center;padding:.55rem}
-  .cb-call-kicker,.cb-call-now,.cb-calls,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
-  .cb-call-now{font-size:1.8rem;min-height:1.8rem;margin:0}
-  .cb-new{margin-top:0}
-  .cb-hero{padding:.4rem .75rem .35rem}
+  .cb-stage{grid-template-columns:minmax(13.2rem,15.5rem) minmax(0,1fr);width:min(46rem,calc(100% - 1rem));margin-top:.35rem;gap:.5rem}
+  .cb-caller{display:grid;grid-template-columns:1fr 1fr;gap:.28rem .4rem;text-align:center;padding:.45rem}
+  .cb-call-kicker,.cb-ball-stage,.cb-call-now,.cb-calls,.cb-speed,.cb-sound,.cb-new,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
+  .cb-ball-stage{min-height:4.4rem}
+  .cb-ball{width:4.2rem;height:4.2rem}
+  .cb-ball-letter{font-size:.78rem}
+  .cb-ball-num{font-size:1.3rem}
+  .cb-call-now{font-size:.95rem;min-height:1rem;margin:0}
+  .cb-new,.cb-auto,.cb-sound{margin-top:0}
+  .cb-hero{padding:.32rem .75rem .28rem}
   .cb-cell{border-radius:8px}
+  .cb-call,.cb-auto,.cb-sound,.cb-new{font-size:.86rem;padding-left:.4rem;padding-right:.4rem}
+}
+@media (max-width:600px){
+  .cb-stage{grid-template-columns:1fr;width:min(26rem,calc(100% - .7rem));margin-top:.22rem;gap:.28rem}
+  .cb-caller{padding:.32rem .4rem .28rem;gap:.2rem .35rem}
+  .cb-call-kicker,.cb-best{display:none}
+  .cb-sound,.cb-new{grid-column:auto}
+  .cb-call-now{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  .cb-ball-stage{min-height:3.15rem;margin:0}
+  .cb-ball{width:3.05rem;height:3.05rem;border-width:2px}
+  .cb-ball-letter{font-size:.62rem}
+  .cb-ball-num{font-size:1.02rem}
+  .cb-calls{margin:0}
+  .cb-speed{margin-top:0}
+  .cb-speed button{font-size:.68rem}
+  .cb-recent-label{margin:.12rem 0 .08rem}
+  .cb-recent{min-height:1.7rem}
+  .cb-mini-ball{width:1.7rem;height:1.7rem}
+  .cb-board-wrap{padding:.32rem .32rem .36rem}
+  .cb-letters,.cb-card{gap:.2rem}
+  .cb-letters{margin-bottom:.12rem}
+  .cb-letters span{font-size:1rem}
+  .cb-hero{padding:.18rem .7rem .14rem}
+  .cb-hero h1{font-size:1.2rem}
 }
 @media (max-width:430px){
-  .cb-hero{padding:.28rem .75rem .22rem}
-  .cb-stage{margin-top:.28rem;gap:.4rem}
-  .cb-caller{padding:.4rem}
-  .cb-call-now{font-size:1.55rem;min-height:1.55rem}
-  .cb-recent-label{margin:.4rem 0 .2rem}
-  .cb-best{margin:.35rem 0 0}
-  .cb-board-wrap{padding:.4rem .4rem .45rem}
-  .cb-letters,.cb-card{gap:.22rem}
-  .cb-letters{margin-bottom:.18rem}
+  .cb-hero{padding:.1rem .7rem .08rem}
+  .cb-stage{margin-top:.12rem;gap:.16rem}
+  .cb-caller{padding:.22rem .3rem .18rem}
+  .cb-ball-stage{min-height:2.9rem}
+  .cb-ball{width:2.75rem;height:2.75rem}
+  .cb-board-wrap{padding:.24rem}
+  .cb-letters,.cb-card{gap:.14rem}
+  .cb-letters span{font-size:.92rem}
 }
 @media (max-height:760px) and (min-width:801px){
-  .cb-hero{padding:.35rem 1rem .3rem}
-  .cb-hero h1{font-size:1.35rem}
-  .cb-stage{margin-top:.4rem}
-  .cb-call-now{font-size:2rem;min-height:2rem}
+  .cb-hero{padding:.28rem 1rem .22rem}
+  .cb-hero h1{font-size:1.25rem}
+  .cb-stage{margin-top:.32rem}
+  .cb-caller{padding:.45rem .55rem .4rem}
+  .cb-ball-stage{min-height:5.1rem}
+  .cb-ball{width:4.9rem;height:4.9rem}
+  .cb-ball-num{font-size:1.5rem}
+  .cb-call-now{font-size:1rem;min-height:1rem}
   .cb-board-wrap{padding:.4rem}
-  .cb-board-wrap{width:min(100%, calc(100dvh - 9.2rem))}
-  .cb-stage{grid-template-columns:minmax(13.5rem,17.5rem) minmax(0,1fr)}
+  .cb-board-wrap{width:min(100%, calc(100dvh - 8.4rem))}
+  .cb-stage{grid-template-columns:minmax(14.5rem,18.5rem) minmax(0,1fr)}
 }
 </style>
 </head>
@@ -201,9 +283,22 @@
   <div class="cb-stage" id="cb-stage">
     <section class="cb-caller" aria-labelledby="cb-call-label">
       <p class="cb-call-kicker" id="cb-call-label">Current call</p>
+      <div class="cb-ball-stage">
+        <div class="cb-ball is-empty" id="cb-ball" aria-hidden="true">
+          <span class="cb-ball-letter" id="cb-ball-letter"> </span>
+          <span class="cb-ball-num" id="cb-ball-num">—</span>
+        </div>
+      </div>
       <p class="cb-call-now" id="cb-call-now">—</p>
       <p class="cb-calls" id="cb-calls">Calls: 0</p>
       <button type="button" class="btn btn--pri cb-call" id="cb-call">Call next</button>
+      <button type="button" class="btn btn--outline cb-auto" id="cb-auto" aria-pressed="false">Play auto-call</button>
+      <div class="cb-speed" id="cb-speed" role="group" aria-label="Auto-call speed">
+        <button type="button" data-speed="8000" aria-pressed="false">Slow 8s</button>
+        <button type="button" data-speed="5000" aria-pressed="true">Normal 5s</button>
+        <button type="button" data-speed="3000" aria-pressed="false">Fast 3s</button>
+      </div>
+      <button type="button" class="btn btn--outline cb-sound" id="cb-sound" aria-pressed="true">Sound on</button>
       <button type="button" class="btn btn--outline cb-new" id="cb-new">New Card</button>
       <p class="cb-recent-label" id="cb-recent-label">Recent calls</p>
       <ol class="cb-recent" id="cb-recent" aria-labelledby="cb-recent-label">
@@ -237,7 +332,7 @@
     <h2 id="cb-how-title">How to play</h2>
     <ol>
       <li><strong>New Card</strong> deals a random 5×5 card. B is 1–15, I is 16–30, N is 31–45, G is 46–60, and O is 61–75. The middle square is free.</li>
-      <li><strong>Call next</strong> draws a number. Tap a square to mark it, and tap again to unmark it.</li>
+      <li><strong>Call next</strong> draws a ball, or use <strong>Play auto-call</strong> to hear a new ball every few seconds. Tap a square to mark it, and tap again to unmark it. Use <strong>Sound on</strong> to mute the caller.</li>
       <li><strong>BINGO</strong> when a row, column, or diagonal is filled with squares you marked after they were called. The free square counts. Then play again, adopt, or donate.</li>
     </ol>
   </section>
