@@ -172,7 +172,8 @@ section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 
 /* ===== Section 6: Footer ===== */
 .site-footer{background:#F5EDE5;color:#2D1810;padding:clamp(3rem,5vw,4rem) 0 1.5rem;margin-top:clamp(3rem,6vw,5rem)}
-.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:2.5rem}
+.footer-grid{display:grid;grid-template-columns:minmax(11rem,1.28fr) repeat(5,minmax(0,1fr));gap:1.75rem 1.1rem;margin-bottom:2.5rem}
+.footer-brand,.footer-col{min-width:0}
 .footer-brand .logo{color:#2D1810;margin-bottom:.75rem}
 .footer-brand .logo-img{height:60px;width:auto}
 .footer-tagline{font-size:.9rem;color:#5C4E45;margin-bottom:1rem;line-height:1.6}
@@ -180,15 +181,17 @@ section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 .footer-social a{width:2rem;height:2rem;border:1px solid rgba(0,0,0,.12);border-radius:50%;display:grid;place-items:center;transition:all .2s}
 .footer-social a:hover{border-color:var(--pri);background:rgba(0,0,0,.05)}
 .footer-social svg{width:.9rem;height:.9rem}
-.footer-col h4,.footer-col .footer-heading{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;color:#5C4E45}
+.footer-col h4,.footer-col .footer-heading{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;color:#5C4E45;overflow-wrap:anywhere}
 .footer-col li{margin-bottom:.4rem}
-.footer-col a{font-size:.85rem;color:#5C4E45;transition:color .2s}
+.footer-col a{font-size:.85rem;color:#5C4E45;transition:color .2s;overflow-wrap:anywhere}
 .footer-col a:hover{color:var(--pri)}
 .skip-link{position:absolute;top:-100%;left:1rem;padding:.5rem 1rem;background:var(--pri);color:#fff;border-radius:8px;z-index:500;font-size:.85rem;font-weight:600}
 .skip-link:focus{top:1rem}
 .hp-field{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 main:focus{outline:none}
-.footer-bottom{border-top:1px solid rgba(0,0,0,.08);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--stone);flex-wrap:wrap;gap:.5rem}
+.footer-bottom{border-top:1px solid rgba(0,0,0,.08);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--stone);flex-wrap:wrap;gap:.5rem .85rem}
+.footer-bottom .footer-privacy{color:inherit;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
+.footer-bottom .footer-privacy:hover{color:var(--pri)}
 
 /* ===== Section 7: Back to Top + Mobile Bottom Bar ===== */
 .search-toggle{min-width:44px;min-height:44px;width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border:none;background:none;cursor:pointer}
@@ -224,16 +227,24 @@ main:focus{outline:none}
   .footer-social a{width:44px;height:44px}
   .footer-col a{display:inline-flex;align-items:center;min-height:44px}
   .footer-col a[href="/blog"],.footer-col a[href="/faq"],.footer-col a[href$="/blog"],.footer-col a[href$="/faq"]{min-width:44px;padding-right:.65rem}
+  .footer-bottom .footer-privacy{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 .5rem}
   .mobile-nav nav .mobile-group-panel a{min-height:44px}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
+  .site-footer{padding-bottom:calc(1.5rem + 96px + env(safe-area-inset-bottom, 0px))}
   .footer-grid{grid-template-columns:1fr 1fr;gap:1.5rem}
+  .footer-brand{grid-column:1 / -1}
   .container{width:calc(100% - 2.5rem)}
+}
+@media(max-width:1100px){
+  .footer-grid{grid-template-columns:1fr 1fr;gap:1.5rem}
+  .footer-brand{grid-column:1 / -1}
 }
 
 /* ===== Section 10: Responsive 640px (shared rules only) ===== */
 @media(max-width:640px){
   .container{width:calc(100% - 2rem)}
-  .footer-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:1.25rem 1rem}
+  .footer-brand{grid-column:1 / -1}
   .footer-bottom{flex-direction:column;text-align:center}
   .header-inner{height:3.5rem;padding:0 .5rem}
   .btn{padding:.75rem 1.25rem;font-size:.9rem}
