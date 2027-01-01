@@ -114,6 +114,7 @@
     + '<div class="footer-col"><p class="footer-heading">Free Cat Games</p><ul>'
     + '<li><a href="' + href('cat-run.html') + '">Cat Run</a></li>'
     + '<li><a href="' + href('laser-cats.html') + '">Laser Cats</a></li>'
+    + '<li><a href="' + href('cat-bingo.html') + '">Cat Bingo</a></li>'
     + '</ul></div>'
     + '<div class="footer-col"><p class="footer-heading">Contact</p><ul>'
     + '<li><a href="' + href('#contact-us') + '">Contact Us</a></li>'
@@ -167,7 +168,8 @@
   var skipEl = document.querySelector('a.skip-link');
   if (skipEl) skipEl.setAttribute('href', '#' + mainEl.id);
   if (footerMount && !document.querySelector('.site-footer')) {
-    footerMount.outerHTML = footerHTML + stickyBarHTML;
+    var hideSticky = document.body && document.body.classList.contains('no-sticky-cta');
+    footerMount.outerHTML = footerHTML + (hideSticky ? '' : stickyBarHTML);
   }
 
   // === EVENT LISTENERS ===

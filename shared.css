@@ -234,6 +234,10 @@ main:focus{outline:none}
   .mobile-nav nav .mobile-group-panel a{min-height:44px}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
   .site-footer{padding-bottom:calc(1.5rem + 96px + env(safe-area-inset-bottom, 0px))}
+  body.no-sticky-cta{padding-bottom:env(safe-area-inset-bottom, 0px)}
+  body.no-sticky-cta .site-footer{padding-bottom:1.5rem}
+  body.no-sticky-cta .mobile-bottom-bar{display:none !important}
+  body.no-sticky-cta .back-to-top{bottom:calc(1rem + env(safe-area-inset-bottom, 0px))}
   .footer-grid{grid-template-columns:1fr 1fr;gap:1.5rem}
   .footer-brand{grid-column:1 / -1}
   .container{width:calc(100% - 2.5rem)}

@@ -111,20 +111,20 @@
 .lc-note{color:var(--stone);font-size:.88rem;line-height:1.55;margin-bottom:2.5rem}
 .lc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 @media (max-width:960px){
-  .lc-frame{height:min(420px,calc(100dvh - 17.5rem - env(safe-area-inset-bottom,0px)));min-height:230px}
+  .lc-frame{height:min(480px,calc(100dvh - 12.5rem - env(safe-area-inset-bottom,0px)));min-height:230px}
 }
 @media (max-width:640px){
   .lc-hero{padding:.8rem .75rem .65rem}
   .lc-hero p{font-size:.9rem}
   .lc-wrap{margin-top:.65rem}
-  .lc-frame{height:min(400px,calc(100svh - 16.25rem - env(safe-area-inset-bottom,0px)));min-height:240px}
+  .lc-frame{height:min(460px,calc(100svh - 11.5rem - env(safe-area-inset-bottom,0px)));min-height:240px}
   .lc-card{padding:.8rem .75rem .7rem}
   .lc-card p{font-size:.8rem;margin-bottom:.5rem}
   .lc-card .btn{min-height:42px;padding:.55rem .6rem;font-size:.82rem}
 }
 </style>
 </head>
-<body>
+<body class="no-sticky-cta">
 <div id="header-mount"></div>
 <main id="main" tabindex="-1">
   <header class="lc-hero">
@@ -144,7 +144,7 @@
             <button type="button" id="lc-restart">Restart</button>
           </div>
         </div>
-        <div class="lc-stat"><span>Cats</span><div class="lc-lives" id="lc-cats" aria-label="Cats left"></div></div>
+        <div class="lc-stat"><span>Cats</span><div class="lc-lives" id="lc-cats" role="img" aria-label="Cats left"></div></div>
       </div>
       <div class="lc-overlay" id="lc-overlay"></div>
     </div>
