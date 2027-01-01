@@ -72,7 +72,14 @@
 }
 .cb-recent .is-empty{border:none;background:transparent;color:#5C4E45;font-weight:600}
 .cb-best{margin:.55rem 0 0;font-size:.78rem;font-weight:700;color:#5C4E45}
-.cb-hint{min-height:1.2rem;margin:.4rem 0 0;font-size:.78rem;font-weight:700;color:#8B1A1A}
+.cb-hint{
+  position:fixed;left:50%;top:6.6rem;bottom:auto;transform:translateX(-50%);
+  z-index:180;width:min(22rem,calc(100% - 1.5rem));
+  margin:0;padding:.55rem .75rem;border-radius:10px;
+  background:#FFF9F2;border:1px solid #E8DDD2;box-shadow:0 8px 24px rgba(45,24,16,.16);
+  font-size:.86rem;font-weight:700;color:#8B1A1A;text-align:center;
+}
+.cb-hint[hidden]{display:none !important}
 .cb-board-wrap{padding:.55rem .55rem .6rem;width:100%}
 .cb-letters,.cb-card{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;width:100%}
 .cb-letters{margin-bottom:.28rem}
@@ -150,10 +157,16 @@
   body{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
   .cb-board-wrap,#cb-card{scroll-margin-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
   main{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
+  .cb-hint{top:6.4rem}
 }
 @media (max-width:800px){
   .cb-stage{grid-template-columns:1fr;width:min(26rem,calc(100% - 1rem));margin-top:.4rem}
   .cb-caller{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .5rem;text-align:center;padding:.55rem}
+  .cb-call-kicker,.cb-call-now,.cb-calls,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
+  .cb-call-now{font-size:1.8rem;min-height:1.8rem;margin:0}
+  .cb-new{margin-top:0}
+  .cb-hero{padding:.4rem .75rem .35rem}
+  .cb-cell{border-radius:8px}
 }
 @media (max-width:430px){
   .cb-hero{padding:.28rem .75rem .22rem}
@@ -165,11 +178,6 @@
   .cb-board-wrap{padding:.4rem .4rem .45rem}
   .cb-letters,.cb-card{gap:.22rem}
   .cb-letters{margin-bottom:.18rem}
-  .cb-call-kicker,.cb-call-now,.cb-calls,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
-  .cb-call-now{font-size:1.8rem;min-height:1.8rem;margin:0}
-  .cb-new{margin-top:0}
-  .cb-hero{padding:.4rem .75rem .35rem}
-  .cb-cell{border-radius:8px}
 }
 @media (max-height:760px) and (min-width:801px){
   .cb-hero{padding:.35rem 1rem .3rem}
@@ -202,7 +210,7 @@
         <li class="is-empty">No calls yet</li>
       </ol>
       <p class="cb-best" id="cb-best">No BINGO yet</p>
-      <p class="cb-hint" id="cb-hint" hidden></p>
+      <p class="cb-hint" id="cb-hint" hidden aria-live="polite"></p>
     </section>
 
     <section class="cb-board-wrap" aria-labelledby="cb-card-title">

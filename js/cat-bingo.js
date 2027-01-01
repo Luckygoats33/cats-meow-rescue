@@ -33,6 +33,7 @@
   var winLine = null;
   var best = 0;
   var focusIdx = 0;
+  var hintTimer = 0;
 
   function storageGet(key) {
     try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -222,8 +223,17 @@
 
   function showHint(text) {
     if (!hintEl) return;
+    if (hintTimer) window.clearTimeout(hintTimer);
+    hintTimer = 0;
     hintEl.hidden = !text;
     hintEl.textContent = text || '';
+    if (text) {
+      hintTimer = window.setTimeout(function () {
+        hintEl.hidden = true;
+        hintEl.textContent = '';
+        hintTimer = 0;
+      }, 2800);
+    }
   }
 
   function focusCell(idx) {
