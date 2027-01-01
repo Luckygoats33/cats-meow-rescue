@@ -92,8 +92,9 @@
 .zm-touch-hint{
   display:none;position:absolute;left:50%;bottom:9.7rem;transform:translateX(-50%);
   z-index:3;background:#FFF9F2;color:#2D1810;border-radius:999px;padding:.28rem .7rem;
-  font-size:.78rem;font-weight:800;pointer-events:none;
+  font-size:.78rem;font-weight:800;pointer-events:none;transition:opacity .35s ease;
 }
+.zm-touch-hint.is-gone{opacity:0}
 .zm-frame.is-touch .zm-touch-hint{display:block}
 .zm-frame.is-fallback .zm-touch-hint{display:none !important}
 .zm-stick{

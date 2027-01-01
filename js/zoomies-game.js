@@ -62,7 +62,7 @@ const LEVELS = [
     ],
     furniture: [
       { kind: 'sofa', x: -3.6, z: 0.6, w: 3.4, d: 1.35, h: 0.78, color: '#B22222' },
-      { kind: 'table', x: 0.3, z: 0.5, w: 1.8, d: 1.05, h: 0.52, color: '#8A5A32' },
+      { kind: 'table', x: 2.8, z: -1.6, w: 1.8, d: 1.05, h: 0.52, color: '#8A5A32' },
       { kind: 'box', x: 3.4, z: 1.6, w: 1.15, d: 1.05, h: 0.7, color: '#7A4318' },
       { kind: 'shelf', x: -6.3, z: -2.4, w: 1.3, d: 0.55, h: 1.35, color: '#6B4226' }
     ],
@@ -85,7 +85,7 @@ const LEVELS = [
       { kind: 'counter', x: -6.15, z: -0.4, w: 1.5, d: 7.4, h: 0.92, color: '#C4B49A' },
       { kind: 'counter', x: 6.15, z: -1.6, w: 1.5, d: 5.2, h: 0.92, color: '#C4B49A' },
       { kind: 'fridge', x: 6.15, z: 3.5, w: 1.35, d: 1.2, h: 2.15, color: '#D9E2E6' },
-      { kind: 'table', x: 0.2, z: 0.3, w: 2.1, d: 1.2, h: 0.78, color: '#6B8F71' },
+      { kind: 'table', x: -2.6, z: -1.8, w: 2.1, d: 1.2, h: 0.78, color: '#6B8F71' },
       { kind: 'box', x: 2.8, z: 3.3, w: 0.9, d: 0.9, h: 0.62, color: '#2F6B4F' }
     ],
     slip: { x: 1.6, z: -1.5, w: 3.6, d: 2.8 },
@@ -97,7 +97,7 @@ const LEVELS = [
     line: 'The last door is the one that matters.',
     tip: 'Sneak around the sleeping dog. Getting too close wakes the dog and sends you back.',
     wall: '#E4D4E0', trim: '#8A6A7A', fog: '#D4C0CC', yard: '#CDB6C6', floor: 'carpet',
-    start: { x: 0, z: 2.6 }, door: { x: 0, z: -6.45 },
+    start: { x: -0.7, z: 2.5 }, door: { x: 0, z: -6.45 },
     toys: [
       { x: -5.1, z: 2.6, y: 0.62, kind: 'yarn', label: 'Yarn' },
       { x: 4.6, z: 2.8, y: 0.62, kind: 'fish', label: 'Fish treat' },
@@ -126,6 +126,8 @@ const stick = document.getElementById('zm-stick');
 const knob = document.getElementById('zm-knob');
 const jumpBtn = document.getElementById('zm-jump');
 const frame = document.getElementById('zm-frame');
+const hintEl = document.getElementById('zm-touch-hint');
+const testMode = /(?:\?|&)zoomiesTest=1(?:&|$)/.test(location.search);
 
 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -168,6 +170,22 @@ let maxCamDelta = 0;
 let maxCamTurn = 0;
 let prevCam = null;
 let occluders = [];
+let occluderMeshes = [];
+let fadeFrame = 0;
+let fadeForce = true;
+let fadeHit = {};
+let hintMoves = 0;
+let hintAge = 0;
+let hintGone = false;
+let hintMoving = false;
+const fadePoints = [
+  { x: 0, y: 0, z: 0 },
+  { x: 0, y: 0, z: 0 },
+  { x: 0, y: 0, z: 0 },
+  { x: 0, y: 0, z: 0 }
+];
+const wishOut = { x: 0, z: 0, moving: false };
+const chaseOut = { x: 0, y: 0, z: 0, lookX: 0, lookY: 0, lookZ: 0 };
 
 const keys = { f: false, b: false, l: false, r: false, turnL: false, turnR: false };
 const cat = { x: 0, y: 0, z: 1.6, vx: 0, vy: 0, vz: 0, face: Math.PI };
@@ -438,15 +456,14 @@ function buildRoom() {
   scene.fog = new Fog(lv.fog, 18, 38);
   if (renderer) renderer.setClearColor(lv.fog, 1);
 
-  const yard = new Mesh(new PlaneGeometry(64, 56), lambert(lv.yard));
+  const yard = new Mesh(new PlaneGeometry(64, 56), lambert('#5E8F45'));
   yard.rotation.x = -Math.PI / 2;
   yard.position.y = -0.03;
   roomRoot.add(yard);
 
-  const floorTex = makeFloorTexture(lv.floor);
-  floorTex.repeat.set(lv.floor === 'tile' ? 12 : 8, lv.floor === 'tile' ? 10 : 7);
-  const floor = new Mesh(new PlaneGeometry(ROOM_W + 10, ROOM_D + 10), lambert('#ffffff', { map: floorTex }));
+  const floor = new Mesh(new PlaneGeometry(ROOM_W, ROOM_D), lambert('#ffffff', { map: makeFloorTexture(lv.floor) }));
   floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.005;
   roomRoot.add(floor);
 
   addBox(roomRoot, ROOM_W + 0.3, WALL_H, 0.22, lv.wall, 0, WALL_H / 2, -ROOM_D / 2);
@@ -516,6 +533,41 @@ function buildRoom() {
   blobShadow.rotation.x = -Math.PI / 2;
   blobShadow.position.y = 0.015;
   roomRoot.add(blobShadow);
+  cacheOccluders();
+}
+
+function cacheOccluders() {
+  occluderMeshes = [];
+  occluders.forEach(function (unit) {
+    const meshes = fadeMeshes(unit);
+    unit.userData.fadeMeshes = meshes;
+    meshes.forEach(function (mesh) {
+      mesh.userData.fadeUnit = unit;
+      occluderMeshes.push(mesh);
+    });
+  });
+}
+
+function resetHint() {
+  hintMoves = 0;
+  hintAge = 0;
+  hintGone = false;
+  hintMoving = false;
+  if (hintEl) hintEl.classList.remove('is-gone');
+}
+
+function noteHintMove(moving) {
+  if (hintGone) return;
+  if (moving && !hintMoving) {
+    hintMoves += 1;
+    if (hintMoves >= 3) hideHint();
+  }
+  hintMoving = moving;
+}
+
+function hideHint() {
+  hintGone = true;
+  if (hintEl) hintEl.classList.add('is-gone');
 }
 
 function resetCat() {
@@ -527,6 +579,7 @@ function resetCat() {
   camYaw = 0;
   pitch = firstPerson ? 0 : CAM_PITCH;
   camSnapped = true;
+  fadeForce = true;
   onGround = true;
   moveTarget = null;
   jumpQueued = false;
@@ -603,6 +656,7 @@ function startLevel(announceStart) {
   updateHud();
   hud.hidden = false;
   if (camera) snapChaseCamera();
+  resetHint();
   showOverlay(roomIntroHTML());
   canvas.focus({ preventScroll: true });
   if (announceStart) announce(level().name + '. ' + level().tip);
@@ -710,7 +764,10 @@ function wishDir() {
   if (len > 1) { ix /= len; iz /= len; }
   const cy = Math.cos(yaw);
   const sy = Math.sin(yaw);
-  return { x: ix * cy + iz * sy, z: -ix * sy + iz * cy, moving: len > 0.08 };
+  wishOut.x = ix * cy + iz * sy;
+  wishOut.z = -ix * sy + iz * cy;
+  wishOut.moving = len > 0.08;
+  return wishOut;
 }
 
 function tick(dt) {
@@ -719,10 +776,15 @@ function tick(dt) {
   if (safeT > 0) safeT -= dt;
   if (boostT > 0) boostT -= dt;
   if (camShake > 0) camShake = Math.max(0, camShake - dt);
+  if (!hintGone) {
+    hintAge += dt;
+    if (hintAge >= 5) hideHint();
+  }
   if (keys.turnL) yaw += 1.8 * dt;
   if (keys.turnR) yaw -= 1.8 * dt;
 
   const wish = wishDir();
+  noteHintMove(wish.moving);
   let speed = 4.3;
   if (boostT > 0) speed *= 1.55;
   if (inSlip(cat.x, cat.z) && cat.y < 0.12) speed *= 0.72;
@@ -832,26 +894,27 @@ function catFadePoints() {
   const rx = Math.cos(cat.face);
   const rz = -Math.sin(cat.face);
   const s = CAT_SCALE;
-  return [
-    { x: cat.x, y: cat.y + 0.48, z: cat.z },
-    { x: cat.x + fx * 0.36 * s, y: cat.y + 0.70 * s, z: cat.z + fz * 0.36 * s },
-    { x: cat.x + fx * 0.64 * s, y: cat.y + 0.64 * s, z: cat.z + fz * 0.64 * s },
-    { x: cat.x + fx * 0.34 * s + rx * 0.16 * s, y: cat.y + 1.02 * s, z: cat.z + fz * 0.34 * s + rz * 0.16 * s },
-    { x: cat.x + fx * 0.34 * s - rx * 0.16 * s, y: cat.y + 1.02 * s, z: cat.z + fz * 0.34 * s - rz * 0.16 * s },
-    { x: cat.x - fx * 0.72 * s, y: cat.y + 0.52 * s, z: cat.z - fz * 0.72 * s }
-  ];
+  fadePoints[0].x = cat.x;
+  fadePoints[0].y = cat.y + 0.48;
+  fadePoints[0].z = cat.z;
+  fadePoints[1].x = cat.x + fx * 0.42 * s;
+  fadePoints[1].y = cat.y + 0.70 * s;
+  fadePoints[1].z = cat.z + fz * 0.42 * s;
+  fadePoints[2].x = cat.x + fx * 0.34 * s + rx * 0.16 * s;
+  fadePoints[2].y = cat.y + 1.02 * s;
+  fadePoints[2].z = cat.z + fz * 0.34 * s + rz * 0.16 * s;
+  fadePoints[3].x = cat.x + fx * 0.34 * s - rx * 0.16 * s;
+  fadePoints[3].y = cat.y + 1.02 * s;
+  fadePoints[3].z = cat.z + fz * 0.34 * s - rz * 0.16 * s;
+  return fadePoints;
 }
 
 function fadeUnitOf(obj) {
-  let node = obj;
-  while (node) {
-    if (occluders.indexOf(node) !== -1) return node;
-    node = node.parent;
-  }
-  return obj;
+  return (obj.userData && obj.userData.fadeUnit) || obj;
 }
 
 function fadeMeshes(unit) {
+  if (unit.userData && unit.userData.fadeMeshes) return unit.userData.fadeMeshes;
   if (unit.isMesh) return [unit];
   const meshes = [];
   unit.traverse(function (child) {
@@ -867,7 +930,7 @@ function hitsToward(point) {
   tmpV.multiplyScalar(1 / dist);
   raycaster.set(origin, tmpV);
   raycaster.far = Math.max(0.1, dist - 0.08);
-  return raycaster.intersectObjects(occluders, true);
+  return raycaster.intersectObjects(occluderMeshes, false);
 }
 
 function fadeMaterial(mesh) {
@@ -885,6 +948,12 @@ function fadeMaterial(mesh) {
 }
 
 function applyFade(mesh, opacity) {
+  if (opacity >= 0.995) {
+    if (mesh.userData.baseMaterial && mesh.material === mesh.userData.baseMaterial) return;
+  } else if (mesh.userData.fadeMaterial && mesh.material === mesh.userData.fadeMaterial && Math.abs(mesh.userData.fadeMaterial.opacity - opacity) < 0.001) {
+    mesh.userData.fadeOpacity = opacity;
+    return;
+  }
   const fade = fadeMaterial(mesh);
   mesh.userData.fadeOpacity = opacity;
   if (opacity >= 0.995) {
@@ -901,14 +970,20 @@ function applyFade(mesh, opacity) {
 
 function fadeOccluders() {
   if (!camera || !catGroup) return;
-  const hit = {};
-  catFadePoints().forEach(function (point) {
-    hitsToward(point).forEach(function (item) {
-      hit[fadeUnitOf(item.object).uuid] = true;
-    });
-  });
+  fadeFrame += 1;
+  if (fadeForce || fadeFrame % 2 === 0) {
+    fadeForce = false;
+    fadeHit = {};
+    const points = catFadePoints();
+    for (let p = 0; p < points.length; p++) {
+      const hits = hitsToward(points[p]);
+      for (let h = 0; h < hits.length; h++) fadeHit[fadeUnitOf(hits[h].object).uuid] = true;
+    }
+  }
+  const hit = fadeHit;
   const step = frameDt / FADE_SEC;
-  occluders.forEach(function (unit) {
+  for (let i = 0; i < occluders.length; i++) {
+    const unit = occluders[i];
     if (hit[unit.uuid]) unit.userData.fadeHold = FADE_HOLD;
     else unit.userData.fadeHold = Math.max(0, (unit.userData.fadeHold || 0) - frameDt);
     const target = (hit[unit.uuid] || unit.userData.fadeHold > 0) ? FADE_OPACITY : 1;
@@ -916,10 +991,9 @@ function fadeOccluders() {
     if (opacity < target) opacity = Math.min(target, opacity + step * (1 - FADE_OPACITY));
     else if (opacity > target) opacity = Math.max(target, opacity - step * (1 - FADE_OPACITY));
     unit.userData.fadeOpacity = opacity;
-    fadeMeshes(unit).forEach(function (mesh) {
-      applyFade(mesh, opacity);
-    });
-  });
+    const meshes = fadeMeshes(unit);
+    for (let m = 0; m < meshes.length; m++) applyFade(meshes[m], opacity);
+  }
 }
 
 function meshIsCutAway(mesh) {
@@ -932,20 +1006,24 @@ function meshIsCutAway(mesh) {
 
 function catOccluded() {
   if (!camera) return true;
-  return catFadePoints().some(function (point) {
-    return hitsToward(point).some(function (item) {
-      return !meshIsCutAway(item.object);
-    });
-  });
+  const points = catFadePoints();
+  for (let p = 0; p < points.length; p++) {
+    const hits = hitsToward(points[p]);
+    for (let h = 0; h < hits.length; h++) {
+      if (!meshIsCutAway(hits[h].object)) return true;
+    }
+  }
+  return false;
 }
 
 function catWallClearance() {
   const limitX = ROOM_W / 2 - WALL_INSET;
   const limitZ = ROOM_D / 2 - WALL_INSET;
   let worst = Infinity;
-  catFadePoints().forEach(function (point) {
-    worst = Math.min(worst, limitX - Math.abs(point.x), limitZ - Math.abs(point.z));
-  });
+  const points = catFadePoints();
+  for (let p = 0; p < points.length; p++) {
+    worst = Math.min(worst, limitX - Math.abs(points[p].x), limitZ - Math.abs(points[p].z));
+  }
   return worst;
 }
 
@@ -1026,14 +1104,13 @@ function chasePose() {
   const fz = -Math.cos(camYaw);
   const horiz = CAM_DIST * Math.cos(CAM_PITCH);
   const lift = CAM_DIST * Math.sin(CAM_PITCH);
-  return {
-    x: cat.x - fx * horiz,
-    y: cat.y + 0.55 + lift,
-    z: cat.z - fz * horiz,
-    lookX: cat.x + fx * 0.35,
-    lookY: cat.y + (camera.aspect < 1 ? 1.28 : 1.12),
-    lookZ: cat.z + fz * 0.35
-  };
+  chaseOut.x = cat.x - fx * horiz;
+  chaseOut.y = cat.y + 0.55 + lift;
+  chaseOut.z = cat.z - fz * horiz;
+  chaseOut.lookX = cat.x + fx * 0.35;
+  chaseOut.lookY = cat.y + (camera.aspect < 1 ? 1.28 : 1.12);
+  chaseOut.lookZ = cat.z + fz * 0.35;
+  return chaseOut;
 }
 
 function snapChaseCamera() {
@@ -1043,6 +1120,7 @@ function snapChaseCamera() {
   camera.position.set(pose.x, pose.y, pose.z);
   camera.lookAt(pose.lookX, pose.lookY, pose.lookZ);
   camSnapped = true;
+  fadeForce = true;
   prevCam = null;
 }
 
@@ -1200,6 +1278,7 @@ function bind() {
     firstPerson = !firstPerson;
     pitch = firstPerson ? 0 : CAM_PITCH;
     camSnapped = true;
+    fadeForce = true;
     viewBtn.setAttribute('aria-pressed', firstPerson ? 'true' : 'false');
     viewBtn.textContent = firstPerson ? 'Third person' : 'First person';
     announce(firstPerson ? 'First person view.' : 'Third person view.');
@@ -1300,7 +1379,7 @@ function bootRenderer() {
     canvas: canvas,
     antialias: !mobile,
     alpha: false,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: testMode,
     powerPreference: 'high-performance'
   });
   renderer.outputColorSpace = SRGBColorSpace;
@@ -1342,8 +1421,9 @@ function exposeApi() {
         catInFrame: catInFrame(),
         catOccluded: catOccluded(),
         catClearance: catWallClearance(),
-        emptyBackground: emptyBackgroundShare(),
+        emptyBackground: testMode ? emptyBackgroundShare() : null,
         fridgeFade: fridgeFade(),
+        hintGone: hintGone,
         cat: { x: cat.x, y: cat.y, z: cat.z, face: cat.face },
         toysLeft: toyMeshes.filter(function (t) { return !t.got; }).map(function (t) {
           return { x: t.x, z: t.z, label: t.label };
@@ -1359,7 +1439,10 @@ function exposeApi() {
     jump: function () { jumpQueued = true; },
     setYaw: function (v) { yaw = v; camYaw = v; camSnapped = true; },
     setCat: function (x, z) {
-      if (Math.hypot(x - cat.x, z - cat.z) > 1.2) camSnapped = true;
+      if (Math.hypot(x - cat.x, z - cat.z) > 1.2) {
+        camSnapped = true;
+        fadeForce = true;
+      }
       cat.x = x; cat.z = z; cat.vx = 0; cat.vz = 0;
       resolveSolids();
     },
