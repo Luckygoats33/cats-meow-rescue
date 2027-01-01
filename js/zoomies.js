@@ -1,697 +1,1093 @@
-/* Zoomies — Road to a Forever Home.
-   Guide the logo cat through three short rooms, collect toys, and reach the door.
+/* Zoomies — Road to a Forever Home, in 3D.
+   Third-person chase camera, three furnished rooms, toys, hazards, and a door.
 */
-(function () {
-  'use strict';
+import {
+  Scene,
+  PerspectiveCamera,
+  WebGLRenderer,
+  Color,
+  Fog,
+  AmbientLight,
+  HemisphereLight,
+  DirectionalLight,
+  PointLight,
+  Mesh,
+  Group,
+  MeshLambertMaterial,
+  MeshBasicMaterial,
+  BoxGeometry,
+  SphereGeometry,
+  CylinderGeometry,
+  ConeGeometry,
+  PlaneGeometry,
+  CircleGeometry,
+  TorusGeometry,
+  CanvasTexture,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  Raycaster
+} from './vendor/three.module.min.js';
 
-  var BEST_KEY = 'cmcr-zoomies-best';
-  var ADOPT = '/#cats';
-  var W = 960;
-  var H = 540;
-  var CAT_R = 22;
-  var portrait = false;
+const BEST_KEY = 'cmcr-zoomies-best';
+const ADOPT = '/#cats';
+const CAT_R = 0.34;
+const CAT_H = 0.72;
+const GRAVITY = 22;
+const JUMP_V = 7.4;
+const ROOM_W = 16;
+const ROOM_D = 14;
+const WALL_H = 3.4;
 
-  var LEVELS = [
-    {
-      name: 'Living room',
-      floor: '#F3D7B0',
-      photo: 'images/fold-kitten-7725961.webp',
-      line: 'A warm nap is waiting after this room.',
-      tip: 'Go around the box. Touching the vacuum sends you back to the start.',
-      items: [{ x: 200, y: 140, label: 'Yarn' }, { x: 470, y: 400, label: 'Treat' }, { x: 720, y: 140, label: 'Mouse' }],
-      blocks: [{ x: 330, y: 210, w: 100, h: 78, label: 'Box' }],
-      hazard: { kind: 'vacuum', x: 620, y: 390, r: 28, vx: 70, label: 'Vacuum' },
-      portrait: {
-        items: [{ x: 90, y: 120, label: 'Yarn' }, { x: 200, y: 400, label: 'Treat' }, { x: 300, y: 140, label: 'Mouse' }],
-        blocks: [{ x: 140, y: 220, w: 100, h: 72, label: 'Box' }],
-        hazard: { kind: 'vacuum', x: 250, y: 430, r: 26, vx: 55, label: 'Vacuum' }
-      }
-    },
-    {
-      name: 'Kitchen',
-      floor: '#F6E7C8',
-      photo: 'images/help-foster-tuxedo.webp',
-      line: 'The kitchen is quieter with a full bowl.',
-      tip: 'The shiny patch is slippery. Go around it, or cross slowly.',
-      items: [{ x: 170, y: 150, label: 'Treat' }, { x: 250, y: 400, label: 'Yarn' }, { x: 760, y: 150, label: 'Feather' }],
-      blocks: [{ x: 620, y: 300, w: 110, h: 58, label: 'Chair' }],
-      slip: { x: 340, y: 180, w: 220, h: 180, label: 'Slippery' },
-      hazard: null,
-      portrait: {
-        items: [{ x: 80, y: 120, label: 'Treat' }, { x: 90, y: 400, label: 'Yarn' }, { x: 300, y: 130, label: 'Feather' }],
-        blocks: [{ x: 230, y: 330, w: 100, h: 54, label: 'Chair' }],
-        slip: { x: 110, y: 190, w: 170, h: 150, label: 'Slippery' },
-        hazard: null
-      }
-    },
-    {
-      name: 'Bedroom',
-      floor: '#E7D3C4',
-      photo: 'images/help-volunteer-gray.webp',
-      line: 'The last door is the one that matters.',
-      tip: 'Sneak around the sleeping dog. Stepping on the dog sends you back.',
-      items: [{ x: 180, y: 150, label: 'Toy' }, { x: 180, y: 400, label: 'Treat' }, { x: 700, y: 400, label: 'Yarn' }],
-      blocks: [{ x: 300, y: 118, w: 150, h: 70, label: 'Bed' }],
-      dog: { x: 470, y: 300, w: 150, h: 90, label: 'Sleeping dog' },
-      hazard: null,
-      portrait: {
-        items: [{ x: 80, y: 130, label: 'Toy' }, { x: 80, y: 410, label: 'Treat' }, { x: 300, y: 400, label: 'Yarn' }],
-        blocks: [{ x: 150, y: 200, w: 130, h: 64, label: 'Bed' }],
-        dog: { x: 140, y: 300, w: 140, h: 84, label: 'Sleeping dog' },
-        hazard: null
-      }
-    }
-  ];
-
-  var canvas, ctx, overlay, hud, roomEl, scoreEl, helpBtn, liveEl;
-  var catImg = new Image();
-  var mode = 'howto';
-  var levelIndex = 0;
-  var score = 0;
-  var best = 0;
-  var cat = { x: 80, y: 270, tx: 80, ty: 270 };
-  var keys = { l: false, r: false, u: false, d: false };
-  var items = [];
-  var blocks = [];
-  var hazard = null;
-  var slip = null;
-  var dog = null;
-  var doorOpen = false;
-  var reduce = false;
-  var last = 0;
-  var pausedHelp = false;
-  var roomIntro = false;
-  var safeT = 0;
-
-  function loadBest() {
-    try { return parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { return 0; }
+const LEVELS = [
+  {
+    name: 'Living room',
+    photo: 'images/fold-kitten-7725961.webp',
+    line: 'A warm nap is waiting after this room.',
+    tip: 'Go around the vacuum, or jump onto the sofa. Touching the vacuum sends you back to the start.',
+    wall: '#F3D7B0',
+    trim: '#C9A27A',
+    fog: '#E8C9A0',
+    floor: 'wood',
+    start: { x: 0, z: 4.2 },
+    door: { x: 0, z: -6.45 },
+    toys: [
+      { x: -5.4, z: 2.4, y: 0.62, kind: 'yarn', label: 'Yarn' },
+      { x: 5.3, z: 2.8, y: 0.62, kind: 'mouse', label: 'Mouse' },
+      { x: 4.6, z: -4.6, y: 0.62, kind: 'fish', label: 'Fish treat' }
+    ],
+    furniture: [
+      { kind: 'sofa', x: -3.6, z: 0.6, w: 3.4, d: 1.25, h: 0.78, color: '#B22222' },
+      { kind: 'table', x: 0.3, z: 0.5, w: 1.8, d: 1.05, h: 0.52, color: '#8A5A32' },
+      { kind: 'box', x: 3.4, z: 1.6, w: 1.15, d: 1.05, h: 0.7, color: '#7A4318' },
+      { kind: 'shelf', x: -6.3, z: -2.4, w: 1.3, d: 0.55, h: 1.35, color: '#6B4226' }
+    ],
+    vacuum: { x: -4.2, z: -1.35, r: 0.55, vx: 2.4, minX: -5.6, maxX: 5.6 },
+    laser: { x: 1.4, z: 3.2 }
+  },
+  {
+    name: 'Kitchen',
+    photo: 'images/help-foster-tuxedo.webp',
+    line: 'The kitchen is quieter with a full bowl.',
+    tip: 'The shiny patch is slippery. Jump onto the counters, or cross slowly.',
+    wall: '#D7E4DC',
+    trim: '#8AA399',
+    fog: '#C9D8D0',
+    floor: 'tile',
+    start: { x: 0, z: 4.2 },
+    door: { x: 0, z: -6.45 },
+    toys: [
+      { x: -4.4, z: 2.5, y: 0.62, kind: 'fish', label: 'Fish treat' },
+      { x: 4.5, z: 2.6, y: 0.62, kind: 'yarn', label: 'Yarn' },
+      { x: -3.4, z: -3.8, y: 0.62, kind: 'mouse', label: 'Mouse' }
+    ],
+    furniture: [
+      { kind: 'counter', x: -6.15, z: -0.4, w: 1.5, d: 7.4, h: 0.92, color: '#C4B49A' },
+      { kind: 'counter', x: 6.15, z: -1.6, w: 1.5, d: 5.2, h: 0.92, color: '#C4B49A' },
+      { kind: 'table', x: 0.2, z: 1.5, w: 2.1, d: 1.2, h: 0.78, color: '#6B8F71' },
+      { kind: 'box', x: 2.8, z: 3.3, w: 0.9, d: 0.9, h: 0.62, color: '#2F6B4F' }
+    ],
+    slip: { x: 1.6, z: -1.5, w: 3.6, d: 2.8 },
+    laser: { x: -1.2, z: 3.4 }
+  },
+  {
+    name: 'Bedroom',
+    photo: 'images/help-volunteer-gray.webp',
+    line: 'The last door is the one that matters.',
+    tip: 'Sneak around the sleeping dog. Getting too close wakes the dog and sends you back.',
+    wall: '#E4D4E0',
+    trim: '#8A6A7A',
+    fog: '#D4C0CC',
+    floor: 'carpet',
+    start: { x: 0, z: 4.2 },
+    door: { x: 0, z: -6.45 },
+    toys: [
+      { x: -5.1, z: 2.6, y: 0.62, kind: 'yarn', label: 'Yarn' },
+      { x: 4.6, z: 2.8, y: 0.62, kind: 'fish', label: 'Fish treat' },
+      { x: 3.6, z: -4.2, y: 0.62, kind: 'mouse', label: 'Mouse' }
+    ],
+    furniture: [
+      { kind: 'bed', x: -3.8, z: -0.4, w: 3.3, d: 2.3, h: 0.62, color: '#5C4A78' },
+      { kind: 'dresser', x: 5.9, z: 0.2, w: 1.5, d: 2.4, h: 1.05, color: '#6B4226' },
+      { kind: 'box', x: 2.4, z: 3.2, w: 1.0, d: 0.9, h: 0.58, color: '#7A4318' }
+    ],
+    dog: { x: 1.5, z: -1.3, w: 2.3, d: 1.5, wake: 1.55 },
+    laser: { x: -0.6, z: 3.3 }
   }
-  function saveBest(n) {
-    try { localStorage.setItem(BEST_KEY, String(n)); } catch (err) { /* private mode */ }
-  }
-  function announce(text) {
-    if (!liveEl) return;
-    liveEl.textContent = '';
-    window.setTimeout(function () { liveEl.textContent = text; }, 30);
-  }
-  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+];
 
-  function level() { return LEVELS[levelIndex]; }
+const canvas = document.getElementById('zoomies-canvas');
+const overlay = document.getElementById('zm-overlay');
+const hud = document.getElementById('zm-hud');
+const roomEl = document.getElementById('zm-room');
+const scoreEl = document.getElementById('zm-score');
+const helpBtn = document.getElementById('zm-help');
+const viewBtn = document.getElementById('zm-view');
+const liveEl = document.getElementById('zm-live');
+const fallback = document.getElementById('zm-fallback');
+const touch = document.getElementById('zm-touch');
+const stick = document.getElementById('zm-stick');
+const knob = document.getElementById('zm-knob');
+const jumpBtn = document.getElementById('zm-jump');
+const frame = document.getElementById('zm-frame');
 
-  function wantsPortrait() {
-    return window.innerWidth < window.innerHeight || window.innerWidth <= 600;
-  }
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-  function applyLayout() {
-    portrait = wantsPortrait();
-    W = portrait ? 390 : 960;
-    H = portrait ? 520 : 540;
-  }
+let renderer = null;
+let scene = null;
+let camera = null;
+let catGroup = null;
+let catParts = null;
+let roomRoot = null;
+let doorMesh = null;
+let doorGlow = null;
+let vacuumMesh = null;
+let dogMesh = null;
+let laserMesh = null;
+let slipMesh = null;
+let blobShadow = null;
+let toyMeshes = [];
+let solids = [];
+let platforms = [];
 
-  function roomSpec() {
-    var lv = level();
-    return portrait && lv.portrait ? lv.portrait : lv;
-  }
+let mode = 'howto';
+let levelIndex = 0;
+let best = 0;
+let doorOpen = false;
+let pausedHelp = false;
+let roomIntro = false;
+let hiddenPause = false;
+let firstPerson = false;
+let last = 0;
+let animT = 0;
+let safeT = 0;
+let boostT = 0;
+let yaw = 0;
+let pitch = 0.18;
+let camShake = 0;
+let jumpQueued = false;
+let onGround = true;
+let moveTarget = null;
+let dragging = false;
+let dragMoved = false;
+let lastPointer = { x: 0, y: 0 };
+let stickVec = { x: 0, y: 0 };
+let stickId = null;
 
-  function resetLevel() {
-    var spec = roomSpec();
-    applyLayout();
-    spec = roomSpec();
-    cat.x = portrait ? 52 : 80;
-    cat.y = H / 2;
-    cat.tx = cat.x;
-    cat.ty = cat.y;
-    items = spec.items.map(function (it) { return { x: it.x, y: it.y, label: it.label, got: false }; });
-    blocks = spec.blocks.slice();
-    hazard = spec.hazard ? { kind: spec.hazard.kind, x: spec.hazard.x, y: spec.hazard.y, r: spec.hazard.r, vx: spec.hazard.vx, label: spec.hazard.label } : null;
-    slip = spec.slip ? { x: spec.slip.x, y: spec.slip.y, w: spec.slip.w, h: spec.slip.h, label: spec.slip.label } : null;
-    dog = spec.dog ? { x: spec.dog.x, y: spec.dog.y, w: spec.dog.w, h: spec.dog.h, label: spec.dog.label } : null;
-    doorOpen = false;
-    safeT = 0;
-    score = items.length ? 0 : score;
-    updateHud();
-  }
+const keys = { f: false, b: false, l: false, r: false, turnL: false, turnR: false };
+const cat = { x: 0, y: 0, z: 4.2, vx: 0, vy: 0, vz: 0, face: 0 };
+const vacuum = { x: 0, z: 0, vx: 0, r: 0.42, minX: 0, maxX: 0 };
+const laser = { x: 0, z: 0, tx: 0, tz: 0, wait: 0 };
+const raycaster = new Raycaster();
+const pointerNdc = new Vector2();
+const floorPlaneY = 0;
+const tmpV = new Vector3();
 
-  function collected() {
-    return items.filter(function (it) { return it.got; }).length;
-  }
+function loadBest() {
+  try { return parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { return 0; }
+}
+function saveBest(n) {
+  try { localStorage.setItem(BEST_KEY, String(n)); } catch (err) { /* private mode */ }
+}
+function announce(text) {
+  if (!liveEl) return;
+  liveEl.textContent = '';
+  window.setTimeout(function () { liveEl.textContent = text; }, 30);
+}
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function level() { return LEVELS[levelIndex]; }
+function collected() { return toyMeshes.filter(function (t) { return t.got; }).length; }
 
-  function updateHud() {
-    if (roomEl) roomEl.textContent = level().name;
-    if (scoreEl) scoreEl.textContent = 'Toys ' + collected() + '/' + items.length;
-  }
-
-  function howToHTML(startLabel) {
-    return '<div class="zm-card">'
-      + '<h2>How to play</h2>'
-      + '<ul class="zm-rules">'
-      + '<li>Collect all 3 toys to unlock the door.</li>'
-      + '<li>Touching the vacuum sends you back to the start of the room.</li>'
-      + '<li>Tap or click where to go, or use the arrow keys.</li>'
-      + '</ul>'
-      + '<button type="button" class="btn btn--pri" data-act="start">' + startLabel + '</button>'
-      + '</div>';
-  }
-
-  function levelCardHTML() {
-    var lv = level();
-    var last = levelIndex === LEVELS.length - 1;
-    return '<div class="zm-card">'
-      + '<img class="zm-photo" src="' + lv.photo + '" alt="A cat from Cat\'s Meow Cat Rescue">'
-      + '<h2>' + (last ? 'Forever Home' : 'Room clear') + '</h2>'
-      + '<p>' + lv.line + '</p>'
-      + '<p class="fine">Cats like this are waiting at Cat\'s Meow.</p>'
-      + '<a class="btn btn--outline" href="' + ADOPT + '">Adopt a Real Cat</a>'
-      + '<button type="button" class="btn btn--pri" data-act="' + (last ? 'again' : 'next') + '">' + (last ? 'Play Again' : 'Next Level') + '</button>'
-      + '</div>';
-  }
-
-  function showOverlay(html) {
-    overlay.hidden = false;
-    overlay.innerHTML = html;
-    var focus = overlay.querySelector('[data-act], a, button');
-    if (focus) focus.focus({ preventScroll: true });
-  }
-
-  function hideOverlay() {
-    overlay.hidden = true;
-    overlay.innerHTML = '';
-  }
-
-  function roomIntroHTML() {
-    var lv = level();
-    return '<div class="zm-card zm-tip">'
-      + '<h2>' + lv.name + '</h2>'
-      + '<p class="zm-goal">' + lv.tip + '</p>'
-      + '<p class="fine">Tap, click, or press a key to start.</p>'
-      + '</div>';
-  }
-
-  function startLevel(announceStart) {
-    mode = 'play';
-    pausedHelp = false;
-    roomIntro = true;
-    resetLevel();
-    hud.hidden = false;
-    showOverlay(roomIntroHTML());
-    if (announceStart) announce(level().name + '. ' + level().tip);
-  }
-
-  function beginRoom(point) {
-    if (!roomIntro) return;
-    roomIntro = false;
-    hideOverlay();
-    canvas.focus({ preventScroll: true });
-    if (point) {
-      cat.tx = clamp(point.x, CAT_R + 8, W - CAT_R - 8);
-      cat.ty = clamp(point.y, CAT_R + 8, H - CAT_R - 8);
-    }
-    announce('Go. Collect all 3 toys, then reach the door.');
-  }
-
-  function pointFromClient(clientX, clientY) {
-    var rect = canvas.getBoundingClientRect();
-    var scale = Math.min(rect.width / W, rect.height / H) || 1;
-    if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
-    return {
-      x: (clientX - rect.left) / scale,
-      y: (clientY - rect.top) / scale
-    };
-  }
-
-  function openHelp() {
-    if (mode !== 'play' || roomIntro) return;
-    pausedHelp = true;
-    showOverlay(howToHTML('Keep playing'));
-    announce('How to play. The game is paused.');
-  }
-
-  function finishLevel() {
-    mode = 'level';
-    hud.hidden = true;
-    if (levelIndex + 1 > best) {
-      best = levelIndex + 1;
-      saveBest(best);
-    }
-    showOverlay(levelCardHTML());
-    announce(level().name + ' clear. Cats like this are waiting at Cat\'s Meow.');
-  }
-
-  function hitBlock(x, y) {
-    var i, b;
-    for (i = 0; i < blocks.length; i++) {
-      b = blocks[i];
-      if (x > b.x - CAT_R && x < b.x + b.w + CAT_R && y > b.y - CAT_R && y < b.y + b.h + CAT_R) return true;
-    }
+function webglAvailable() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl') || c.getContext('experimental-webgl'));
+  } catch (err) {
     return false;
   }
+}
 
-  function bumpHome(reason) {
-    cat.x = 80;
-    cat.y = H / 2;
-    cat.tx = cat.x;
-    cat.ty = cat.y;
-    safeT = 1.1;
-    announce(reason || 'Back to the start of the room.');
-  }
+function lambert(color, extra) {
+  return new MeshLambertMaterial(Object.assign({ color: color }, extra || {}));
+}
 
-  function inRect(x, y, rect, pad) {
-    pad = pad || 0;
-    return x > rect.x - pad && x < rect.x + rect.w + pad && y > rect.y - pad && y < rect.y + rect.h + pad;
-  }
-
-  function tick(dt) {
-    var sp = reduce ? 220 : 180;
-    var dx, dy, dist, nx, ny;
-    if (mode !== 'play' || pausedHelp || roomIntro) return;
-    if (safeT > 0) safeT -= dt;
-    if (slip && inRect(cat.x, cat.y, slip, 0)) sp *= 1.35;
-    if (keys.l) cat.tx = cat.x - 40;
-    if (keys.r) cat.tx = cat.x + 40;
-    if (keys.u) cat.ty = cat.y - 40;
-    if (keys.d) cat.ty = cat.y + 40;
-    dx = cat.tx - cat.x;
-    dy = cat.ty - cat.y;
-    dist = Math.sqrt(dx * dx + dy * dy) || 1;
-    if (dist > 2) {
-      nx = cat.x + (dx / dist) * sp * dt;
-      ny = cat.y + (dy / dist) * sp * dt;
-      if (slip && inRect(cat.x, cat.y, slip, 0)) {
-        nx += (dx / dist) * 40 * dt;
-        ny += 18 * dt;
-      }
-      if (!hitBlock(nx, cat.y)) cat.x = nx;
-      else if (!hitBlock(cat.x, cat.y + (dy < 0 ? -sp * dt : sp * dt))) cat.y += dy < 0 ? -sp * dt : sp * dt;
-      if (!hitBlock(cat.x, ny)) cat.y = ny;
+function makeFloorTexture(kind) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext('2d');
+  if (kind === 'wood') {
+    g.fillStyle = '#C99562';
+    g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 32) {
+      g.fillStyle = y % 64 === 0 ? '#C1844E' : '#D2A06C';
+      g.fillRect(0, y, 256, 30);
+      g.strokeStyle = 'rgba(90, 52, 24, 0.35)';
+      g.beginPath();
+      g.moveTo(0, y + 30);
+      g.lineTo(256, y + 30);
+      g.stroke();
+      g.fillStyle = 'rgba(90, 52, 24, 0.18)';
+      g.fillRect(((y / 32) % 2) * 80, y, 3, 30);
     }
-    cat.x = clamp(cat.x, CAT_R + 8, W - CAT_R - 8);
-    cat.y = clamp(cat.y, CAT_R + 8, H - CAT_R - 8);
-
-    if (hazard) {
-      hazard.x += hazard.vx * dt;
-      if (hazard.x < (portrait ? 70 : 210) || hazard.x > W - (portrait ? 78 : 170)) hazard.vx *= -1;
-      dx = cat.x - hazard.x;
-      dy = cat.y - hazard.y;
-      if (safeT <= 0 && dx * dx + dy * dy < (CAT_R + hazard.r) * (CAT_R + hazard.r)) {
-        bumpHome('The vacuum sent you back to the start of the room.');
+  } else if (kind === 'tile') {
+    g.fillStyle = '#E7EEF0';
+    g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = '#9AADB4';
+    g.lineWidth = 3;
+    for (let i = 0; i <= 256; i += 64) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+    }
+    g.fillStyle = 'rgba(255,255,255,0.35)';
+    g.fillRect(6, 6, 24, 10);
+  } else {
+    g.fillStyle = '#C9A8B4';
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = 'rgba(90, 52, 64, 0.12)';
+    for (let y = 8; y < 256; y += 16) {
+      for (let x = 8; x < 256; x += 16) {
+        g.beginPath();
+        g.arc(x, y, 3, 0, Math.PI * 2);
+        g.fill();
       }
     }
-    if (dog && safeT <= 0 && inRect(cat.x, cat.y, dog, CAT_R * 0.35)) {
+    g.strokeStyle = 'rgba(90, 52, 64, 0.28)';
+    g.lineWidth = 8;
+    g.strokeRect(10, 10, 236, 236);
+  }
+  const tex = new CanvasTexture(c);
+  tex.wrapS = RepeatWrapping;
+  tex.wrapT = RepeatWrapping;
+  tex.repeat.set(kind === 'tile' ? 6 : 4, kind === 'tile' ? 5 : 3);
+  tex.colorSpace = SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function addBox(parent, w, h, d, color, x, y, z) {
+  const mesh = new Mesh(new BoxGeometry(w, h, d), lambert(color));
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+function makeCat() {
+  const group = new Group();
+  const orange = '#E08A2C';
+  const stripe = '#C45C26';
+  const cream = '#F6E7D4';
+  const body = new Mesh(new SphereGeometry(0.32, 12, 10), lambert(orange));
+  body.scale.set(1.15, 0.82, 1.45);
+  body.position.y = 0.38;
+  const belly = new Mesh(new SphereGeometry(0.22, 10, 8), lambert(cream));
+  belly.scale.set(1.05, 0.7, 1.2);
+  belly.position.set(0, 0.28, 0.04);
+  const head = new Mesh(new SphereGeometry(0.24, 12, 10), lambert(orange));
+  head.position.set(0, 0.62, 0.34);
+  const earL = new Mesh(new ConeGeometry(0.09, 0.2, 6), lambert(stripe));
+  earL.position.set(-0.12, 0.84, 0.32);
+  const earR = earL.clone();
+  earR.position.x = 0.12;
+  const nose = new Mesh(new SphereGeometry(0.045, 8, 6), lambert('#E7B7B0'));
+  nose.position.set(0, 0.58, 0.56);
+  const eyeL = new Mesh(new SphereGeometry(0.035, 8, 6), lambert('#2D1810'));
+  eyeL.position.set(-0.08, 0.66, 0.54);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.08;
+  const tail = new Mesh(new CylinderGeometry(0.045, 0.07, 0.55, 8), lambert(stripe));
+  tail.position.set(0, 0.5, -0.48);
+  tail.rotation.x = 0.9;
+  const legs = [];
+  [[-0.14, 0.18], [0.14, 0.18], [-0.14, -0.18], [0.14, -0.18]].forEach(function (p) {
+    const leg = new Mesh(new CylinderGeometry(0.055, 0.06, 0.28, 7), lambert(orange));
+    leg.position.set(p[0], 0.14, p[1]);
+    group.add(leg);
+    legs.push(leg);
+  });
+  const stripeA = new Mesh(new TorusGeometry(0.2, 0.025, 6, 12), lambert(stripe));
+  stripeA.rotation.x = Math.PI / 2;
+  stripeA.position.set(0, 0.42, 0.02);
+  group.add(body, belly, head, earL, earR, nose, eyeL, eyeR, tail, stripeA);
+  catParts = { body: body, head: head, tail: tail, legs: legs };
+  group.scale.setScalar(1.18);
+  return group;
+}
+
+function makeToy(kind) {
+  const g = new Group();
+  if (kind === 'yarn') {
+    const ball = new Mesh(new SphereGeometry(0.28, 12, 10), lambert('#C45C26', { emissive: '#5A2208' }));
+    const wrap = new Mesh(new TorusGeometry(0.22, 0.03, 6, 14), lambert('#F3D48A'));
+    wrap.rotation.x = 0.7;
+    g.add(ball, wrap);
+  } else if (kind === 'mouse') {
+    const body = new Mesh(new SphereGeometry(0.22, 10, 8), lambert('#8A8178', { emissive: '#2A2622' }));
+    body.scale.set(1.35, 0.78, 0.95);
+    const earL = new Mesh(new SphereGeometry(0.08, 8, 6), lambert('#E7B7B0'));
+    earL.position.set(-0.1, 0.14, 0.1);
+    const earR = earL.clone();
+    earR.position.x = 0.08;
+    g.add(body, earL, earR);
+  } else {
+    const body = new Mesh(new SphereGeometry(0.22, 10, 8), lambert('#C47A2C', { emissive: '#4A2808' }));
+    body.scale.set(1.45, 0.72, 0.82);
+    const tail = new Mesh(new ConeGeometry(0.13, 0.24, 6), lambert('#C47A2C'));
+    tail.rotation.z = Math.PI / 2;
+    tail.position.x = 0.3;
+    g.add(body, tail);
+  }
+  const glow = new Mesh(new SphereGeometry(0.4, 10, 8), new MeshBasicMaterial({
+    color: '#F3D48A', transparent: true, opacity: 0.22
+  }));
+  g.add(glow);
+  return g;
+}
+
+function makeVacuum() {
+  const g = new Group();
+  const body = new Mesh(new CylinderGeometry(0.52, 0.55, 0.22, 16), lambert('#2D1810'));
+  body.position.y = 0.12;
+  const top = new Mesh(new CylinderGeometry(0.22, 0.28, 0.12, 12), lambert('#B22222'));
+  top.position.y = 0.28;
+  g.add(body, top);
+  return g;
+}
+
+function makeDog() {
+  const g = new Group();
+  const body = new Mesh(new SphereGeometry(0.42, 10, 8), lambert('#8B5A3C'));
+  body.scale.set(1.5, 0.7, 0.9);
+  body.position.y = 0.32;
+  const head = new Mesh(new SphereGeometry(0.24, 10, 8), lambert('#8B5A3C'));
+  head.position.set(0.55, 0.38, 0.1);
+  const ear = new Mesh(new SphereGeometry(0.1, 8, 6), lambert('#6B4226'));
+  ear.position.set(0.62, 0.52, 0.22);
+  g.add(body, head, ear);
+  return g;
+}
+
+function furnitureSolid(f) {
+  return {
+    minX: f.x - f.w / 2,
+    maxX: f.x + f.w / 2,
+    minZ: f.z - f.d / 2,
+    maxZ: f.z + f.d / 2,
+    top: f.h,
+    label: f.kind
+  };
+}
+
+function buildRoom() {
+  if (roomRoot) scene.remove(roomRoot);
+  roomRoot = new Group();
+  scene.add(roomRoot);
+  solids = [];
+  platforms = [];
+  toyMeshes = [];
+  vacuumMesh = null;
+  dogMesh = null;
+  slipMesh = null;
+  doorMesh = null;
+  doorGlow = null;
+
+  const lv = level();
+  scene.background = new Color(lv.fog);
+  scene.fog = new Fog(lv.fog, 14, 28);
+
+  const floor = new Mesh(
+    new PlaneGeometry(ROOM_W, ROOM_D),
+    lambert('#ffffff', { map: makeFloorTexture(lv.floor) })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  roomRoot.add(floor);
+
+  addBox(roomRoot, ROOM_W + 0.3, WALL_H, 0.22, lv.wall, 0, WALL_H / 2, -ROOM_D / 2);
+  addBox(roomRoot, 0.22, WALL_H, ROOM_D, lv.wall, -ROOM_W / 2, WALL_H / 2, 0);
+  addBox(roomRoot, 0.22, WALL_H, ROOM_D, lv.wall, ROOM_W / 2, WALL_H / 2, 0);
+  addBox(roomRoot, ROOM_W, 0.12, 0.24, lv.trim, 0, 0.06, -ROOM_D / 2 + 0.12);
+  addBox(roomRoot, 1.8, WALL_H, 0.22, lv.wall, -ROOM_W / 2 + 0.9, WALL_H / 2, ROOM_D / 2);
+  addBox(roomRoot, 1.8, WALL_H, 0.22, lv.wall, ROOM_W / 2 - 0.9, WALL_H / 2, ROOM_D / 2);
+
+  lv.furniture.forEach(function (f) {
+    addBox(roomRoot, f.w, f.h, f.d, f.color, f.x, f.h / 2, f.z);
+    if (f.kind === 'sofa') {
+      addBox(roomRoot, f.w, 0.55, 0.22, '#8B1A1A', f.x, f.h + 0.22, f.z - f.d / 2 + 0.12);
+    }
+    if (f.kind === 'bed') {
+      addBox(roomRoot, f.w * 0.92, 0.12, f.d * 0.88, '#F6E7D4', f.x, f.h + 0.06, f.z);
+      addBox(roomRoot, 0.7, 0.16, 0.4, '#FFF9F2', f.x - 0.9, f.h + 0.18, f.z);
+    }
+    const solid = furnitureSolid(f);
+    solids.push(solid);
+    platforms.push(solid);
+  });
+
+  lv.toys.forEach(function (t) {
+    const mesh = makeToy(t.kind);
+    mesh.position.set(t.x, t.y, t.z);
+    roomRoot.add(mesh);
+    toyMeshes.push({ mesh: mesh, x: t.x, y: t.y, z: t.z, kind: t.kind, label: t.label, got: false });
+  });
+
+  addBox(roomRoot, 1.7, 2.45, 0.16, '#5A3018', lv.door.x, 1.22, lv.door.z - 0.02);
+  doorMesh = addBox(roomRoot, 1.35, 2.2, 0.12, '#6E3B24', lv.door.x, 1.1, lv.door.z + 0.04);
+  addBox(roomRoot, 0.1, 0.1, 0.08, '#D4A017', lv.door.x + 0.48, 1.05, lv.door.z + 0.12);
+  doorGlow = new Mesh(new PlaneGeometry(1.7, 2.5), new MeshBasicMaterial({
+    color: '#F3D48A', transparent: true, opacity: 0
+  }));
+  doorGlow.position.set(lv.door.x, 1.15, lv.door.z + 0.14);
+  roomRoot.add(doorGlow);
+
+  if (lv.vacuum) {
+    vacuum.x = lv.vacuum.x;
+    vacuum.z = lv.vacuum.z;
+    vacuum.vx = lv.vacuum.vx;
+    vacuum.r = lv.vacuum.r;
+    vacuum.minX = lv.vacuum.minX;
+    vacuum.maxX = lv.vacuum.maxX;
+    vacuumMesh = makeVacuum();
+    vacuumMesh.position.set(vacuum.x, 0, vacuum.z);
+    roomRoot.add(vacuumMesh);
+  }
+
+  if (lv.slip) {
+    slipMesh = new Mesh(new PlaneGeometry(lv.slip.w, lv.slip.d), new MeshBasicMaterial({
+      color: '#78B0C4', transparent: true, opacity: 0.55
+    }));
+    slipMesh.rotation.x = -Math.PI / 2;
+    slipMesh.position.set(lv.slip.x, 0.02, lv.slip.z);
+    roomRoot.add(slipMesh);
+  }
+
+  if (lv.dog) {
+    dogMesh = makeDog();
+    dogMesh.position.set(lv.dog.x, 0, lv.dog.z);
+    roomRoot.add(dogMesh);
+  }
+
+  laser.x = lv.laser.x;
+  laser.z = lv.laser.z;
+  laser.tx = lv.laser.x;
+  laser.tz = lv.laser.z;
+  laser.wait = 0;
+  laserMesh = new Mesh(new SphereGeometry(0.09, 10, 8), new MeshBasicMaterial({ color: '#FF2A2A' }));
+  laserMesh.position.set(laser.x, 0.08, laser.z);
+  roomRoot.add(laserMesh);
+
+  blobShadow = new Mesh(new CircleGeometry(0.32, 16), new MeshBasicMaterial({
+    color: '#2D1810', transparent: true, opacity: 0.28
+  }));
+  blobShadow.rotation.x = -Math.PI / 2;
+  blobShadow.position.y = 0.015;
+  roomRoot.add(blobShadow);
+}
+
+function resetCat() {
+  const s = level().start;
+  cat.x = s.x;
+  cat.y = 0;
+  cat.z = s.z;
+  cat.vx = 0;
+  cat.vy = 0;
+  cat.vz = 0;
+  cat.face = Math.PI;
+  yaw = 0;
+  pitch = 0.18;
+  onGround = true;
+  moveTarget = null;
+  jumpQueued = false;
+  boostT = 0;
+  safeT = 0.8;
+}
+
+function updateHud() {
+  if (roomEl) roomEl.textContent = level().name;
+  if (scoreEl) scoreEl.textContent = 'Toys ' + collected() + '/' + toyMeshes.length;
+}
+
+function howToHTML(startLabel) {
+  return '<div class="zm-card">'
+    + '<h2>How to play</h2>'
+    + '<p class="zm-goal">Goal: collect all 3 toys, then go through the door to a forever home.</p>'
+    + '<ul class="zm-rules">'
+    + '<li>1. Collect the yarn, mouse, and fish treat. The door glows when it unlocks.</li>'
+    + '<li>2. Avoid the vacuum, slippery floor, and sleeping dog. Jump onto furniture for a shortcut.</li>'
+    + '<li>3. WASD or arrows to move, drag or left and right to look, Space to jump. Chase the laser for a zoomies boost.</li>'
+    + '</ul>'
+    + '<button type="button" class="btn btn--pri" data-act="start">' + startLabel + '</button>'
+    + '</div>';
+}
+
+function levelCardHTML() {
+  const lv = level();
+  const lastLevel = levelIndex === LEVELS.length - 1;
+  return '<div class="zm-card">'
+    + '<img class="zm-photo" src="' + lv.photo + '" alt="A cat from Cat\'s Meow Cat Rescue">'
+    + '<h2>' + (lastLevel ? 'Forever Home' : 'Room clear') + '</h2>'
+    + '<p>' + lv.line + '</p>'
+    + '<p class="fine">Cats like this are waiting at Cat\'s Meow.</p>'
+    + '<a class="btn btn--outline" href="' + ADOPT + '">Adopt a Real Cat</a>'
+    + '<button type="button" class="btn btn--pri" data-act="' + (lastLevel ? 'again' : 'next') + '">' + (lastLevel ? 'Play Again' : 'Next Level') + '</button>'
+    + '</div>';
+}
+
+function roomIntroHTML() {
+  const lv = level();
+  return '<div class="zm-card zm-tip">'
+    + '<h2>' + lv.name + '</h2>'
+    + '<p class="zm-goal">' + lv.tip + '</p>'
+    + '<p class="fine">Tap, click, or press a key to start.</p>'
+    + '</div>';
+}
+
+function showOverlay(html) {
+  overlay.hidden = false;
+  overlay.innerHTML = html;
+  const focus = overlay.querySelector('[data-act], a, button');
+  if (focus) focus.focus({ preventScroll: true });
+}
+
+function hideOverlay() {
+  overlay.hidden = true;
+  overlay.innerHTML = '';
+}
+
+function startLevel(announceStart) {
+  mode = 'play';
+  pausedHelp = false;
+  roomIntro = true;
+  buildRoom();
+  resetCat();
+  doorOpen = false;
+  updateHud();
+  hud.hidden = false;
+  if (camera) camera.position.set(cat.x, cat.y + 2.8, cat.z + 5.1);
+  showOverlay(roomIntroHTML());
+  if (announceStart) announce(level().name + '. ' + level().tip);
+}
+
+function beginRoom() {
+  if (!roomIntro) return;
+  roomIntro = false;
+  hideOverlay();
+  canvas.focus({ preventScroll: true });
+  announce('Go. Collect all 3 toys, then reach the door.');
+}
+
+function openHelp() {
+  if (mode !== 'play' || roomIntro) return;
+  pausedHelp = true;
+  showOverlay(howToHTML('Keep playing'));
+  announce('How to play. The game is paused.');
+}
+
+function finishLevel() {
+  mode = 'level';
+  hud.hidden = true;
+  if (levelIndex + 1 > best) {
+    best = levelIndex + 1;
+    saveBest(best);
+  }
+  showOverlay(levelCardHTML());
+  announce(level().name + ' clear. Cats like this are waiting at Cat\'s Meow.');
+}
+
+function bumpHome(reason) {
+  resetCat();
+  camShake = reduce ? 0 : 0.18;
+  announce(reason || 'Back to the start of the room.');
+}
+
+function inSlip(x, z) {
+  const slip = level().slip;
+  if (!slip) return false;
+  return Math.abs(x - slip.x) < slip.w / 2 && Math.abs(z - slip.z) < slip.d / 2;
+}
+
+function supportHeight(x, z, y) {
+  let top = 0;
+  for (let i = 0; i < platforms.length; i++) {
+    const p = platforms[i];
+    if (x > p.minX - CAT_R * 0.35 && x < p.maxX + CAT_R * 0.35 && z > p.minZ - CAT_R * 0.35 && z < p.maxZ + CAT_R * 0.35) {
+      if (y + 0.08 >= p.top && p.top > top) top = p.top;
+    }
+  }
+  return top;
+}
+
+function resolveSolids() {
+  for (let i = 0; i < solids.length; i++) {
+    const s = solids[i];
+    const feet = cat.y;
+    if (feet >= s.top - 0.06) continue;
+    if (cat.x + CAT_R < s.minX || cat.x - CAT_R > s.maxX || cat.z + CAT_R < s.minZ || cat.z - CAT_R > s.maxZ) continue;
+    const dxL = (cat.x + CAT_R) - s.minX;
+    const dxR = s.maxX - (cat.x - CAT_R);
+    const dzL = (cat.z + CAT_R) - s.minZ;
+    const dzR = s.maxZ - (cat.z - CAT_R);
+    const m = Math.min(dxL, dxR, dzL, dzR);
+    if (m === dxL) cat.x = s.minX - CAT_R;
+    else if (m === dxR) cat.x = s.maxX + CAT_R;
+    else if (m === dzL) cat.z = s.minZ - CAT_R;
+    else cat.z = s.maxZ + CAT_R;
+  }
+  cat.x = clamp(cat.x, -ROOM_W / 2 + CAT_R + 0.2, ROOM_W / 2 - CAT_R - 0.2);
+  cat.z = clamp(cat.z, -ROOM_D / 2 + CAT_R + 0.35, ROOM_D / 2 - CAT_R - 0.15);
+}
+
+function wishDir() {
+  let ix = 0;
+  let iz = 0;
+  if (keys.f) iz -= 1;
+  if (keys.b) iz += 1;
+  if (keys.l) ix -= 1;
+  if (keys.r) ix += 1;
+  ix += stickVec.x;
+  iz += stickVec.y;
+  if (moveTarget && Math.abs(ix) < 0.08 && Math.abs(iz) < 0.08) {
+    const dx = moveTarget.x - cat.x;
+    const dz = moveTarget.z - cat.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.18) moveTarget = null;
+    else {
+      const cy = Math.cos(yaw);
+      const sy = Math.sin(yaw);
+      const fx = dx / dist;
+      const fz = dz / dist;
+      ix = fx * cy + fz * sy;
+      iz = -fx * sy + fz * cy;
+    }
+  }
+  const len = Math.hypot(ix, iz);
+  if (len > 1) { ix /= len; iz /= len; }
+  const cy = Math.cos(yaw);
+  const sy = Math.sin(yaw);
+  return {
+    x: ix * cy + iz * sy,
+    z: -ix * sy + iz * cy,
+    moving: len > 0.08
+  };
+}
+
+function tick(dt) {
+  if (mode !== 'play' || pausedHelp || roomIntro || hiddenPause) return;
+  animT += dt;
+  if (safeT > 0) safeT -= dt;
+  if (boostT > 0) boostT -= dt;
+  if (camShake > 0) camShake = Math.max(0, camShake - dt);
+
+  if (keys.turnL) yaw += 1.8 * dt;
+  if (keys.turnR) yaw -= 1.8 * dt;
+
+  const wish = wishDir();
+  let speed = 4.3;
+  if (boostT > 0) speed *= 1.55;
+  if (inSlip(cat.x, cat.z) && cat.y < 0.12) speed *= 0.72;
+  const accel = inSlip(cat.x, cat.z) && cat.y < 0.12 ? 4.5 : 14;
+  cat.vx += (wish.x * speed - cat.vx) * Math.min(1, accel * dt);
+  cat.vz += (wish.z * speed - cat.vz) * Math.min(1, accel * dt);
+  if (wish.moving) cat.face = Math.atan2(wish.x, wish.z);
+
+  if (jumpQueued && onGround) {
+    cat.vy = JUMP_V;
+    onGround = false;
+  }
+  jumpQueued = false;
+
+  cat.vy -= GRAVITY * dt;
+  cat.x += cat.vx * dt;
+  cat.z += cat.vz * dt;
+  cat.y += cat.vy * dt;
+  resolveSolids();
+
+  const ground = supportHeight(cat.x, cat.z, cat.y);
+  if (cat.y <= ground) {
+    cat.y = ground;
+    cat.vy = 0;
+    onGround = true;
+  } else {
+    onGround = false;
+  }
+
+  if (level().vacuum && vacuumMesh) {
+    vacuum.x += vacuum.vx * dt;
+    if (vacuum.x < vacuum.minX || vacuum.x > vacuum.maxX) vacuum.vx *= -1;
+    vacuum.x = clamp(vacuum.x, vacuum.minX, vacuum.maxX);
+    vacuumMesh.position.x = vacuum.x;
+    const dx = cat.x - vacuum.x;
+    const dz = cat.z - vacuum.z;
+    if (safeT <= 0 && cat.y < 0.42 && dx * dx + dz * dz < (CAT_R + vacuum.r) * (CAT_R + vacuum.r)) {
+      bumpHome('The vacuum sent you back to the start of the room.');
+    }
+  }
+
+  if (level().dog && dogMesh) {
+    const dx = cat.x - level().dog.x;
+    const dz = cat.z - level().dog.z;
+    if (safeT <= 0 && cat.y < 0.5 && dx * dx + dz * dz < level().dog.wake * level().dog.wake) {
       bumpHome('The dog woke up. Back to the start of the room.');
     }
+  }
 
-    items.forEach(function (it) {
-      var ix, iy;
-      if (it.got) return;
-      ix = cat.x - it.x;
-      iy = cat.y - it.y;
-      if (ix * ix + iy * iy < (CAT_R + 16) * (CAT_R + 16)) {
-        it.got = true;
-        updateHud();
-        announce('Collected ' + it.label + '. Toys ' + collected() + ' of ' + items.length + '.');
-      }
+  laser.wait -= dt;
+  if (laser.wait <= 0) {
+    laser.tx = clamp(cat.x + (Math.sin(animT * 0.7) * 3.2), -6.5, 6.5);
+    laser.tz = clamp(cat.z + (Math.cos(animT * 0.55) * 2.6), -5.6, 5.2);
+    laser.wait = 1.4;
+  }
+  laser.x += (laser.tx - laser.x) * Math.min(1, 2.2 * dt);
+  laser.z += (laser.tz - laser.z) * Math.min(1, 2.2 * dt);
+  if (laserMesh) laserMesh.position.set(laser.x, 0.08 + (reduce ? 0 : Math.sin(animT * 8) * 0.02), laser.z);
+  if (Math.hypot(cat.x - laser.x, cat.z - laser.z) < 0.55 && cat.y < 0.4) {
+    if (boostT <= 0) announce('Zoomies! The laser gave you a speed boost.');
+    boostT = 2.4;
+  }
+
+  toyMeshes.forEach(function (toy) {
+    if (toy.got) return;
+    const bob = reduce ? 0 : Math.sin(animT * 3 + toy.x) * 0.08;
+    toy.mesh.position.y = toy.y + bob;
+    toy.mesh.rotation.y += dt * 1.6;
+    const dx = cat.x - toy.x;
+    const dy = (cat.y + 0.35) - toy.mesh.position.y;
+    const dz = cat.z - toy.z;
+    if (dx * dx + dy * dy + dz * dz < 0.55 * 0.55) {
+      toy.got = true;
+      toy.mesh.visible = false;
+      updateHud();
+      announce('Collected ' + toy.label + '. Toys ' + collected() + ' of ' + toyMeshes.length + '.');
+    }
+  });
+
+  doorOpen = collected() === toyMeshes.length;
+  if (doorMesh) doorMesh.material.color.set(doorOpen ? '#B22222' : '#6E3B24');
+  if (doorGlow) doorGlow.material.opacity = doorOpen ? (reduce ? 0.35 : 0.28 + Math.sin(animT * 4) * 0.12) : 0;
+  if (doorOpen && Math.abs(cat.x - level().door.x) < 0.85 && cat.z < level().door.z + 0.7) finishLevel();
+}
+
+function updateCatMesh() {
+  if (!catGroup) return;
+  catGroup.position.set(cat.x, cat.y, cat.z);
+  catGroup.rotation.y = cat.face;
+  catGroup.visible = !firstPerson;
+  const moving = Math.hypot(cat.vx, cat.vz) > 0.4;
+  const bob = reduce ? 0 : (moving ? Math.sin(animT * 14) * 0.035 : Math.sin(animT * 2.2) * 0.012);
+  if (catParts) {
+    catParts.body.position.y = 0.38 + bob;
+    catParts.head.position.y = 0.62 + bob;
+    catParts.tail.rotation.z = Math.sin(animT * (moving ? 10 : 3)) * (reduce ? 0.08 : 0.28);
+    catParts.legs.forEach(function (leg, i) {
+      leg.rotation.x = moving && !reduce ? Math.sin(animT * 14 + i) * 0.45 : 0;
     });
-    doorOpen = collected() === items.length;
-    if (doorOpen && cat.x > W - (portrait ? 62 : 78) && cat.y > H / 2 - 54 && cat.y < H / 2 + 54) finishLevel();
   }
-
-  function fitCanvas() {
-    var rect = canvas.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var cssW = Math.max(1, rect.width);
-    var cssH = Math.max(1, rect.height);
-    var scale = Math.min(cssW / W, cssH / H);
-    var pixelW = Math.max(1, Math.round(cssW * dpr));
-    var pixelH = Math.max(1, Math.round(cssH * dpr));
-    if (canvas.width !== pixelW || canvas.height !== pixelH) {
-      canvas.width = pixelW;
-      canvas.height = pixelH;
-    }
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  if (blobShadow) {
+    blobShadow.position.set(cat.x, 0.02, cat.z);
+    blobShadow.scale.setScalar(clamp(1.05 - cat.y * 0.35, 0.55, 1.05));
+    blobShadow.visible = !firstPerson;
   }
+}
 
-  function drawYarn(x, y) {
-    ctx.fillStyle = '#C45C26';
-    ctx.beginPath();
-    ctx.arc(x, y, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#F3D48A';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(x - 2, y, 10, 0.4, 2.6);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x + 3, y + 1, 7, 3.4, 5.8);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x + 12, y + 8);
-    ctx.quadraticCurveTo(x + 22, y + 16, x + 14, y + 22);
-    ctx.stroke();
+function updateCamera() {
+  if (!camera) return;
+  const shake = (!reduce && camShake > 0) ? (Math.sin(animT * 40) * camShake * 0.12) : 0;
+  if (firstPerson) {
+    camera.position.set(cat.x + shake, cat.y + 0.62, cat.z);
+    tmpV.set(
+      cat.x + Math.sin(yaw) * Math.cos(pitch),
+      cat.y + 0.62 + Math.sin(pitch),
+      cat.z - Math.cos(yaw) * Math.cos(pitch)
+    );
+    camera.lookAt(tmpV);
+  } else {
+    const dist = 5.1;
+    const height = 2.55 + pitch * 1.2;
+    let cx = cat.x - Math.sin(yaw) * dist;
+    let cz = cat.z + Math.cos(yaw) * dist;
+    cx = clamp(cx, -ROOM_W / 2 - 1.2, ROOM_W / 2 + 1.2);
+    cz = clamp(cz, -ROOM_D / 2 + 0.6, ROOM_D / 2 + 3.4);
+    camera.position.x += (cx - camera.position.x) * 0.22;
+    camera.position.y += ((cat.y + height + shake) - camera.position.y) * 0.22;
+    camera.position.z += (cz - camera.position.z) * 0.22;
+    camera.lookAt(cat.x, cat.y + 0.45, cat.z - 1.1);
   }
+}
 
-  function drawMouse(x, y) {
-    ctx.fillStyle = '#8A8178';
-    ctx.beginPath();
-    ctx.ellipse(x - 2, y + 2, 14, 9, -0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x - 12, y - 6, 5, 0, Math.PI * 2);
-    ctx.arc(x - 4, y - 8, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#E7B7B0';
-    ctx.beginPath();
-    ctx.arc(x - 12, y - 6, 2.4, 0, Math.PI * 2);
-    ctx.arc(x - 4, y - 8, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#2D1810';
-    ctx.beginPath();
-    ctx.arc(x - 14, y, 1.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#8A8178';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(x + 10, y + 4);
-    ctx.quadraticCurveTo(x + 22, y + 2, x + 20, y - 8);
-    ctx.stroke();
-  }
+function resize() {
+  if (!renderer || !camera) return;
+  const rect = frame.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(rect.width));
+  const h = Math.max(1, Math.round(rect.height));
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w < h ? 68 : 58;
+  camera.updateProjectionMatrix();
+}
 
-  function drawTreat(x, y) {
-    ctx.fillStyle = '#C47A2C';
-    ctx.beginPath();
-    ctx.ellipse(x - 2, y, 12, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(x + 8, y);
-    ctx.lineTo(x + 18, y - 7);
-    ctx.lineTo(x + 18, y + 7);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#FFF9F2';
-    ctx.beginPath();
-    ctx.arc(x - 8, y - 1, 1.6, 0, Math.PI * 2);
-    ctx.fill();
-  }
+function draw() {
+  if (!renderer) return;
+  updateCatMesh();
+  updateCamera();
+  renderer.render(scene, camera);
+}
 
-  function drawFeather(x, y) {
-    ctx.strokeStyle = '#6B4A32';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - 2, y + 16);
-    ctx.quadraticCurveTo(x + 2, y, x + 4, y - 16);
-    ctx.stroke();
-    ctx.fillStyle = '#D4A017';
-    ctx.beginPath();
-    ctx.moveTo(x + 3, y - 14);
-    ctx.quadraticCurveTo(x + 16, y - 6, x + 4, y + 2);
-    ctx.quadraticCurveTo(x - 10, y - 4, x + 3, y - 14);
-    ctx.fill();
-    ctx.fillStyle = '#B22222';
-    ctx.beginPath();
-    ctx.moveTo(x + 2, y - 2);
-    ctx.quadraticCurveTo(x + 14, y + 4, x + 2, y + 12);
-    ctx.quadraticCurveTo(x - 8, y + 6, x + 2, y - 2);
-    ctx.fill();
-  }
-
-  function drawBall(x, y) {
-    ctx.fillStyle = '#B22222';
-    ctx.beginPath();
-    ctx.arc(x, y, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#FFF9F2';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, 8, 0.6, 2.4);
-    ctx.stroke();
-    ctx.fillStyle = '#D4A017';
-    ctx.beginPath();
-    ctx.arc(x + 8, y + 8, 4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function drawToy(it) {
-    if (it.label === 'Yarn') drawYarn(it.x, it.y);
-    else if (it.label === 'Mouse') drawMouse(it.x, it.y);
-    else if (it.label === 'Treat') drawTreat(it.x, it.y);
-    else if (it.label === 'Feather') drawFeather(it.x, it.y);
-    else drawBall(it.x, it.y);
-  }
-
-  function cssScale() {
-    var rect = canvas.getBoundingClientRect();
-    return Math.min(rect.width / W, rect.height / H) || 1;
-  }
-
-  function labelFont(px) {
-    return '700 ' + Math.max(px, Math.ceil(12 / cssScale())) + 'px Montserrat, sans-serif';
-  }
-
-  function drawFloor(lv) {
-    var x, y;
-    ctx.fillStyle = lv.floor;
-    ctx.fillRect(0, 0, W, H);
-    if (lv.name === 'Living room') {
-      ctx.strokeStyle = 'rgba(122, 74, 42, 0.38)';
-      ctx.lineWidth = 2;
-      for (y = 34; y < H - 18; y += 22) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(((y / 22) % 2) * 48, y - 22);
-        ctx.lineTo(((y / 22) % 2) * 48, y);
-        ctx.stroke();
-      }
-    } else if (lv.name === 'Kitchen') {
-      ctx.strokeStyle = 'rgba(90, 110, 120, 0.28)';
-      ctx.lineWidth = 1.5;
-      for (x = 0; x <= W; x += 36) {
-        ctx.beginPath();
-        ctx.moveTo(x, 18);
-        ctx.lineTo(x, H - 18);
-        ctx.stroke();
-      }
-      for (y = 18; y <= H - 18; y += 36) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
-      }
-    } else {
-      ctx.fillStyle = 'rgba(122, 78, 92, 0.16)';
-      ctx.fillRect(24, 36, W - 48, H - 72);
-      ctx.strokeStyle = 'rgba(90, 52, 64, 0.35)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(36, 48, W - 72, H - 96);
-    }
-    ctx.fillStyle = '#C9A27A';
-    ctx.fillRect(0, 0, W, 18);
-    ctx.fillRect(0, H - 18, W, 18);
-  }
-
-  function furnitureColor(label) {
-    if (label === 'Box') return '#7A4318';
-    if (label === 'Chair') return '#2F6B4F';
-    if (label === 'Bed') return '#5C4A78';
-    return '#6B4226';
-  }
-
-  function draw() {
-    var lv = level();
-    var i, it, b, catSize;
-    fitCanvas();
-    ctx.clearRect(0, 0, W, H);
-    drawFloor(lv);
-    if (slip) {
-      ctx.fillStyle = 'rgba(120, 176, 196, 0.55)';
-      ctx.fillRect(slip.x, slip.y, slip.w, slip.h);
-      ctx.fillStyle = '#2D1810';
-      ctx.font = labelFont(14);
-      ctx.textAlign = 'center';
-      ctx.fillText(slip.label, slip.x + slip.w / 2, slip.y + slip.h / 2);
-    }
-    if (dog) {
-      ctx.fillStyle = '#8B5A3C';
-      ctx.beginPath();
-      ctx.ellipse(dog.x + dog.w / 2, dog.y + dog.h / 2 + 6, dog.w / 2, dog.h / 2.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFF9F2';
-      ctx.font = labelFont(13);
-      ctx.textAlign = 'center';
-      ctx.fillText(dog.label, dog.x + dog.w / 2, dog.y + dog.h / 2 + 4);
-      ctx.fillStyle = '#2D1810';
-      ctx.fillText('Zzz', dog.x + dog.w / 2 + 48, dog.y + 8);
-    }
-
-    ctx.fillStyle = doorOpen ? '#B22222' : '#6E3B24';
-    ctx.fillRect(W - (portrait ? 58 : 70), H / 2 - 54, portrait ? 46 : 52, 108);
-    ctx.fillStyle = '#2D1810';
-    ctx.font = labelFont(12);
-    ctx.textAlign = 'center';
-    ctx.fillText(doorOpen ? 'Forever' : 'Locked', W - (portrait ? 35 : 44), H / 2 + 72);
-    ctx.fillText(doorOpen ? 'Home' : 'Door', W - (portrait ? 35 : 44), H / 2 + 88);
-
-    for (i = 0; i < blocks.length; i++) {
-      b = blocks[i];
-      ctx.fillStyle = furnitureColor(b.label);
-      ctx.fillRect(b.x, b.y, b.w, b.h);
-      ctx.fillStyle = '#FFF9F2';
-      ctx.font = labelFont(14);
-      ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 4);
-    }
-    if (hazard) {
-      ctx.fillStyle = '#2D1810';
-      ctx.beginPath();
-      ctx.arc(hazard.x, hazard.y, hazard.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#2D1810';
-      ctx.font = labelFont(12);
-      ctx.fillText(hazard.label, hazard.x, hazard.y + hazard.r + 16);
-    }
-    for (i = 0; i < items.length; i++) {
-      it = items[i];
-      if (it.got) continue;
-      drawToy(it);
-      ctx.fillStyle = '#2D1810';
-      ctx.font = labelFont(12);
-      ctx.textAlign = 'center';
-      ctx.fillText(it.label, it.x, it.y + 34);
-    }
-    catSize = Math.max(44, 40 / cssScale());
-    if (catImg.complete) ctx.drawImage(catImg, cat.x - catSize / 2, cat.y - catSize / 2, catSize, catSize);
-  }
-
-  function loop(now) {
-    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
-    last = now;
+function loop(now) {
+  const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+  last = now;
+  if (!hiddenPause) {
     tick(dt);
     draw();
-    requestAnimationFrame(loop);
   }
+  requestAnimationFrame(loop);
+}
 
-  function canvasPoint(e) {
-    var rect = canvas.getBoundingClientRect();
-    var scale = Math.min(rect.width / W, rect.height / H) || 1;
-    return {
-      x: (e.clientX - rect.left) / scale,
-      y: (e.clientY - rect.top) / scale
-    };
-  }
+function canvasPointToFloor(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNdc, camera);
+  const origin = raycaster.ray.origin;
+  const dir = raycaster.ray.direction;
+  if (Math.abs(dir.y) < 0.0001) return null;
+  const t = (floorPlaneY - origin.y) / dir.y;
+  if (t < 0) return null;
+  return {
+    x: clamp(origin.x + dir.x * t, -7.2, 7.2),
+    z: clamp(origin.z + dir.z * t, -6.2, 6.2)
+  };
+}
 
-  function focusIsInteractive() {
-    var ae = document.activeElement;
-    var tag, role;
-    if (!ae || ae === document.body || ae === document.documentElement) return false;
-    tag = ae.tagName;
-    if (tag === 'A' || tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
-    role = ae.getAttribute('role');
-    return role === 'button' || role === 'link';
-  }
+function focusIsInteractive() {
+  const ae = document.activeElement;
+  if (!ae || ae === document.body || ae === document.documentElement) return false;
+  const tag = ae.tagName;
+  if (tag === 'A' || tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  const role = ae.getAttribute('role');
+  return role === 'button' || role === 'link';
+}
 
-  function bind() {
-    canvas.addEventListener('pointerdown', function (e) {
-      var p;
-      if (mode !== 'play' || pausedHelp) return;
-      p = canvasPoint(e);
-      if (roomIntro) beginRoom(p);
-      else {
-        cat.tx = p.x;
-        cat.ty = p.y;
-      }
-    });
-    helpBtn.addEventListener('click', openHelp);
-    overlay.addEventListener('pointerdown', function (e) {
-      if (!roomIntro || mode !== 'play') return;
-      beginRoom(pointFromClient(e.clientX, e.clientY));
-    });
-    overlay.addEventListener('click', function (e) {
-      var act = e.target.closest('[data-act]');
-      if (roomIntro) return;
-      if (!act) return;
-      if (act.getAttribute('data-act') === 'start') {
-        if (pausedHelp) {
-          pausedHelp = false;
-          hideOverlay();
-          canvas.focus({ preventScroll: true });
-          announce('Back to the game.');
-        } else {
-          levelIndex = 0;
-          startLevel(true);
-        }
-      } else if (act.getAttribute('data-act') === 'next') {
-        levelIndex += 1;
-        startLevel(true);
-      } else if (act.getAttribute('data-act') === 'again') {
+function setStick(clientX, clientY) {
+  const rect = stick.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  let dx = (clientX - cx) / (rect.width / 2);
+  let dy = (clientY - cy) / (rect.height / 2);
+  const len = Math.hypot(dx, dy) || 1;
+  if (len > 1) { dx /= len; dy /= len; }
+  stickVec.x = dx;
+  stickVec.y = dy;
+  knob.style.transform = 'translate(' + (dx * 28) + 'px,' + (dy * 28) + 'px)';
+}
+
+function clearStick() {
+  stickVec.x = 0;
+  stickVec.y = 0;
+  stickId = null;
+  knob.style.transform = 'translate(0,0)';
+}
+
+function bind() {
+  canvas.addEventListener('pointerdown', function (e) {
+    if (mode !== 'play' || pausedHelp) return;
+    if (roomIntro) { beginRoom(); return; }
+    dragging = true;
+    dragMoved = false;
+    lastPointer.x = e.clientX;
+    lastPointer.y = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || mode !== 'play' || pausedHelp || roomIntro) return;
+    const dx = e.clientX - lastPointer.x;
+    const dy = e.clientY - lastPointer.y;
+    if (Math.hypot(dx, dy) > 4) dragMoved = true;
+    if (dragMoved) {
+      yaw -= dx * 0.005;
+      pitch = clamp(pitch + dy * 0.003, -0.15, 0.55);
+      lastPointer.x = e.clientX;
+      lastPointer.y = e.clientY;
+    }
+  });
+  canvas.addEventListener('pointerup', function (e) {
+    if (mode === 'play' && !pausedHelp && !roomIntro && dragging && !dragMoved) {
+      const hit = canvasPointToFloor(e.clientX, e.clientY);
+      if (hit) moveTarget = hit;
+    }
+    dragging = false;
+  });
+  canvas.addEventListener('pointercancel', function () { dragging = false; });
+
+  helpBtn.addEventListener('click', openHelp);
+  viewBtn.addEventListener('click', function () {
+    firstPerson = !firstPerson;
+    viewBtn.setAttribute('aria-pressed', firstPerson ? 'true' : 'false');
+    viewBtn.textContent = firstPerson ? 'Third person' : 'First person';
+    announce(firstPerson ? 'First person view.' : 'Third person view.');
+  });
+
+  overlay.addEventListener('pointerdown', function () {
+    if (!roomIntro || mode !== 'play') return;
+    beginRoom();
+  });
+  overlay.addEventListener('click', function (e) {
+    const act = e.target.closest('[data-act]');
+    if (roomIntro) return;
+    if (!act) return;
+    if (act.getAttribute('data-act') === 'start') {
+      if (pausedHelp) {
+        pausedHelp = false;
+        hideOverlay();
+        canvas.focus({ preventScroll: true });
+        announce('Back to the game.');
+      } else {
         levelIndex = 0;
-        mode = 'howto';
-        showOverlay(howToHTML('Start'));
+        startLevel(true);
       }
-    });
-    window.addEventListener('keydown', function (e) {
-      if (roomIntro && mode === 'play') {
-        beginRoom(null);
-      }
-      if (e.key === 'Enter' && focusIsInteractive()) return;
-      if (mode === 'play' && !pausedHelp && !roomIntro && document.activeElement === canvas) {
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.l = true; e.preventDefault(); }
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.r = true; e.preventDefault(); }
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.u = true; e.preventDefault(); }
-        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.d = true; e.preventDefault(); }
-      }
-    });
-    window.addEventListener('keyup', function (e) {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
-      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
-      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.u = false;
-      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.d = false;
-    });
-  }
+    } else if (act.getAttribute('data-act') === 'next') {
+      levelIndex += 1;
+      startLevel(true);
+    } else if (act.getAttribute('data-act') === 'again') {
+      levelIndex = 0;
+      mode = 'howto';
+      hud.hidden = true;
+      showOverlay(howToHTML('Start'));
+    }
+  });
 
-  function init() {
-    canvas = document.getElementById('zoomies-canvas');
-    ctx = canvas.getContext('2d');
-    overlay = document.getElementById('zm-overlay');
-    hud = document.getElementById('zm-hud');
-    roomEl = document.getElementById('zm-room');
-    scoreEl = document.getElementById('zm-score');
-    helpBtn = document.getElementById('zm-help');
-    liveEl = document.getElementById('zm-live');
-    reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    best = loadBest();
-    catImg.src = 'logo-cats-64.png';
-    applyLayout();
-    bind();
-    resetLevel();
-    window.addEventListener('resize', function () {
-      var next = wantsPortrait();
-      if (next === portrait) return;
-      applyLayout();
-      if (mode === 'play') resetLevel();
-    });
-    showOverlay(howToHTML('Start'));
-    announce('Zoomies. Road to a Forever Home.');
-    requestAnimationFrame(loop);
-    window.Zoomies = {
-      state: function () {
-        return {
-          mode: mode,
-          level: levelIndex,
-          room: level().name,
-          toys: collected(),
-          doorOpen: doorOpen,
-          cat: { x: cat.x, y: cat.y, tx: cat.tx, ty: cat.ty },
-          tip: level().tip,
-          items: items.map(function (it) { return { x: it.x, y: it.y, got: it.got, label: it.label }; }),
-          hazard: hazard ? { x: hazard.x, y: hazard.y } : null,
-          best: best
-        };
-      },
-      canvasSize: function () { return { w: W, h: H, portrait: portrait }; },
-      roomIntro: function () { return roomIntro; }
-    };
-  }
+  window.addEventListener('keydown', function (e) {
+    if (roomIntro && mode === 'play') beginRoom();
+    if (e.key === 'Enter' && focusIsInteractive()) return;
+    if (mode !== 'play' || pausedHelp || roomIntro) return;
+    const k = e.key;
+    if (k === 'w' || k === 'W' || k === 'ArrowUp') { keys.f = true; e.preventDefault(); }
+    if (k === 's' || k === 'S' || k === 'ArrowDown') { keys.b = true; e.preventDefault(); }
+    if (k === 'a' || k === 'A') { keys.l = true; e.preventDefault(); }
+    if (k === 'd' || k === 'D') { keys.r = true; e.preventDefault(); }
+    if (k === 'ArrowLeft') { keys.turnL = true; e.preventDefault(); }
+    if (k === 'ArrowRight') { keys.turnR = true; e.preventDefault(); }
+    if (k === ' ' || k === 'Spacebar') { jumpQueued = true; e.preventDefault(); }
+    if (k === 'v' || k === 'V') viewBtn.click();
+  });
+  window.addEventListener('keyup', function (e) {
+    const k = e.key;
+    if (k === 'w' || k === 'W' || k === 'ArrowUp') keys.f = false;
+    if (k === 's' || k === 'S' || k === 'ArrowDown') keys.b = false;
+    if (k === 'a' || k === 'A') keys.l = false;
+    if (k === 'd' || k === 'D') keys.r = false;
+    if (k === 'ArrowLeft') keys.turnL = false;
+    if (k === 'ArrowRight') keys.turnR = false;
+  });
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
+  stick.addEventListener('pointerdown', function (e) {
+    if (mode !== 'play' || pausedHelp) return;
+    if (roomIntro) { beginRoom(); return; }
+    stickId = e.pointerId;
+    stick.setPointerCapture(e.pointerId);
+    setStick(e.clientX, e.clientY);
+    e.preventDefault();
+  });
+  stick.addEventListener('pointermove', function (e) {
+    if (stickId !== e.pointerId) return;
+    setStick(e.clientX, e.clientY);
+  });
+  stick.addEventListener('pointerup', clearStick);
+  stick.addEventListener('pointercancel', clearStick);
+  jumpBtn.addEventListener('pointerdown', function (e) {
+    if (roomIntro && mode === 'play') beginRoom();
+    else jumpQueued = true;
+    e.preventDefault();
+  });
+
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', function () {
+    hiddenPause = document.hidden;
+    if (!hiddenPause) last = 0;
+  });
+}
+
+function showFallback() {
+  fallback.classList.add('is-on');
+  canvas.hidden = true;
+  hud.hidden = true;
+  overlay.hidden = true;
+  touch.classList.remove('is-on');
+}
+
+function init() {
+  best = loadBest();
+  if (coarse || navigator.maxTouchPoints > 0 || window.innerWidth <= 600) touch.classList.add('is-on');
+  if (!webglAvailable()) {
+    showFallback();
+    announce('This browser cannot show the 3D rooms.');
+    window.Zoomies = { webgl: false, state: function () { return { mode: 'fallback' }; } };
+    return;
+  }
+  try {
+    renderer = new WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  } catch (err) {
+    showFallback();
+    return;
+  }
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.setClearColor('#2A1A12', 1);
+  scene = new Scene();
+  camera = new PerspectiveCamera(58, 16 / 9, 0.1, 60);
+  camera.position.set(0, 3.2, 10.2);
+  scene.add(new AmbientLight('#FFF4E4', 0.72));
+  scene.add(new HemisphereLight('#FFF9F2', '#8A6A4A', 0.55));
+  const sun = new DirectionalLight('#FFF6E8', 0.85);
+  sun.position.set(4, 8, 3);
+  scene.add(sun);
+  scene.add(new PointLight('#F3D48A', 0.35, 18));
+  catGroup = makeCat();
+  scene.add(catGroup);
+  bind();
+  resize();
+  buildRoom();
+  resetCat();
+  showOverlay(howToHTML('Start'));
+  announce('Zoomies. Road to a Forever Home.');
+  requestAnimationFrame(loop);
+
+  window.Zoomies = {
+    webgl: true,
+    state: function () {
+      return {
+        mode: mode,
+        level: levelIndex,
+        room: level().name,
+        toys: collected(),
+        doorOpen: doorOpen,
+        roomIntro: roomIntro,
+        firstPerson: firstPerson,
+        cat: { x: cat.x, y: cat.y, z: cat.z },
+        toysLeft: toyMeshes.filter(function (t) { return !t.got; }).map(function (t) {
+          return { x: t.x, z: t.z, label: t.label };
+        }),
+        vacuum: level().vacuum ? { x: vacuum.x, z: vacuum.z } : null,
+        door: level().door,
+        best: best
+      };
+    },
+    start: function () {
+      levelIndex = 0;
+      startLevel(true);
+    },
+    beginRoom: beginRoom,
+    goto: function (x, z) { moveTarget = { x: x, z: z }; },
+    jump: function () { jumpQueued = true; },
+    setYaw: function (v) { yaw = v; },
+    skipToRoom: function (i) {
+      levelIndex = clamp(i, 0, LEVELS.length - 1);
+      startLevel(false);
+      beginRoom();
+    }
+  };
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
