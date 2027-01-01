@@ -227,6 +227,11 @@
   function renderCard() {
     var html = '';
     var i, sq, isMarked, called, win;
+    var focusedIdx = null;
+    var restore;
+    if (cardEl && document.activeElement && cardEl.contains(document.activeElement)) {
+      focusedIdx = document.activeElement.getAttribute('data-idx');
+    }
     for (i = 0; i < 25; i++) {
       sq = card[i];
       isMarked = marked[i];
@@ -250,6 +255,10 @@
       html += '</button>';
     }
     cardEl.innerHTML = html;
+    if (focusedIdx !== null) {
+      restore = cardEl.querySelector('.cb-cell[data-idx="' + focusedIdx + '"]');
+      if (restore) restore.focus();
+    }
   }
 
   function cellLabel(sq, isMarked, called) {
