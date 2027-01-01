@@ -37,9 +37,11 @@
 .zm-hero p{margin:.1rem 0 0;color:#FFF9F2;opacity:1;font-size:.86rem}
 .zm-wrap{width:min(960px,calc(100% - 1rem));margin:.45rem auto 0}
 .zm-frame{
-  position:relative;width:100%;
-  height:min(560px,calc(100dvh - 8.6rem));
-  min-height:280px;
+  position:relative;
+  width:min(100%, calc((100dvh - 8.8rem) * 16 / 9));
+  aspect-ratio:16 / 9;
+  height:auto;
+  margin-inline:auto;
   background:#F6E7D4;border-radius:14px;overflow:hidden;
   border:1px solid #E8DDD2;box-shadow:0 12px 28px rgba(45,24,16,.12);
   touch-action:none;
@@ -66,7 +68,7 @@
   outline:3px solid #D4A017;outline-offset:2px;
 }
 .zm-overlay{
-  position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
+  position:fixed;inset:0;z-index:240;display:flex;align-items:center;justify-content:center;
   padding:.6rem;background:rgba(42,22,12,.45);
 }
 .zm-overlay[hidden]{display:none !important}
@@ -77,11 +79,13 @@
 }
 .zm-card h2{font-family:'Fredoka',var(--serif);font-size:1.35rem;margin:0 0 .35rem;color:#2D1810}
 .zm-card p{color:#5C4E45;font-size:.9rem;line-height:1.4;margin:0 0 .55rem}
+.zm-rules{list-style:none;padding:0;margin:0 0 .7rem;text-align:left}
+.zm-rules li{margin:.4rem 0;color:#2D1810;font-size:.9rem;font-weight:700;line-height:1.35}
 .zm-goal{font-weight:800;color:#2D1810 !important}
 .zm-steps{list-style:none;padding:0;margin:0 0 .7rem;text-align:left}
 .zm-steps li{display:flex;gap:.55rem;align-items:center;margin:.35rem 0;color:#2D1810;font-size:.88rem;font-weight:700}
 .zm-steps img{width:36px;height:36px;object-fit:contain;flex:none}
-.zm-card .btn{width:100%;justify-content:center;min-height:48px;font-family:'Fredoka',var(--serif);font-size:1.1rem}
+.zm-card .btn{width:100%;justify-content:center;min-height:44px;font-family:'Fredoka',var(--serif);font-size:1.05rem}
 .zm-photo{width:100%;height:132px;object-fit:cover;border-radius:10px;margin:0 0 .5rem}
 .zm-card .fine{font-size:.78rem;color:#5C4E45}
 .zm-card a.btn{margin-top:.4rem}
@@ -97,7 +101,7 @@
   .zm-how ol,.zm-note{color:#A09080}
 }
 @media (max-width:960px){
-  .zm-frame{height:min(520px,calc(100dvh - 12.4rem));}
+  .zm-frame{width:min(100%, calc((100dvh - 12.2rem) * 16 / 9));}
   .zm-note a,.zm-how a{color:#B22222}
   .zm-how h2{color:#2D1810}
   .zm-how ol,.zm-note{color:#746758}
@@ -134,9 +138,9 @@
   <section class="zm-how" aria-labelledby="zm-how-title">
     <h2 id="zm-how-title">How to play</h2>
     <ol>
-      <li><strong>Start</strong> and read the three steps.</li>
-      <li><strong>Tap or click</strong> where the cat should go. Arrow keys work too.</li>
-      <li><strong>Collect</strong> the toys, avoid the obstacles, and reach the Forever Home door.</li>
+      <li><strong>Collect all 3 toys</strong> to unlock the door.</li>
+      <li><strong>Touching the vacuum</strong> sends you back to the start of the room.</li>
+      <li><strong>Tap or click</strong> where to go, or use the arrow keys.</li>
     </ol>
   </section>
   <p class="zm-note">Cat's Meow Cat Rescue is a foster-based 501(c)(3) in Milwaukie and the Portland metro. This game is only for fun — it does not take applications or gifts. When you want the real thing: <a href="/#cats">adopt a real cat</a> or <a href="/#help">donate</a>.</p>

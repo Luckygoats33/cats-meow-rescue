@@ -16,27 +16,32 @@
       floor: '#F3D7B0',
       photo: 'images/fold-kitten-7725961.webp',
       line: 'A warm nap is waiting after this room.',
-      items: [{ x: 220, y: 150, label: 'Yarn' }, { x: 500, y: 390, label: 'Treat' }, { x: 700, y: 150, label: 'Mouse' }],
-      blocks: [{ x: 340, y: 120, w: 90, h: 70, label: 'Box' }],
-      hazard: { x: 560, y: 400, r: 28, vx: 70, label: 'Vacuum' }
+      tip: 'Go around the box. Touching the vacuum sends you back to the start.',
+      items: [{ x: 200, y: 140, label: 'Yarn' }, { x: 470, y: 400, label: 'Treat' }, { x: 720, y: 140, label: 'Mouse' }],
+      blocks: [{ x: 330, y: 210, w: 100, h: 78, label: 'Box' }],
+      hazard: { kind: 'vacuum', x: 620, y: 390, r: 28, vx: 70, label: 'Vacuum' }
     },
     {
       name: 'Kitchen',
       floor: '#F6E7C8',
       photo: 'images/help-foster-tuxedo.webp',
       line: 'The kitchen is quieter with a full bowl.',
-      items: [{ x: 180, y: 150, label: 'Treat' }, { x: 430, y: 400, label: 'Yarn' }, { x: 760, y: 150, label: 'Feather' }],
-      blocks: [{ x: 300, y: 120, w: 120, h: 54, label: 'Chair' }],
-      hazard: { x: 620, y: 400, r: 26, vx: -80, label: 'Vacuum' }
+      tip: 'The shiny patch is slippery. Go around it, or cross slowly.',
+      items: [{ x: 170, y: 150, label: 'Treat' }, { x: 250, y: 400, label: 'Yarn' }, { x: 760, y: 150, label: 'Feather' }],
+      blocks: [{ x: 620, y: 300, w: 110, h: 58, label: 'Chair' }],
+      slip: { x: 340, y: 180, w: 220, h: 180, label: 'Slippery' },
+      hazard: null
     },
     {
-      name: 'Front hall',
-      floor: '#EED3B4',
+      name: 'Bedroom',
+      floor: '#E7D3C4',
       photo: 'images/help-volunteer-gray.webp',
       line: 'The last door is the one that matters.',
-      items: [{ x: 200, y: 150, label: 'Toy' }, { x: 390, y: 400, label: 'Treat' }, { x: 640, y: 150, label: 'Yarn' }],
-      blocks: [{ x: 500, y: 120, w: 80, h: 80, label: 'Plant' }],
-      hazard: { x: 360, y: 400, r: 26, vx: 90, label: 'Vacuum' }
+      tip: 'Sneak around the sleeping dog. Stepping on the dog sends you back.',
+      items: [{ x: 180, y: 150, label: 'Toy' }, { x: 180, y: 400, label: 'Treat' }, { x: 700, y: 400, label: 'Yarn' }],
+      blocks: [{ x: 300, y: 118, w: 150, h: 70, label: 'Bed' }],
+      dog: { x: 470, y: 300, w: 150, h: 90, label: 'Sleeping dog' },
+      hazard: null
     }
   ];
 
@@ -51,10 +56,13 @@
   var items = [];
   var blocks = [];
   var hazard = null;
+  var slip = null;
+  var dog = null;
   var doorOpen = false;
   var reduce = false;
   var last = 0;
   var pausedHelp = false;
+  var roomIntro = false;
   var safeT = 0;
 
   function loadBest() {
@@ -80,7 +88,9 @@
     cat.ty = cat.y;
     items = lv.items.map(function (it) { return { x: it.x, y: it.y, label: it.label, got: false }; });
     blocks = lv.blocks.slice();
-    hazard = { x: lv.hazard.x, y: lv.hazard.y, r: lv.hazard.r, vx: lv.hazard.vx, label: lv.hazard.label };
+    hazard = lv.hazard ? { kind: lv.hazard.kind, x: lv.hazard.x, y: lv.hazard.y, r: lv.hazard.r, vx: lv.hazard.vx, label: lv.hazard.label } : null;
+    slip = lv.slip ? { x: lv.slip.x, y: lv.slip.y, w: lv.slip.w, h: lv.slip.h, label: lv.slip.label } : null;
+    dog = lv.dog ? { x: lv.dog.x, y: lv.dog.y, w: lv.dog.w, h: lv.dog.h, label: lv.dog.label } : null;
     doorOpen = false;
     safeT = 0;
     score = items.length ? 0 : score;
@@ -99,12 +109,11 @@
   function howToHTML(startLabel) {
     return '<div class="zm-card">'
       + '<h2>How to play</h2>'
-      + '<p class="zm-goal">Guide the rescue cat to the Forever Home door.</p>'
-      + '<ol class="zm-steps">'
-      + '<li><img src="logo-cats-64.png" alt="">Tap or click where the cat should go.</li>'
-      + '<li><img src="logo-cats-64.png" alt="">Collect the toys and treats in the room.</li>'
-      + '<li><img src="logo-cats-64.png" alt="">Avoid the obstacles, then reach the door.</li>'
-      + '</ol>'
+      + '<ul class="zm-rules">'
+      + '<li>Collect all 3 toys to unlock the door.</li>'
+      + '<li>Touching the vacuum sends you back to the start of the room.</li>'
+      + '<li>Tap or click where to go, or use the arrow keys.</li>'
+      + '</ul>'
       + '<button type="button" class="btn btn--pri" data-act="start">' + startLabel + '</button>'
       + '</div>';
   }
@@ -134,18 +143,34 @@
     overlay.innerHTML = '';
   }
 
+  function roomIntroHTML() {
+    var lv = level();
+    return '<div class="zm-card">'
+      + '<h2>' + lv.name + '</h2>'
+      + '<p class="zm-goal">' + lv.tip + '</p>'
+      + '<button type="button" class="btn btn--pri" data-act="go">Go</button>'
+      + '</div>';
+  }
+
   function startLevel(announceStart) {
     mode = 'play';
     pausedHelp = false;
+    roomIntro = true;
     resetLevel();
     hud.hidden = false;
+    showOverlay(roomIntroHTML());
+    if (announceStart) announce(level().name + '. ' + level().tip);
+  }
+
+  function beginRoom() {
+    roomIntro = false;
     hideOverlay();
     canvas.focus({ preventScroll: true });
-    if (announceStart) announce(level().name + '. Collect the toys, then reach the door.');
+    announce('Go. Collect all 3 toys, then reach the door.');
   }
 
   function openHelp() {
-    if (mode !== 'play') return;
+    if (mode !== 'play' || roomIntro) return;
     pausedHelp = true;
     showOverlay(howToHTML('Keep playing'));
     announce('How to play. The game is paused.');
@@ -171,20 +196,26 @@
     return false;
   }
 
-  function bumpHome() {
+  function bumpHome(reason) {
     cat.x = 80;
     cat.y = H / 2;
     cat.tx = cat.x;
     cat.ty = cat.y;
     safeT = 1.1;
-    announce('Oops. The cat stepped back to try again.');
+    announce(reason || 'Back to the start of the room.');
+  }
+
+  function inRect(x, y, rect, pad) {
+    pad = pad || 0;
+    return x > rect.x - pad && x < rect.x + rect.w + pad && y > rect.y - pad && y < rect.y + rect.h + pad;
   }
 
   function tick(dt) {
     var sp = reduce ? 220 : 180;
     var dx, dy, dist, nx, ny;
-    if (mode !== 'play' || pausedHelp) return;
+    if (mode !== 'play' || pausedHelp || roomIntro) return;
     if (safeT > 0) safeT -= dt;
+    if (slip && inRect(cat.x, cat.y, slip, 0)) sp *= 1.35;
     if (keys.l) cat.tx = cat.x - 40;
     if (keys.r) cat.tx = cat.x + 40;
     if (keys.u) cat.ty = cat.y - 40;
@@ -195,6 +226,10 @@
     if (dist > 2) {
       nx = cat.x + (dx / dist) * sp * dt;
       ny = cat.y + (dy / dist) * sp * dt;
+      if (slip && inRect(cat.x, cat.y, slip, 0)) {
+        nx += (dx / dist) * 40 * dt;
+        ny += 18 * dt;
+      }
       if (!hitBlock(nx, cat.y)) cat.x = nx;
       else if (!hitBlock(cat.x, cat.y + (dy < 0 ? -sp * dt : sp * dt))) cat.y += dy < 0 ? -sp * dt : sp * dt;
       if (!hitBlock(cat.x, ny)) cat.y = ny;
@@ -207,7 +242,12 @@
       if (hazard.x < 210 || hazard.x > W - 170) hazard.vx *= -1;
       dx = cat.x - hazard.x;
       dy = cat.y - hazard.y;
-      if (safeT <= 0 && dx * dx + dy * dy < (CAT_R + hazard.r) * (CAT_R + hazard.r)) bumpHome();
+      if (safeT <= 0 && dx * dx + dy * dy < (CAT_R + hazard.r) * (CAT_R + hazard.r)) {
+        bumpHome('The vacuum sent you back to the start of the room.');
+      }
+    }
+    if (dog && safeT <= 0 && inRect(cat.x, cat.y, dog, CAT_R * 0.35)) {
+      bumpHome('The dog woke up. Back to the start of the room.');
     }
 
     items.forEach(function (it) {
@@ -228,13 +268,16 @@
   function fitCanvas() {
     var rect = canvas.getBoundingClientRect();
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var cssW = Math.max(1, Math.round(rect.width));
-    var cssH = Math.max(1, Math.round(rect.height));
-    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
+    var cssW = Math.max(1, rect.width);
+    var cssH = Math.max(1, rect.height);
+    var scale = Math.min(cssW / W, cssH / H);
+    var pixelW = Math.max(1, Math.round(cssW * dpr));
+    var pixelH = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== pixelW || canvas.height !== pixelH) {
+      canvas.width = pixelW;
+      canvas.height = pixelH;
     }
-    ctx.setTransform(dpr * cssW / W, 0, 0, dpr * cssH / H, 0, 0);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   }
 
   function drawYarn(x, y) {
@@ -354,6 +397,25 @@
     ctx.fillStyle = '#C9A27A';
     ctx.fillRect(0, 0, W, 18);
     ctx.fillRect(0, H - 18, W, 18);
+    if (slip) {
+      ctx.fillStyle = 'rgba(120, 176, 196, 0.55)';
+      ctx.fillRect(slip.x, slip.y, slip.w, slip.h);
+      ctx.fillStyle = '#2D1810';
+      ctx.font = '700 14px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(slip.label, slip.x + slip.w / 2, slip.y + slip.h / 2);
+    }
+    if (dog) {
+      ctx.fillStyle = '#8B5A3C';
+      ctx.beginPath();
+      ctx.ellipse(dog.x + dog.w / 2, dog.y + dog.h / 2 + 6, dog.w / 2, dog.h / 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFF9F2';
+      ctx.font = '700 13px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(dog.label, dog.x + dog.w / 2, dog.y + dog.h / 2 + 4);
+      ctx.fillText('Zzz', dog.x + dog.w / 2 + 48, dog.y + 18);
+    }
 
     ctx.fillStyle = doorOpen ? '#B22222' : '#8B5A3C';
     ctx.fillRect(W - 70, H / 2 - 54, 52, 108);
@@ -402,9 +464,10 @@
 
   function canvasPoint(e) {
     var rect = canvas.getBoundingClientRect();
+    var scale = Math.min(rect.width / W, rect.height / H) || 1;
     return {
-      x: (e.clientX - rect.left) * (W / rect.width),
-      y: (e.clientY - rect.top) * (H / rect.height)
+      x: (e.clientX - rect.left) / scale,
+      y: (e.clientY - rect.top) / scale
     };
   }
 
@@ -421,7 +484,7 @@
   function bind() {
     canvas.addEventListener('pointerdown', function (e) {
       var p;
-      if (mode !== 'play' || pausedHelp) return;
+      if (mode !== 'play' || pausedHelp || roomIntro) return;
       p = canvasPoint(e);
       cat.tx = p.x;
       cat.ty = p.y;
@@ -430,7 +493,9 @@
     overlay.addEventListener('click', function (e) {
       var act = e.target.closest('[data-act]');
       if (!act) return;
-      if (act.getAttribute('data-act') === 'start') {
+      if (act.getAttribute('data-act') === 'go') {
+        beginRoom();
+      } else if (act.getAttribute('data-act') === 'start') {
         if (pausedHelp) {
           pausedHelp = false;
           hideOverlay();
@@ -451,7 +516,7 @@
     });
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && focusIsInteractive()) return;
-      if (mode === 'play' && !pausedHelp && document.activeElement === canvas) {
+      if (mode === 'play' && !pausedHelp && !roomIntro && document.activeElement === canvas) {
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.l = true; e.preventDefault(); }
         if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.r = true; e.preventDefault(); }
         if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.u = true; e.preventDefault(); }
@@ -491,7 +556,8 @@
           room: level().name,
           toys: collected(),
           doorOpen: doorOpen,
-          cat: { x: cat.x, y: cat.y },
+          cat: { x: cat.x, y: cat.y, tx: cat.tx, ty: cat.ty },
+          tip: level().tip,
           items: items.map(function (it) { return { x: it.x, y: it.y, got: it.got, label: it.label }; }),
           hazard: hazard ? { x: hazard.x, y: hazard.y } : null,
           best: best
