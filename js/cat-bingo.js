@@ -134,23 +134,18 @@
 
   function renderCard() {
     var html = '';
-    var row, col, idx, sq;
-    for (row = 0; row < 5; row++) {
-      html += '<div class="cb-row" role="row">';
-      for (col = 0; col < 5; col++) {
-        idx = row * 5 + col;
-        sq = card[idx];
-        html += '<button type="button" class="cb-cell' + (sq.free ? ' is-free is-marked' : '') + '" role="gridcell" data-idx="' + idx + '" tabindex="' + (idx === focusIdx ? '0' : '-1') + '" aria-label="' + cellLabel(idx) + '"' + (sq.free ? ' aria-disabled="true"' : ' aria-pressed="false"') + '>';
-        if (sq.free) {
-          html += '<img class="cb-free-logo" src="logo-cats-64.png" alt="" width="36" height="36">';
-          html += '<span class="cb-num">FREE</span>';
-        } else {
-          html += '<img class="cb-mark" src="logo-cats-64.png" alt="" width="40" height="40">';
-          html += '<span class="cb-num">' + sq.n + '</span>';
-        }
-        html += '</button>';
+    var idx, sq;
+    for (idx = 0; idx < 25; idx++) {
+      sq = card[idx];
+      html += '<button type="button" class="cb-cell' + (sq.free ? ' is-free is-marked' : '') + '" role="gridcell" data-idx="' + idx + '" data-col="' + (idx % 5) + '" data-row="' + Math.floor(idx / 5) + '" tabindex="' + (idx === focusIdx ? '0' : '-1') + '" aria-label="' + cellLabel(idx) + '"' + (sq.free ? ' aria-disabled="true"' : ' aria-pressed="false"') + '>';
+      if (sq.free) {
+        html += '<img class="cb-free-logo" src="logo-cats-64.png" alt="" width="36" height="36">';
+        html += '<span class="cb-num">FREE</span>';
+      } else {
+        html += '<img class="cb-mark" src="logo-cats-64.png" alt="" width="40" height="40">';
+        html += '<span class="cb-num">' + sq.n + '</span>';
       }
-      html += '</div>';
+      html += '</button>';
     }
     cardEl.innerHTML = html;
   }
