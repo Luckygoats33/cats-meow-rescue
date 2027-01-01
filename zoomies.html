@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zoomies — Cat's Meow Cat Rescue</title>
+<meta name="description" content="Play Zoomies: Road to a Forever Home. Guide a rescue cat through three short rooms, collect toys, and reach the door. Then adopt, foster, or donate with Cat's Meow Cat Rescue.">
+<link rel="canonical" href="https://catsmeowcatrescue.com/zoomies">
+<meta property="og:title" content="Zoomies — Cat's Meow Cat Rescue">
+<meta property="og:description" content="Road to a Forever Home. A short rescue-cat game from Cat's Meow Cat Rescue.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://catsmeowcatrescue.com/zoomies">
+<meta property="og:image" content="https://catsmeowcatrescue.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://catsmeowcatrescue.com/og-image.png">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#B22222">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="logo-cats-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="logo-cats-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="logo-cats-64.png" as="image">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.zm-hero{
+  background:linear-gradient(135deg,#B22222 0%,#D43030 55%,#B22222 100%);
+  color:#FFF9F2;text-align:center;padding:.45rem 1rem .4rem;
+}
+.zm-hero .kicker{color:#FFF9F2;opacity:1;margin:0 0 .1rem;font-size:.72rem}
+.zm-hero h1{
+  font-family:'Fredoka',var(--serif);font-size:clamp(1.25rem,3vw,1.7rem);
+  font-weight:700;line-height:1.05;color:#FFF9F2;margin:0;
+}
+.zm-hero p{margin:.1rem 0 0;color:#FFF9F2;opacity:1;font-size:.86rem}
+.zm-wrap{width:min(960px,calc(100% - 1rem));margin:.45rem auto 0}
+.zm-frame{
+  position:relative;
+  width:min(100%, calc((100dvh - 8.8rem) * 16 / 9));
+  aspect-ratio:16 / 9;
+  height:auto;
+  margin-inline:auto;
+  background:#F6E7D4;border-radius:14px;overflow:hidden;
+  border:1px solid #E8DDD2;box-shadow:0 12px 28px rgba(45,24,16,.12);
+  touch-action:none;
+}
+.zm-frame canvas{width:100%;height:100%;display:block;touch-action:none}
+.zm-frame canvas:focus-visible{outline:3px solid #D4A017;outline-offset:-4px}
+.zm-hud{
+  position:absolute;left:.45rem;right:.45rem;top:.45rem;z-index:2;
+  display:flex;justify-content:space-between;align-items:center;gap:.4rem;
+  pointer-events:none;
+}
+.zm-hud[hidden]{display:none !important}
+.zm-pill{
+  pointer-events:none;background:#FFF9F2;color:#2D1810;border-radius:999px;
+  padding:.28rem .65rem;font-weight:800;font-size:.78rem;min-height:32px;
+  display:inline-flex;align-items:center;
+}
+.zm-help{
+  pointer-events:auto;width:44px;height:44px;border-radius:50%;
+  background:#FFF9F2;color:#2D1810;border:2px solid #B22222;
+  font-family:'Fredoka',var(--serif);font-weight:700;font-size:1.2rem;
+}
+.zm-help:focus-visible,.zm-card .btn:focus-visible,.zm-card a:focus-visible{
+  outline:3px solid #D4A017;outline-offset:2px;
+}
+.zm-overlay{
+  position:fixed;inset:0;z-index:240;display:flex;align-items:center;justify-content:center;
+  padding:.6rem;background:rgba(42,22,12,.45);
+}
+.zm-overlay[hidden]{display:none !important}
+.zm-card{
+  width:min(100%,24rem);max-height:100%;overflow:auto;
+  background:#FFF9F2;color:#2D1810;border:1px solid #E8DDD2;border-radius:14px;
+  padding:.85rem .85rem .8rem;text-align:center;
+}
+.zm-card h2{font-family:'Fredoka',var(--serif);font-size:1.35rem;margin:0 0 .35rem;color:#2D1810}
+.zm-card p{color:#5C4E45;font-size:.9rem;line-height:1.4;margin:0 0 .55rem}
+.zm-rules{list-style:none;padding:0;margin:0 0 .7rem;text-align:left}
+.zm-rules li{margin:.4rem 0;color:#2D1810;font-size:.9rem;font-weight:700;line-height:1.35}
+.zm-goal{font-weight:800;color:#2D1810 !important}
+.zm-steps{list-style:none;padding:0;margin:0 0 .7rem;text-align:left}
+.zm-steps li{display:flex;gap:.55rem;align-items:center;margin:.35rem 0;color:#2D1810;font-size:.88rem;font-weight:700}
+.zm-steps img{width:36px;height:36px;object-fit:contain;flex:none}
+.zm-card .btn{width:100%;justify-content:center;min-height:44px;font-family:'Fredoka',var(--serif);font-size:1.05rem}
+.zm-photo{width:100%;height:132px;object-fit:cover;border-radius:10px;margin:0 0 .5rem}
+.zm-card .fine{font-size:.78rem;color:#5C4E45}
+.zm-card a.btn{margin-top:.4rem}
+.zm-how,.zm-note{width:min(42rem,calc(100% - 2rem));margin:1rem auto 0}
+.zm-how h2{font-family:'Fredoka',var(--serif);font-size:1.3rem;margin-bottom:.4rem}
+.zm-how ol{padding-left:1.2rem;color:var(--stone);line-height:1.55}
+.zm-note{color:var(--stone);font-size:.88rem;line-height:1.5;margin-bottom:2.2rem}
+.zm-note a,.zm-how a,.zm-card a{color:#B22222;font-weight:700}
+.zm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@media (prefers-color-scheme:dark){
+  .zm-note a,.zm-how a{color:#F3D48A}
+  .zm-how h2{color:#F5EDE7}
+  .zm-how ol,.zm-note{color:#A09080}
+}
+@media (max-width:960px){
+  .zm-frame{width:min(100%, calc((100dvh - 8.4rem) * 16 / 9));}
+  .zm-note a,.zm-how a{color:#B22222}
+  .zm-how h2{color:#2D1810}
+  .zm-how ol,.zm-note{color:#746758}
+}
+@media (max-width:600px), (orientation:portrait) and (max-width:960px){
+  .zm-wrap{width:min(28rem, calc(100% - 1rem))}
+  .zm-frame{
+    width:min(100%, calc((100dvh - 8.6rem - env(safe-area-inset-bottom, 0px)) * 3 / 4));
+    aspect-ratio:3 / 4;
+  }
+}
+@media (max-width:640px){
+  .zm-hero p{font-size:.78rem}
+  .zm-photo{height:110px}
+  .zm-card{padding:.7rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .zm-frame{scroll-behavior:auto}
+}
+</style>
+</head>
+<body class="no-sticky-cta">
+<div id="header-mount"></div>
+<main id="main" tabindex="-1">
+  <header class="zm-hero">
+    <p class="kicker">Play for fun</p>
+    <h1>Zoomies</h1>
+    <p>Road to a Forever Home</p>
+  </header>
+  <div class="zm-wrap">
+    <div class="zm-frame" id="zm-frame">
+      <canvas id="zoomies-canvas" width="960" height="540" tabindex="0" aria-label="Zoomies play area. Tap or click where the cat should go. Arrow keys also move the cat."></canvas>
+      <div class="zm-hud" id="zm-hud" hidden>
+        <div class="zm-pill" id="zm-room">Living room</div>
+        <div class="zm-pill" id="zm-score">Toys 0/3</div>
+        <button type="button" class="zm-help" id="zm-help" aria-label="How to play">?</button>
+      </div>
+      <div class="zm-overlay" id="zm-overlay"></div>
+    </div>
+  </div>
+  <section class="zm-how" aria-labelledby="zm-how-title">
+    <h2 id="zm-how-title">How to play</h2>
+    <ol>
+      <li><strong>Collect all 3 toys</strong> to unlock the door.</li>
+      <li><strong>Touching the vacuum</strong> sends you back to the start of the room.</li>
+      <li><strong>Tap or click</strong> where to go, or use the arrow keys.</li>
+    </ol>
+  </section>
+  <p class="zm-note">Cat's Meow Cat Rescue is a foster-based 501(c)(3) in Milwaukie and the Portland metro. This game is only for fun — it does not take applications or gifts. When you want the real thing: <a href="/#cats">adopt a real cat</a> or <a href="/#help">donate</a>.</p>
+  <p id="zm-live" class="zm-sr" aria-live="polite"></p>
+</main>
+<div id="footer-mount"></div>
+<script src="components.js" defer></script>
+<script src="js/zoomies.js" defer></script>
+</body>
+</html>
