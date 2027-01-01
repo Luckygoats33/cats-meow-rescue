@@ -98,6 +98,9 @@ def assert_clean(copied: list[str]) -> None:
         "js/home.js",
         "js/form.js",
         "components.js",
+        "admin/index.html",
+        "admin/admin.js",
+        "admin/admin.css",
     ]
     missing = [name for name in required if name not in copied]
     if missing:

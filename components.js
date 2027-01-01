@@ -63,6 +63,7 @@
     + '<a href="' + href('#contact-us') + '">Contact</a>'
     + '</nav>'
     + '<a href="' + href('#help') + '" class="btn btn--rose btn--sm btn--pill header-cta">Donate</a>'
+    + '<a href="tel:+15038506363" class="header-phone" aria-label="Call (503) 850-6363"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="header-phone-num">(503) 850-6363</span></a>'
     + '<button class="search-toggle" id="search-toggle" aria-label="Search site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>'
     + '<button class="cart-toggle is-dormant" id="cart-toggle" hidden style="display:none" aria-label="Shopping cart"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span class="cart-badge" id="cart-badge">0</span></button>'
     + '<button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>'
@@ -76,6 +77,7 @@
     + '<a href="' + href('shop.html') + '" class="is-dormant" hidden style="display:none">Shop</a>'
     + mobileGroup('Learn', learnItems)
     + '<a href="' + href('#contact-us') + '">Contact</a>'
+    + '<a href="tel:+15038506363" class="mobile-phone">(503) 850-6363</a>'
     + '</nav></div>';
 
   // === FOOTER ===

@@ -73,6 +73,10 @@ input,select,textarea{font-family:inherit;font-size:1rem}
 section[id],#volunteer,#apply{scroll-margin-top:4.75rem}
 .main-nav a:hover{color:var(--pri)}
 .header-cta{margin-left:.5rem}
+.header-phone{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.2rem .15rem;font-size:.78rem;font-weight:700;color:var(--header-ink);white-space:nowrap;flex-shrink:0}
+.header-phone svg{width:16px;height:16px;flex-shrink:0}
+.header-phone:hover{color:var(--pri)}
+.mobile-nav .mobile-phone{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--pri);min-height:52px}
 .nav-toggle{display:none;flex-direction:column;gap:5px;padding:10px;margin-left:auto;z-index:110;width:48px;height:48px;justify-content:center;align-items:center}
 .nav-toggle span{display:block;height:2px;background:var(--header-ink);border-radius:2px;transition:all .35s cubic-bezier(.4,0,.2,1)}
 .nav-toggle span:nth-child(1){width:24px}
@@ -211,6 +215,8 @@ main:focus{outline:none}
   .nav-toggle span{background:#2D1810!important}
   .cart-toggle svg{stroke:#2D1810!important}
   .main-nav,.header-cta{display:none}
+  .header-phone{margin-left:auto;position:relative;width:44px;justify-content:center}
+  .header-phone-num{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .nav-toggle{display:flex;order:2}
   .cart-toggle{order:1;margin-left:auto}
   .mobile-bottom-bar{display:flex;padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px))}
@@ -219,7 +225,7 @@ main:focus{outline:none}
   .footer-col a{display:inline-flex;align-items:center;min-height:44px}
   .footer-col a[href="/blog"],.footer-col a[href="/faq"],.footer-col a[href$="/blog"],.footer-col a[href$="/faq"]{min-width:44px;padding-right:.65rem}
   .mobile-nav nav .mobile-group-panel a{min-height:44px}
-  body{padding-bottom:calc(78px + env(safe-area-inset-bottom, 0px))}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
   .footer-grid{grid-template-columns:1fr 1fr;gap:1.5rem}
   .container{width:calc(100% - 2.5rem)}
 }
