@@ -26,13 +26,13 @@
   background:linear-gradient(135deg,#B22222 0%,#D43030 55%,#B22222 100%);
   color:#fff;text-align:center;padding:1.35rem 1rem 1.15rem;position:relative;overflow:hidden;
 }
-.zm-hero .kicker{color:#F3D48A}
+.zm-hero .kicker{color:#FFF9F2;opacity:1}
 .zm-hero h1{
   font-family:'Fredoka',var(--serif);font-size:clamp(1.85rem,4vw,2.7rem);
   font-weight:700;line-height:1.08;position:relative;z-index:1;
 }
 .zm-hero p{
-  max-width:36rem;margin:.4rem auto 0;opacity:.9;font-size:.98rem;line-height:1.5;position:relative;z-index:1;
+  max-width:36rem;margin:.4rem auto 0;opacity:1;color:#FFF9F2;font-size:.98rem;line-height:1.5;position:relative;z-index:1;
 }
 .zm-wrap{width:min(960px,calc(100% - 1.5rem));margin:1rem auto 0}
 .zm-frame{
@@ -96,6 +96,12 @@
 .zm-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .zm-card .fine{font-size:.72rem;color:var(--stone);margin:.65rem 0 0;line-height:1.45}
 .zm-card .fine a,.zm-note a,.zm-how a{color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+@media (prefers-color-scheme:dark){
+  .zm-note a,.zm-how a,.zm-card .fine a{color:#F3D48A}
+}
+@media (max-width:960px) and (prefers-color-scheme:dark){
+  .zm-note a,.zm-how a,.zm-card .fine a{color:var(--pri)}
+}
 .zm-joy{
   display:none;position:absolute;left:.7rem;bottom:.7rem;z-index:2;
   width:92px;height:92px;border-radius:50%;
@@ -156,9 +162,10 @@
         </div>
         <div class="zm-stat"><span>Time</span><strong id="zm-time">60</strong></div>
       </div>
-      <div class="zm-joy" id="zm-joy" hidden aria-label="On-screen joystick. Drag to steer.">
+      <div class="zm-joy" id="zm-joy" hidden role="application" tabindex="0" aria-label="Touch joystick" aria-describedby="zm-joy-help">
         <div class="zm-joy-knob" id="zm-joy-knob"></div>
       </div>
+      <p id="zm-joy-help" class="zm-sr">Drag the joystick to steer the cat. Release to stop.</p>
       <div class="zm-overlay" id="zm-overlay"></div>
     </div>
   </div>

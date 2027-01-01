@@ -1036,6 +1036,17 @@
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable;
   }
 
+  function focusIsInteractive() {
+    var ae = document.activeElement;
+    var tag, role;
+    if (!ae || ae === document.body || ae === document.documentElement) return false;
+    tag = ae.tagName;
+    if (tag === 'A' || tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'SUMMARY') return true;
+    if (ae.isContentEditable) return true;
+    role = ae.getAttribute('role');
+    return role === 'button' || role === 'link' || role === 'textbox' || role === 'checkbox' || role === 'switch' || role === 'menuitem' || role === 'tab';
+  }
+
   function focusIsGame() {
     if (typingOrSearch()) return false;
     var ae = document.activeElement;
@@ -1192,6 +1203,7 @@
         return;
       }
       if ((mode === 'over') && (e.code === 'Enter' || e.code === 'KeyR')) {
+        if (e.code === 'Enter' && focusIsInteractive()) return;
         e.preventDefault();
         startRound();
         return;
