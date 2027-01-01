@@ -1,108 +1,38 @@
-/* Cat Bingo — original caller game for Cat's Meow Cat Rescue.
-   Deal a 5x5 card, call cat things, and mark a row, column, or diagonal.
-*/
+/* Cat Bingo — classic 5x5 number bingo for Cat's Meow Cat Rescue. */
 (function () {
   'use strict';
 
   var BEST_KEY = 'cmcr-cat-bingo-best';
-  var SOUND_KEY = 'cmcr-cat-bingo-sound';
-  var AUTO_KEY = 'cmcr-cat-bingo-automark';
-  var FREE = { id: 'free', label: 'FREE', icon: '', free: true };
-
-  var SQUARES = [
-    { id: 'zoomies', label: 'Zoomies', icon: '💨' },
-    { id: 'biscuits', label: 'Biscuit Making', icon: '🐾' },
-    { id: 'slow-blink', label: 'Slow Blink', icon: '😌' },
-    { id: 'knocks-cup', label: 'Knocks Cup Off Table', icon: '☕' },
-    { id: 'box-sitter', label: 'Box Sitter', icon: '📦' },
-    { id: 'chirp-birds', label: 'Chirp at Birds', icon: '🐦' },
-    { id: 'loaf', label: 'Loaf Mode', icon: '🍞' },
-    { id: 'tail-flick', label: 'Tail Flick', icon: '🐈' },
-    { id: 'hairball', label: 'Hairball', icon: '🙀' },
-    { id: 'lap-nap', label: 'Lap Nap', icon: '😴' },
-    { id: 'sprint-3am', label: '3 AM Sprint', icon: '🌙' },
-    { id: 'sunbeam', label: 'Sunbeam Nap', icon: '☀️' },
-    { id: 'toe-beans', label: 'Toe Beans', icon: '🫘' },
-    { id: 'catnip', label: 'Catnip Crazy', icon: '🌿' },
-    { id: 'head-bonk', label: 'Head Bonk', icon: '😻' },
-    { id: 'purr', label: 'Purr Motor', icon: '🎵' },
-    { id: 'if-i-fits', label: 'If I Fits I Sits', icon: '📥' },
-    { id: 'scratch-post', label: 'Scratching Post', icon: '🪵' },
-    { id: 'bird-watch', label: 'Bird Watching', icon: '🪟' },
-    { id: 'under-bed', label: 'Hiding Under Bed', icon: '🛏️' },
-    { id: 'belly-trap', label: 'Belly Trap', icon: '😈' },
-    { id: 'yarn', label: 'Yarn Attack', icon: '🧶' },
-    { id: 'laser', label: 'Laser Chase', icon: '🔴' },
-    { id: 'kneading', label: 'Kneading Blanket', icon: '🧸' },
-    { id: 'keyboard', label: 'Keyboard Walker', icon: '⌨️' },
-    { id: 'water-sip', label: 'Water Glass Sip', icon: '💧' },
-    { id: 'tuna', label: 'Tuna Begging', icon: '🐟' },
-    { id: 'bag', label: 'Bag Explorer', icon: '🛍️' },
-    { id: 'window-watch', label: 'Window Watch', icon: '👀' },
-    { id: 'treat-dance', label: 'Treat Dance', icon: '💃' },
-    { id: 'chin-scratch', label: 'Chin Scratch', icon: '🥰' },
-    { id: 'paper-bag', label: 'Paper Bag Ambush', icon: '📄' },
-    { id: 'door-dash', label: 'Door Dash', icon: '🚪' },
-    { id: 'burrito', label: 'Blanket Burrito', icon: '🌯' },
-    { id: 'sink-drink', label: 'Sink Drinker', icon: '🚰' },
-    { id: 'feather', label: 'Feather Toy', icon: '🪶' },
-    { id: 'litter-kick', label: 'Litter Kick', icon: '🧹' },
-    { id: 'empty-bowl', label: 'Empty Bowl Stare', icon: '🥣' },
-    { id: 'closet', label: 'Closet Explorer', icon: '🧥' },
-    { id: 'sock-thief', label: 'Sock Thief', icon: '🧦' },
-    { id: 'plant-nibble', label: 'Plant Nibble', icon: '🪴' },
-    { id: 'curtain', label: 'Curtain Climber', icon: '🧗' },
-    { id: 'alarm', label: 'Alarm Clock Pounce', icon: '⏰' },
-    { id: 'laptop', label: 'Warm Laptop Sit', icon: '💻' },
-    { id: 'grocery', label: 'Grocery Bag Dive', icon: '🛒' },
-    { id: 'shadow', label: 'Shadow Hunter', icon: '👤' },
-    { id: 'cardboard', label: 'Cardboard Castle', icon: '🏰' },
-    { id: 'midnight', label: 'Midnight Zoom', icon: '🏃' }
-  ];
-
+  var LETTERS = ['B', 'I', 'N', 'G', 'O'];
+  var RANGES = [[1, 15], [16, 30], [31, 45], [46, 60], [61, 75]];
   var LINES = (function () {
     var lines = [];
-    var r, c, row, col, d1, d2;
+    var r, c, row, col;
     for (r = 0; r < 5; r++) {
       row = [];
       for (c = 0; c < 5; c++) row.push(r * 5 + c);
-      lines.push({ kind: 'row', index: r, name: rowName(r), cells: row });
+      lines.push({ name: 'a row', cells: row });
     }
     for (c = 0; c < 5; c++) {
       col = [];
       for (r = 0; r < 5; r++) col.push(r * 5 + c);
-      lines.push({ kind: 'col', index: c, name: colName(c), cells: col });
+      lines.push({ name: 'a column', cells: col });
     }
-    d1 = [0, 6, 12, 18, 24];
-    d2 = [4, 8, 12, 16, 20];
-    lines.push({ kind: 'diag', index: 0, name: 'the diagonal from top left', cells: d1 });
-    lines.push({ kind: 'diag', index: 1, name: 'the diagonal from top right', cells: d2 });
+    lines.push({ name: 'a diagonal', cells: [0, 6, 12, 18, 24] });
+    lines.push({ name: 'a diagonal', cells: [4, 8, 12, 16, 20] });
     return lines;
   })();
 
-  var startPanel, playPanel, winPanel, cardEl, callBtn, startBtn, againBtn;
-  var soundBtn, autoBtn, liveEl, callIcon, callLabel, callHint, calledList, calledCount;
-  var bestEl, winBestEl, winCallsEl, burstEl;
-  var reduceMotion = false;
-  var soundOn = false;
-  var autoMark = true;
-  var audio = null;
+  var cardEl, callBtn, newBtn, againBtn, callNowEl, recentEl, bestEl, hintEl, liveEl, winPanel, winCallsEl;
   var card = [];
   var marked = [];
-  var calledIds = [];
+  var called = [];
   var calledSet = {};
   var remaining = [];
-  var playing = false;
   var won = false;
   var winLine = null;
   var best = 0;
-
-  function rowName(r) {
-    return ['the top row', 'the second row', 'the middle row', 'the fourth row', 'the bottom row'][r];
-  }
-  function colName(c) {
-    return ['the first column', 'the second column', 'the middle column', 'the fourth column', 'the last column'][c];
-  }
+  var focusIdx = 0;
 
   function storageGet(key) {
     try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -123,13 +53,16 @@
     return arr;
   }
 
-  function byId(id) {
-    var i;
-    if (id === 'free') return FREE;
-    for (i = 0; i < SQUARES.length; i++) {
-      if (SQUARES[i].id === id) return SQUARES[i];
-    }
-    return null;
+  function letterFor(n) {
+    if (n <= 15) return 'B';
+    if (n <= 30) return 'I';
+    if (n <= 45) return 'N';
+    if (n <= 60) return 'G';
+    return 'O';
+  }
+
+  function callText(n) {
+    return letterFor(n) + ' ' + n;
   }
 
   function announce(text) {
@@ -138,357 +71,246 @@
     window.setTimeout(function () { liveEl.textContent = text; }, 30);
   }
 
-  function unlockAudio() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    try {
-      if (!audio) audio = new AC();
-      if (audio.state === 'suspended') audio.resume();
-    } catch (err) { /* no audio output */ }
-  }
-
-  function meow() {
-    var t, osc, gain, filter, lfo, lfoGain;
-    if (!soundOn) return;
-    unlockAudio();
-    if (!audio) return;
-    t = audio.currentTime;
-    osc = audio.createOscillator();
-    gain = audio.createGain();
-    filter = audio.createBiquadFilter();
-    lfo = audio.createOscillator();
-    lfoGain = audio.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(680, t);
-    osc.frequency.exponentialRampToValueAtTime(420, t + 0.11);
-    osc.frequency.exponentialRampToValueAtTime(540, t + 0.22);
-    osc.frequency.exponentialRampToValueAtTime(360, t + 0.34);
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(900, t);
-    filter.Q.value = 2.4;
-    lfo.frequency.value = 18;
-    lfoGain.gain.value = 18;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.07, t + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc.frequency);
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(audio.destination);
-    osc.start(t);
-    lfo.start(t);
-    osc.stop(t + 0.38);
-    lfo.stop(t + 0.38);
-  }
-
-  function purrWin() {
-    var i;
-    if (!soundOn) return;
-    unlockAudio();
-    if (!audio) return;
-    for (i = 0; i < 3; i++) {
-      tone(523 + i * 80, 0.12, 0.08 * i);
-    }
-  }
-
-  function tone(freq, dur, when) {
-    var t, o, g;
-    if (!soundOn || !audio) return;
-    t = audio.currentTime + (when || 0);
-    o = audio.createOscillator();
-    g = audio.createGain();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.045, t);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    o.connect(g);
-    g.connect(audio.destination);
-    o.start(t);
-    o.stop(t + dur + 0.02);
+  function rangeList(min, max) {
+    var list = [];
+    var n;
+    for (n = min; n <= max; n++) list.push(n);
+    return list;
   }
 
   function dealCard() {
-    var picks = shuffle(SQUARES).slice(0, 24);
-    var i;
+    var col, picks, row, idx;
     card = [];
     marked = [];
-    for (i = 0; i < 25; i++) {
-      if (i === 12) {
-        card.push(FREE);
-        marked.push(true);
-      } else {
-        card.push(picks[i > 12 ? i - 1 : i]);
-        marked.push(false);
+    for (col = 0; col < 5; col++) {
+      picks = shuffle(rangeList(RANGES[col][0], RANGES[col][1])).slice(0, 5);
+      for (row = 0; row < 5; row++) {
+        idx = row * 5 + col;
+        if (idx === 12) {
+          card[idx] = { free: true, n: 0, letter: 'N' };
+          marked[idx] = true;
+        } else {
+          card[idx] = { free: false, n: picks[row], letter: LETTERS[col] };
+          marked[idx] = false;
+        }
       }
     }
+    remaining = [];
+    for (idx = 1; idx <= 75; idx++) remaining.push(idx);
+    remaining = shuffle(remaining);
+    called = [];
+    calledSet = {};
+    won = false;
+    winLine = null;
   }
 
-  function renderCard() {
-    var html = '';
-    var i, sq, isMarked, called, win;
-    var focusedIdx = null;
-    var restore;
-    if (cardEl && document.activeElement && cardEl.contains(document.activeElement)) {
-      focusedIdx = document.activeElement.getAttribute('data-idx');
-    }
-    for (i = 0; i < 25; i++) {
-      sq = card[i];
-      isMarked = marked[i];
-      called = sq.free || !!calledSet[sq.id];
-      win = winLine && winLine.cells.indexOf(i) !== -1;
-      html += '<button type="button" class="cb-cell'
-        + (sq.free ? ' is-free' : '')
-        + (isMarked ? ' is-marked' : '')
-        + (called && !isMarked ? ' is-called' : '')
-        + (win ? ' is-win' : '')
-        + '" data-idx="' + i + '"'
-        + ' aria-pressed="' + (isMarked ? 'true' : 'false') + '"'
-        + ' aria-label="' + cellLabel(sq, isMarked, called) + '">';
-      if (sq.free) {
-        html += '<img src="logo-cats-64.png" alt="" width="28" height="28">';
-        html += '<span class="cb-cell-label">FREE</span>';
-      } else {
-        html += '<span class="cb-cell-icon" aria-hidden="true">' + sq.icon + '</span>';
-        html += '<span class="cb-cell-label">' + sq.label + '</span>';
-      }
-      html += '</button>';
-    }
-    cardEl.innerHTML = html;
-    if (focusedIdx !== null) {
-      restore = cardEl.querySelector('.cb-cell[data-idx="' + focusedIdx + '"]');
-      if (restore) restore.focus();
-    }
-  }
-
-  function cellLabel(sq, isMarked, called) {
-    if (sq.free) return 'Free square, marked';
-    if (isMarked) return sq.label + ', marked';
-    if (called) return sq.label + ', called, not marked yet';
-    return sq.label + ', not called yet';
-  }
-
-  function renderCalled() {
-    var html = '';
-    var i, item;
-    for (i = calledIds.length - 1; i >= 0; i--) {
-      item = byId(calledIds[i]);
-      html += '<li><span aria-hidden="true">' + item.icon + '</span> ' + item.label + '</li>';
-    }
-    calledList.innerHTML = html || '<li class="cb-called-empty">No calls yet. Tap Meow when you are ready.</li>';
-    calledCount.textContent = String(calledIds.length);
+  function cellCalled(idx) {
+    return card[idx].free || !!calledSet[card[idx].n];
   }
 
   function findWin() {
-    var i, line, c, ok;
+    var i, line, c;
     for (i = 0; i < LINES.length; i++) {
       line = LINES[i];
-      ok = true;
       for (c = 0; c < line.cells.length; c++) {
-        if (!marked[line.cells[c]]) { ok = false; break; }
+        if (!cellCalled(line.cells[c])) break;
       }
-      if (ok) return line;
+      if (c === line.cells.length) return line;
     }
     return null;
   }
 
-  function markIndex(idx, silent) {
-    if (!playing || won) return false;
-    if (idx < 0 || idx > 24 || marked[idx]) return false;
-    if (!card[idx].free && !calledSet[card[idx].id]) {
-      if (!silent) announce(card[idx].label + ' has not been called yet.');
-      return false;
+  function cellLabel(idx) {
+    var sq = card[idx];
+    var bits;
+    if (sq.free) return 'Free square, marked';
+    bits = sq.letter + ' ' + sq.n;
+    if (marked[idx]) bits += ', marked';
+    else bits += ', not marked';
+    if (calledSet[sq.n]) bits += ', called';
+    else bits += ', not called yet';
+    return bits;
+  }
+
+  function renderCard() {
+    var html = '';
+    var row, col, idx, sq;
+    for (row = 0; row < 5; row++) {
+      html += '<div class="cb-row" role="row">';
+      for (col = 0; col < 5; col++) {
+        idx = row * 5 + col;
+        sq = card[idx];
+        html += '<button type="button" class="cb-cell' + (sq.free ? ' is-free is-marked' : '') + '" role="gridcell" data-idx="' + idx + '" tabindex="' + (idx === focusIdx ? '0' : '-1') + '" aria-label="' + cellLabel(idx) + '"' + (sq.free ? ' aria-disabled="true"' : ' aria-pressed="false"') + '>';
+        if (sq.free) {
+          html += '<img class="cb-free-logo" src="logo-cats-64.png" alt="" width="36" height="36">';
+          html += '<span class="cb-num">FREE</span>';
+        } else {
+          html += '<img class="cb-mark" src="logo-cats-64.png" alt="" width="40" height="40">';
+          html += '<span class="cb-num">' + sq.n + '</span>';
+        }
+        html += '</button>';
+      }
+      html += '</div>';
     }
-    marked[idx] = true;
-    return true;
+    cardEl.innerHTML = html;
   }
 
-  function autoMarkCalled(id) {
-    var i;
-    if (!autoMark) return;
-    for (i = 0; i < 25; i++) {
-      if (card[i].id === id) markIndex(i, true);
+  function refreshCard() {
+    var buttons = cardEl.querySelectorAll('.cb-cell');
+    var i, btn, idx, win;
+    for (i = 0; i < buttons.length; i++) {
+      btn = buttons[i];
+      idx = parseInt(btn.getAttribute('data-idx'), 10);
+      win = winLine && winLine.cells.indexOf(idx) !== -1;
+      btn.classList.toggle('is-called', !card[idx].free && !!calledSet[card[idx].n] && !marked[idx]);
+      btn.classList.toggle('is-marked', !!marked[idx]);
+      btn.classList.toggle('is-win', !!win);
+      btn.setAttribute('aria-label', cellLabel(idx));
+      btn.tabIndex = idx === focusIdx ? 0 : -1;
+      if (!card[idx].free) btn.setAttribute('aria-pressed', marked[idx] ? 'true' : 'false');
     }
   }
 
-  function showReveal(item) {
-    callIcon.textContent = item.icon;
-    callLabel.textContent = item.label;
-    callHint.textContent = cardHas(item.id)
-      ? (autoMark ? 'On your card — marked!' : 'On your card — tap the square to mark it.')
-      : 'Not on this card. Keep going!';
-    callIcon.parentElement.classList.remove('is-pop');
-    if (!reduceMotion) {
-      void callIcon.parentElement.offsetWidth;
-      callIcon.parentElement.classList.add('is-pop');
-    }
-  }
-
-  function cardHas(id) {
-    var i;
-    for (i = 0; i < 25; i++) if (card[i].id === id) return true;
-    return false;
-  }
-
-  function nextCall() {
-    var id, item, idx;
-    if (!playing || won) return;
-    if (!remaining.length) {
-      announce('Every cat thing has been called.');
+  function renderRecent() {
+    var html = '';
+    var i, start;
+    if (!called.length) {
+      recentEl.innerHTML = '<li class="is-empty">No calls yet</li>';
       return;
     }
-    idx = Math.floor(Math.random() * remaining.length);
-    id = remaining.splice(idx, 1)[0];
-    item = byId(id);
-    calledIds.push(id);
-    calledSet[id] = true;
-    autoMarkCalled(id);
-    showReveal(item);
-    renderCard();
-    renderCalled();
-    meow();
-    announce('Called: ' + item.label + '. ' + calledIds.length + ' calls so far.');
-    checkWin();
-  }
-
-  function checkWin() {
-    var line = findWin();
-    if (!line) return;
-    won = true;
-    winLine = line;
-    playing = false;
-    renderCard();
-    saveBest(calledIds.length);
-    showWin(line);
-  }
-
-  function saveBest(calls) {
-    if (!best || calls < best) {
-      best = calls;
-      storageSet(BEST_KEY, String(best));
+    start = Math.max(0, called.length - 5);
+    for (i = called.length - 1; i >= start; i--) {
+      html += '<li>' + callText(called[i]) + '</li>';
     }
-    updateBest();
+    recentEl.innerHTML = html;
   }
 
   function updateBest() {
-    var text = best ? ('Fewest calls to BINGO: ' + best) : 'No BINGO yet — deal a card and play.';
-    if (bestEl) bestEl.textContent = text;
-    if (winBestEl) winBestEl.textContent = best ? ('Best: ' + best + ' calls') : '';
+    bestEl.textContent = best ? ('Fewest calls to BINGO: ' + best) : 'No BINGO yet';
+  }
+
+  function showHint(text) {
+    if (!hintEl) return;
+    hintEl.hidden = !text;
+    hintEl.textContent = text || '';
+  }
+
+  function focusCell(idx) {
+    var btn;
+    focusIdx = idx;
+    refreshCard();
+    btn = cardEl.querySelector('.cb-cell[data-idx="' + idx + '"]');
+    if (btn) btn.focus();
+  }
+
+  function toggleMark(idx) {
+    var sq;
+    if (won || idx < 0 || idx > 24) return;
+    sq = card[idx];
+    if (sq.free) {
+      announce('Free square, already marked.');
+      return;
+    }
+    marked[idx] = !marked[idx];
+    focusIdx = idx;
+    refreshCard();
+    focusCell(idx);
+    if (marked[idx] && !calledSet[sq.n]) {
+      showHint(sq.letter + ' ' + sq.n + ' has not been called yet.');
+      announce('Marked ' + sq.letter + ' ' + sq.n + '. That number has not been called yet.');
+    } else {
+      showHint('');
+      announce((marked[idx] ? 'Marked ' : 'Unmarked ') + sq.letter + ' ' + sq.n + '.');
+    }
   }
 
   function showWin(line) {
-    winCallsEl.textContent = 'BINGO in ' + calledIds.length + ' calls on ' + line.name + '.';
+    won = true;
+    winLine = line;
+    refreshCard();
+    if (!best || called.length < best) {
+      best = called.length;
+      storageSet(BEST_KEY, String(best));
+    }
     updateBest();
+    winCallsEl.textContent = 'BINGO in ' + called.length + ' calls on ' + line.name + '.';
     winPanel.hidden = false;
-    playPanel.classList.add('is-won');
-    burst(line);
-    purrWin();
-    announce('BINGO! You filled ' + line.name + ' in ' + calledIds.length + ' calls.');
+    announce('BINGO! You filled ' + line.name + ' in ' + called.length + ' calls.');
     window.setTimeout(function () {
       if (againBtn) againBtn.focus();
-    }, reduceMotion ? 0 : 280);
-  }
-
-  function burst() {
-    var i, el, n;
-    if (!burstEl) return;
-    burstEl.innerHTML = '';
-    if (reduceMotion) return;
-    n = 18;
-    for (i = 0; i < n; i++) {
-      el = document.createElement('span');
-      el.className = 'cb-paw';
-      el.textContent = i % 3 === 0 ? '🐾' : (i % 3 === 1 ? '✨' : '🎉');
-      el.style.left = (8 + Math.random() * 84) + '%';
-      el.style.animationDelay = (Math.random() * 0.35) + 's';
-      el.style.setProperty('--dx', ((Math.random() * 80) - 40) + 'px');
-      burstEl.appendChild(el);
-    }
+    }, 0);
   }
 
   function hideWin() {
     winPanel.hidden = true;
-    playPanel.classList.remove('is-won');
-    if (burstEl) burstEl.innerHTML = '';
   }
 
-  function startGame() {
+  function newCard() {
     dealCard();
-    calledIds = [];
-    calledSet = {};
-    remaining = SQUARES.map(function (s) { return s.id; });
-    playing = true;
-    won = false;
-    winLine = null;
+    focusIdx = 0;
     hideWin();
-    startPanel.hidden = true;
-    playPanel.hidden = false;
-    callIcon.textContent = '🎱';
-    callLabel.textContent = 'Ready when you are';
-    callHint.textContent = autoMark
-      ? 'Auto-mark is on. Tap Meow and the card fills itself.'
-      : 'Auto-mark is off. After a call, tap the matching square.';
+    callNowEl.textContent = '—';
+    showHint('');
     renderCard();
-    renderCalled();
-    announce('Card dealt. Free square is marked. Tap Meow for the first call.');
+    renderRecent();
+    updateBest();
+    announce('New card dealt. The free square is marked. Call next to start.');
     callBtn.focus();
   }
 
-  function setSound(on) {
-    soundOn = !!on;
-    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
-    storageSet(SOUND_KEY, soundOn ? 'on' : 'off');
-    if (soundOn) unlockAudio();
-  }
-
-  function setAuto(on) {
-    autoMark = !!on;
-    autoBtn.setAttribute('aria-pressed', autoMark ? 'true' : 'false');
-    autoBtn.textContent = autoMark ? 'Auto-mark on' : 'Auto-mark off';
-    storageSet(AUTO_KEY, autoMark ? 'on' : 'off');
-    if (playing && !won) {
-      callHint.textContent = autoMark
-        ? 'Auto-mark is on. Called squares mark themselves.'
-        : 'Auto-mark is off. Tap a called square to mark it.';
+  function callNext() {
+    var n;
+    if (won) return;
+    if (!remaining.length) {
+      announce('Every number has been called.');
+      return;
     }
+    n = remaining.pop();
+    called.push(n);
+    calledSet[n] = true;
+    callNowEl.textContent = callText(n);
+    renderRecent();
+    refreshCard();
+    announce('Called ' + callText(n) + '.');
+    winLine = findWin();
+    if (winLine) showWin(winLine);
   }
 
   function onCardClick(e) {
     var btn = e.target.closest('.cb-cell');
-    var idx;
     if (!btn || !cardEl.contains(btn)) return;
-    idx = parseInt(btn.getAttribute('data-idx'), 10);
-    if (autoMark) {
-      announce(cellLabel(card[idx], marked[idx], card[idx].free || !!calledSet[card[idx].id]));
-      return;
-    }
-    if (markIndex(idx, false)) {
-      renderCard();
-      announce('Marked ' + card[idx].label + '.');
-      checkWin();
+    toggleMark(parseInt(btn.getAttribute('data-idx'), 10));
+  }
+
+  function onCardKey(e) {
+    var idx = focusIdx;
+    var row = Math.floor(idx / 5);
+    var col = idx % 5;
+    if (e.key === 'ArrowRight') { e.preventDefault(); focusCell(row * 5 + Math.min(4, col + 1)); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); focusCell(row * 5 + Math.max(0, col - 1)); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); focusCell(Math.min(4, row + 1) * 5 + col); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); focusCell(Math.max(0, row - 1) * 5 + col); }
+    else if (e.key === 'Home') { e.preventDefault(); focusCell(row * 5); }
+    else if (e.key === 'End') { e.preventDefault(); focusCell(row * 5 + 4); }
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleMark(idx);
     }
   }
 
-  function onKey(e) {
-    if (e.key === ' ' || e.key === 'Enter') {
-      if (e.target === callBtn || (playing && !won && e.target === document.body)) {
-        if (e.target === document.body) {
-          e.preventDefault();
-          nextCall();
-        }
-      }
-    }
+  function onCardFocus(e) {
+    var btn = e.target.closest('.cb-cell');
+    if (!btn) return;
+    focusIdx = parseInt(btn.getAttribute('data-idx'), 10);
   }
 
   function bind() {
-    startBtn.addEventListener('click', startGame);
-    againBtn.addEventListener('click', startGame);
-    callBtn.addEventListener('click', nextCall);
-    soundBtn.addEventListener('click', function () { setSound(!soundOn); });
-    autoBtn.addEventListener('click', function () { setAuto(!autoMark); });
+    callBtn.addEventListener('click', callNext);
+    newBtn.addEventListener('click', newCard);
+    againBtn.addEventListener('click', newCard);
     cardEl.addEventListener('click', onCardClick);
-    document.addEventListener('keydown', onKey);
+    cardEl.addEventListener('keydown', onCardKey);
+    cardEl.addEventListener('focusin', onCardFocus);
     winPanel.addEventListener('keydown', function (e) {
       var nodes, first, last;
       if (e.key !== 'Tab' || winPanel.hidden) return;
@@ -507,49 +329,34 @@
   }
 
   function init() {
-    startPanel = document.getElementById('cb-start');
-    playPanel = document.getElementById('cb-play');
-    winPanel = document.getElementById('cb-win');
     cardEl = document.getElementById('cb-card');
     callBtn = document.getElementById('cb-call');
-    startBtn = document.getElementById('cb-start-btn');
+    newBtn = document.getElementById('cb-new');
     againBtn = document.getElementById('cb-again');
-    soundBtn = document.getElementById('cb-sound');
-    autoBtn = document.getElementById('cb-auto');
-    liveEl = document.getElementById('cb-live');
-    callIcon = document.getElementById('cb-call-icon');
-    callLabel = document.getElementById('cb-call-label');
-    callHint = document.getElementById('cb-call-hint');
-    calledList = document.getElementById('cb-called');
-    calledCount = document.getElementById('cb-called-count');
+    callNowEl = document.getElementById('cb-call-now');
+    recentEl = document.getElementById('cb-recent');
     bestEl = document.getElementById('cb-best');
-    winBestEl = document.getElementById('cb-win-best');
+    hintEl = document.getElementById('cb-hint');
+    liveEl = document.getElementById('cb-live');
+    winPanel = document.getElementById('cb-win');
     winCallsEl = document.getElementById('cb-win-calls');
-    burstEl = document.getElementById('cb-burst');
-    reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     best = parseInt(storageGet(BEST_KEY) || '0', 10) || 0;
-    soundOn = storageGet(SOUND_KEY) === 'on';
-    autoMark = storageGet(AUTO_KEY) !== 'off';
-    setSound(soundOn);
-    setAuto(autoMark);
-    updateBest();
     bind();
+    newCard();
     window.CatBingo = {
-      squares: SQUARES,
-      lines: LINES,
-      findWin: findWin,
       getState: function () {
         return {
           card: card,
           marked: marked.slice(),
-          calledIds: calledIds.slice(),
-          playing: playing,
+          called: called.slice(),
           won: won,
           winLine: winLine,
-          calls: calledIds.length,
+          calls: called.length,
           best: best
         };
-      }
+      },
+      callNext: callNext,
+      newCard: newCard
     };
   }
 
