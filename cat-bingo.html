@@ -46,14 +46,43 @@
   background:#FFF9F2;color:#2D1810;border:1px solid #E8DDD2;border-radius:14px;
   box-shadow:0 10px 28px rgba(45,24,16,.08);
 }
-.cb-caller{padding:.65rem .7rem .6rem;text-align:center}
+.cb-caller{position:relative;padding:.65rem .7rem .6rem;text-align:center}
 .cb-call-kicker{
   font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5C4E45;margin:0 0 .2rem;
 }
 .cb-ball-stage{
+  position:relative;
   display:flex;align-items:center;justify-content:center;
   min-height:6.4rem;margin:0 0 .15rem;
 }
+.cb-ball-wrap{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:7.3rem;height:7.3rem;
+}
+.cb-ring{
+  position:absolute;inset:0;width:100%;height:100%;
+  transform:rotate(-90deg);pointer-events:none;
+}
+.cb-ring circle{fill:none;stroke-width:6}
+.cb-ring .cb-ring-track{stroke:#E8DDD2}
+.cb-ring .cb-ring-value{stroke:#8B1A1A;stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+.cb-next{
+  margin:.1rem 0 0;font-family:'Fredoka',var(--serif);font-weight:700;
+  font-size:1.15rem;line-height:1.15;color:#2D1810;
+}
+.cb-next[hidden]{display:none !important}
+.cb-start{
+  position:absolute;inset:.35rem;z-index:5;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.2rem;border-radius:12px;pointer-events:none;
+  background:#FFF9F2;color:#2D1810;border:1px solid #E8DDD2;
+}
+.cb-start[hidden]{display:none !important}
+.cb-start-num{
+  font-family:'Fredoka',var(--serif);font-weight:700;
+  font-size:clamp(2.6rem,8vw,4.2rem);line-height:1;color:#2D1810;
+}
+.cb-start-skip{margin:0;font-size:.78rem;font-weight:700;color:#5C4E45}
 .cb-ball{
   width:6.1rem;height:6.1rem;border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -192,6 +221,8 @@
 .cb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 @media (prefers-reduced-motion:reduce){
   .cb-ball.is-pop{animation:cb-ball-fade .28s ease}
+  .cb-ring .cb-ring-value{transition:none}
+  .cb-ring{display:none}
 }
 @media (prefers-color-scheme:dark){
   .cb-note a,.cb-how a{color:#F3D48A}
@@ -204,17 +235,14 @@
   .cb-how ol,.cb-note{color:#746758}
 }
 @media (max-width:960px){
-  html{scroll-padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
-  body{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
-  .cb-board-wrap,#cb-card{scroll-margin-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
-  main{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))}
   .cb-hint{top:6.4rem}
 }
 @media (max-width:800px){
   .cb-stage{grid-template-columns:minmax(13.2rem,15.5rem) minmax(0,1fr);width:min(46rem,calc(100% - 1rem));margin-top:.35rem;gap:.5rem}
   .cb-caller{display:grid;grid-template-columns:1fr 1fr;gap:.28rem .4rem;text-align:center;padding:.45rem}
-  .cb-call-kicker,.cb-ball-stage,.cb-call-now,.cb-calls,.cb-speed,.cb-sound,.cb-new,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
+  .cb-call-kicker,.cb-ball-stage,.cb-call-now,.cb-next,.cb-calls,.cb-speed,.cb-sound,.cb-new,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
   .cb-ball-stage{min-height:4.4rem}
+  .cb-ball-wrap{width:5.1rem;height:5.1rem}
   .cb-ball{width:4.2rem;height:4.2rem}
   .cb-ball-letter{font-size:.78rem}
   .cb-ball-num{font-size:1.3rem}
@@ -230,8 +258,12 @@
   .cb-call-kicker,.cb-best{display:none}
   .cb-sound,.cb-new{grid-column:auto}
   .cb-call-now{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
-  .cb-ball-stage{min-height:3.15rem;margin:0}
-  .cb-ball{width:3.05rem;height:3.05rem;border-width:2px}
+  .cb-ball-stage{min-height:4.6rem;margin:0}
+  .cb-ball-wrap{width:3.7rem;height:3.7rem}
+  .cb-ball{width:3.15rem;height:3.15rem;border-width:2px}
+  .cb-next{font-size:1rem;margin:0}
+  .cb-start-num{font-size:2.1rem}
+  .cb-start-skip{font-size:.68rem}
   .cb-ball-letter{font-size:.62rem}
   .cb-ball-num{font-size:1.02rem}
   .cb-calls{margin:0}
@@ -251,10 +283,11 @@
   .cb-hero{padding:.1rem .7rem .08rem}
   .cb-stage{margin-top:.12rem;gap:.16rem}
   .cb-caller{padding:.22rem .3rem .18rem}
-  .cb-ball-stage{min-height:2.9rem}
-  .cb-ball{width:2.75rem;height:2.75rem}
-  .cb-board-wrap{padding:.24rem}
-  .cb-letters,.cb-card{gap:.14rem}
+  .cb-ball-stage{min-height:4.5rem}
+  .cb-ball-wrap{width:3.55rem;height:3.55rem}
+  .cb-ball{width:3.05rem;height:3.05rem}
+  .cb-board-wrap{padding:.32rem}
+  .cb-letters,.cb-card{gap:.2rem}
   .cb-letters span{font-size:.92rem}
 }
 @media (max-height:760px) and (min-width:801px){
@@ -263,6 +296,7 @@
   .cb-stage{margin-top:.32rem}
   .cb-caller{padding:.45rem .55rem .4rem}
   .cb-ball-stage{min-height:5.1rem}
+  .cb-ball-wrap{width:5.8rem;height:5.8rem}
   .cb-ball{width:4.9rem;height:4.9rem}
   .cb-ball-num{font-size:1.5rem}
   .cb-call-now{font-size:1rem;min-height:1rem}
@@ -272,7 +306,7 @@
 }
 </style>
 </head>
-<body>
+<body class="no-sticky-cta">
 <div id="header-mount"></div>
 <main id="main" tabindex="-1">
   <header class="cb-hero">
@@ -284,12 +318,24 @@
     <section class="cb-caller" aria-labelledby="cb-call-label">
       <p class="cb-call-kicker" id="cb-call-label">Current call</p>
       <div class="cb-ball-stage">
-        <div class="cb-ball is-empty" id="cb-ball" aria-hidden="true">
-          <span class="cb-ball-letter" id="cb-ball-letter"> </span>
-          <span class="cb-ball-num" id="cb-ball-num">—</span>
+        <div class="cb-ball-wrap">
+          <svg class="cb-ring" id="cb-ring" viewBox="0 0 120 120" aria-hidden="true" hidden>
+            <circle class="cb-ring-track" cx="60" cy="60" r="54"></circle>
+            <circle class="cb-ring-value" id="cb-ring-value" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <div class="cb-ball is-empty" id="cb-ball" aria-hidden="true">
+            <span class="cb-ball-letter" id="cb-ball-letter"> </span>
+            <span class="cb-ball-num" id="cb-ball-num">—</span>
+          </div>
+        </div>
+        <div class="cb-start" id="cb-start" hidden>
+          <p class="cb-start-num" id="cb-start-num">3</p>
+          <p class="cb-start-skip">Press again or Esc to skip</p>
         </div>
       </div>
       <p class="cb-call-now" id="cb-call-now">—</p>
+      <p class="cb-next" id="cb-next" hidden>Next ball in 5</p>
+      <p class="cb-sr" id="cb-next-eq"></p>
       <p class="cb-calls" id="cb-calls">Calls: 0</p>
       <button type="button" class="btn btn--pri cb-call" id="cb-call">Call next</button>
       <button type="button" class="btn btn--outline cb-auto" id="cb-auto" aria-pressed="false">Play auto-call</button>
@@ -332,7 +378,7 @@
     <h2 id="cb-how-title">How to play</h2>
     <ol>
       <li><strong>New Card</strong> deals a random 5×5 card. B is 1–15, I is 16–30, N is 31–45, G is 46–60, and O is 61–75. The middle square is free.</li>
-      <li><strong>Call next</strong> draws a ball, or use <strong>Play auto-call</strong> to hear a new ball every few seconds. Tap a square to mark it, and tap again to unmark it. Use <strong>Sound on</strong> to mute the caller.</li>
+      <li><strong>Call next</strong> or <strong>Play auto-call</strong> starts a 3-2-1 countdown, then draws a ball. Auto-call shows the seconds until the next ball. Tap a square to mark it, and tap again to unmark it. Use <strong>Sound on</strong> to mute the caller.</li>
       <li><strong>BINGO</strong> when a row, column, or diagonal is filled with squares you marked after they were called. The free square counts. Then play again, adopt, or donate.</li>
     </ol>
   </section>

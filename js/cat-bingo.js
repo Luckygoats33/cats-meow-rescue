@@ -25,7 +25,7 @@
   })();
 
   var cardEl, callBtn, newBtn, againBtn, autoBtn, soundBtn, speedEl, callNowEl, callsEl, recentEl, bestEl, hintEl, liveEl, winPanel, winCallsEl;
-  var ballEl, ballLetterEl, ballNumEl;
+  var ballEl, ballLetterEl, ballNumEl, startEl, startNumEl, nextEl, nextEqEl, ringEl, ringValueEl;
   var card = [];
   var marked = [];
   var called = [];
@@ -47,6 +47,18 @@
   var audioCtx = null;
   var audioUnlocked = false;
   var lastSpeech = '';
+  var startActive = false;
+  var startStep = 0;
+  var startTimer = 0;
+  var startMode = '';
+  var startSkipBtn = null;
+  var nextActive = false;
+  var nextFrozen = false;
+  var nextEndsAt = 0;
+  var nextLeftMs = 0;
+  var nextRaf = 0;
+  var nextShownSec = -1;
+  var RING = 2 * Math.PI * 54;
 
   function storageGet(key) {
     try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -209,6 +221,62 @@
       osc.start(now);
       osc.stop(now + 0.15);
     } catch (err) { /* pop is optional */ }
+  }
+
+  function playTick(soft) {
+    var osc, gain, now;
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      now = audioCtx.currentTime;
+      osc = audioCtx.createOscillator();
+      gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(soft ? 660 : 880, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(soft ? 0.05 : 0.12, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + (soft ? 0.08 : 0.12));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } catch (err) { /* tick is optional */ }
+  }
+
+  function speakText(text) {
+    var synth = speechApi();
+    var utter, token;
+    if (!voiceWillSpeak()) return false;
+    cancelSpeech(false);
+    token = speechToken;
+    try {
+      utter = new window.SpeechSynthesisUtterance(text);
+      utter.lang = (chosenVoice && chosenVoice.lang) || 'en-US';
+      utter.rate = 1;
+      if (chosenVoice) {
+        try { utter.voice = chosenVoice; } catch (err) { /* keep the default voice */ }
+      }
+      lastSpeech = utter.text;
+      speechBusy = true;
+      utter.onend = utter.onerror = function () {
+        if (token !== speechToken) return;
+        flushSpeechWaiters();
+      };
+      synth.speak(utter);
+      speechWatch = window.setTimeout(function () {
+        if (token !== speechToken) return;
+        flushSpeechWaiters();
+      }, 4000);
+      return true;
+    } catch (err) {
+      flushSpeechWaiters();
+      return false;
+    }
   }
 
   function speakCall(n) {
@@ -467,8 +535,148 @@
     }
   }
 
+  function stopNextLoop() {
+    if (nextRaf) {
+      window.cancelAnimationFrame(nextRaf);
+      nextRaf = 0;
+    }
+  }
+
+  function hideNextCountdown() {
+    nextActive = false;
+    nextFrozen = false;
+    nextEndsAt = 0;
+    nextLeftMs = 0;
+    nextShownSec = -1;
+    stopNextLoop();
+    clearAutoTimer();
+    if (nextEl) {
+      nextEl.hidden = true;
+      nextEl.textContent = '';
+    }
+    if (nextEqEl) nextEqEl.textContent = '';
+    if (ringEl) ringEl.hidden = true;
+  }
+
+  function paintNextCountdown(leftMs) {
+    var sec = Math.max(0, Math.ceil(leftMs / 1000));
+    var label = 'Next ball in ' + sec;
+    var progress = autoSpeed ? Math.max(0, Math.min(1, leftMs / autoSpeed)) : 0;
+    if (nextEl) {
+      nextEl.hidden = false;
+      nextEl.textContent = label;
+    }
+    if (nextEqEl) nextEqEl.textContent = label;
+    if (ringEl && ringValueEl) {
+      ringEl.hidden = false;
+      ringValueEl.style.strokeDasharray = String(RING);
+      ringValueEl.style.strokeDashoffset = String(RING * (1 - progress));
+    }
+    if (sec !== nextShownSec) {
+      nextShownSec = sec;
+      if (sec > 0 && sec <= 3) playTick(true);
+    }
+  }
+
+  function nextLoop() {
+    var left;
+    nextRaf = 0;
+    if (!nextActive || nextFrozen || !autoPlaying || won) return;
+    left = Math.max(0, nextEndsAt - Date.now());
+    nextLeftMs = left;
+    paintNextCountdown(left);
+    if (left <= 0) {
+      hideNextCountdown();
+      if (autoPlaying && !won && !document.hidden) callNext();
+      return;
+    }
+    nextRaf = window.requestAnimationFrame(nextLoop);
+  }
+
+  function beginNextCountdown(leftMs) {
+    nextActive = true;
+    nextFrozen = false;
+    nextLeftMs = leftMs;
+    nextEndsAt = Date.now() + leftMs;
+    nextShownSec = -1;
+    paintNextCountdown(leftMs);
+    stopNextLoop();
+    nextRaf = window.requestAnimationFrame(nextLoop);
+  }
+
+  function freezeNextCountdown() {
+    if (!nextActive || nextFrozen) return;
+    nextLeftMs = Math.max(0, nextEndsAt - Date.now());
+    nextFrozen = true;
+    stopNextLoop();
+    paintNextCountdown(nextLeftMs);
+  }
+
+  function clearStartTimer() {
+    if (startTimer) {
+      window.clearTimeout(startTimer);
+      startTimer = 0;
+    }
+  }
+
+  function hideStartCountdown() {
+    startActive = false;
+    startStep = 0;
+    startMode = '';
+    startSkipBtn = null;
+    clearStartTimer();
+    if (startEl) startEl.hidden = true;
+  }
+
+  function finishStartCountdown() {
+    var mode = startMode;
+    hideStartCountdown();
+    cancelSpeech(false);
+    announce('Go!');
+    if (mode === 'auto') {
+      autoPlaying = true;
+      updateAutoBtn();
+      callNext();
+    } else {
+      callNext();
+    }
+  }
+
+  function showStartStep() {
+    var labels = ['3', '2', '1', 'Go!'];
+    var label;
+    if (!startActive) return;
+    label = labels[startStep] || 'Go!';
+    if (startNumEl) startNumEl.textContent = label;
+    playTick(false);
+    speakText(label === 'Go!' ? 'Go' : label);
+    if (startStep >= 3) {
+      startTimer = window.setTimeout(finishStartCountdown, 700);
+      return;
+    }
+    startStep += 1;
+    startTimer = window.setTimeout(showStartStep, 1000);
+  }
+
+  function beginStartCountdown(mode, btn) {
+    unlockAudio();
+    if (won || startActive) return;
+    startActive = true;
+    startMode = mode;
+    startSkipBtn = btn || null;
+    startStep = 0;
+    if (startEl) startEl.hidden = false;
+    showStartStep();
+  }
+
+  function skipStartCountdown() {
+    if (!startActive) return;
+    finishStartCountdown();
+  }
+
   function pauseAuto() {
     autoPlaying = false;
+    freezeNextCountdown();
     clearAutoTimer();
     speechWaiters = [];
     updateAutoBtn();
@@ -479,25 +687,48 @@
     if (!autoPlaying || won || document.hidden) return;
     whenSpeechDone(function () {
       if (!autoPlaying || won || document.hidden) return;
-      autoTimer = window.setTimeout(function () {
-        autoTimer = 0;
-        if (!autoPlaying || won || document.hidden) return;
-        callNext();
-      }, autoSpeed);
+      beginNextCountdown(autoSpeed);
     });
   }
 
   function startAuto() {
     unlockAudio();
-    if (won) return;
+    if (won || startActive) return;
+    if (!called.length) {
+      beginStartCountdown('auto', autoBtn);
+      return;
+    }
     autoPlaying = true;
     updateAutoBtn();
+    if (nextActive && nextFrozen) {
+      beginNextCountdown(nextLeftMs || autoSpeed);
+      return;
+    }
     callNext();
   }
 
   function toggleAuto() {
+    if (startActive && startMode === 'auto') {
+      skipStartCountdown();
+      return;
+    }
     if (autoPlaying) pauseAuto();
     else startAuto();
+  }
+
+  function requestCall() {
+    unlockAudio();
+    if (won) return;
+    if (startActive && startMode === 'manual') {
+      skipStartCountdown();
+      return;
+    }
+    if (startActive) return;
+    if (!called.length) {
+      beginStartCountdown('manual', callBtn);
+      return;
+    }
+    callNext();
   }
 
   function setSound(on) {
@@ -533,6 +764,8 @@
     won = true;
     winLine = line;
     pauseAuto();
+    hideNextCountdown();
+    hideStartCountdown();
     refreshCard();
     if (!best || called.length < best) {
       best = called.length;
@@ -553,6 +786,8 @@
 
   function newCard() {
     pauseAuto();
+    hideNextCountdown();
+    hideStartCountdown();
     cancelSpeech(false);
     dealCard();
     focusIdx = 0;
@@ -628,14 +863,12 @@
     if (speed !== 8000 && speed !== 5000 && speed !== 3000) return;
     autoSpeed = speed;
     updateSpeedBtns();
-    if (autoPlaying) scheduleAuto();
+    if (autoPlaying && nextActive && !nextFrozen) beginNextCountdown(autoSpeed);
+    else if (autoPlaying) scheduleAuto();
   }
 
   function bind() {
-    callBtn.addEventListener('click', function () {
-      unlockAudio();
-      callNext();
-    });
+    callBtn.addEventListener('click', requestCall);
     autoBtn.addEventListener('click', toggleAuto);
     soundBtn.addEventListener('click', function () {
       unlockAudio();
@@ -649,6 +882,12 @@
     cardEl.addEventListener('focusin', onCardFocus);
     document.addEventListener('pointerdown', unlockAudio, { once: true });
     document.addEventListener('keydown', unlockAudio, { once: true });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && startActive) {
+        e.preventDefault();
+        skipStartCountdown();
+      }
+    });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) pauseAuto();
     });
@@ -689,6 +928,16 @@
     ballEl = document.getElementById('cb-ball');
     ballLetterEl = document.getElementById('cb-ball-letter');
     ballNumEl = document.getElementById('cb-ball-num');
+    startEl = document.getElementById('cb-start');
+    startNumEl = document.getElementById('cb-start-num');
+    nextEl = document.getElementById('cb-next');
+    nextEqEl = document.getElementById('cb-next-eq');
+    ringEl = document.getElementById('cb-ring');
+    ringValueEl = document.getElementById('cb-ring-value');
+    if (ringValueEl) {
+      ringValueEl.style.strokeDasharray = String(RING);
+      ringValueEl.style.strokeDashoffset = String(RING);
+    }
     best = parseInt(storageGet(BEST_KEY) || '0', 10) || 0;
     storedSound = storageGet(SOUND_KEY);
     soundOn = storedSound !== 'off';
@@ -716,10 +965,17 @@
           soundOn: soundOn,
           autoPlaying: autoPlaying,
           autoSpeed: autoSpeed,
-          lastSpeech: lastSpeech
+          lastSpeech: lastSpeech,
+          startActive: startActive,
+          startLabel: startNumEl ? startNumEl.textContent : '',
+          nextActive: nextActive,
+          nextFrozen: nextFrozen,
+          nextLeftMs: nextLeftMs
         };
       },
       callNext: callNext,
+      requestCall: requestCall,
+      skipStart: skipStartCountdown,
       newCard: newCard,
       mark: toggleMark,
       startAuto: startAuto,
