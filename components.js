@@ -169,7 +169,8 @@
   var skipEl = document.querySelector('a.skip-link');
   if (skipEl) skipEl.setAttribute('href', '#' + mainEl.id);
   if (footerMount && !document.querySelector('.site-footer')) {
-    footerMount.outerHTML = footerHTML + stickyBarHTML;
+    var hideSticky = document.body && document.body.classList.contains('no-sticky-cta');
+    footerMount.outerHTML = footerHTML + (hideSticky ? '' : stickyBarHTML);
   }
 
   // === EVENT LISTENERS ===
