@@ -52,8 +52,9 @@
 }
 .cb-call-now{
   font-family:'Fredoka',var(--serif);font-weight:700;font-size:clamp(2rem,4vw,2.7rem);
-  line-height:1;color:#2D1810;min-height:2.7rem;margin:0 0 .55rem;
+  line-height:1;color:#2D1810;min-height:2.7rem;margin:0 0 .2rem;
 }
+.cb-calls{margin:0 0 .45rem;font-size:.86rem;font-weight:800;color:#2D1810}
 .cb-call,.cb-new,.cb-again{
   min-height:48px;min-width:44px;width:100%;justify-content:center;
   font-family:'Fredoka',var(--serif);font-size:1.05rem;font-weight:700;
@@ -95,14 +96,19 @@
   background:rgba(255,255,255,.82);border-radius:999px;padding:.08rem .28rem;
 }
 .cb-cell.is-called{border-color:#D4A017;box-shadow:inset 0 0 0 1px #D4A017}
-.cb-cell.is-marked{background:#B22222;border-color:#8B1A1A}
-.cb-cell.is-marked .cb-num{color:#FFF9F2;background:rgba(139,26,26,.92)}
+.cb-cell.is-marked:not(.is-free){background:#B22222;border-color:#8B1A1A}
+.cb-cell.is-marked:not(.is-free) .cb-num{color:#FFF9F2;background:rgba(139,26,26,.92)}
 .cb-cell.is-marked img.cb-mark{opacity:.28}
 .cb-cell.is-win{background:#D4A017;border-color:#B8890F}
 .cb-cell.is-win .cb-num{color:#2D1810;background:rgba(255,249,242,.88)}
 .cb-cell.is-free{background:#F3D48A;border-color:#D4A017;flex-direction:column;gap:.05rem}
 .cb-cell.is-free img.cb-free-logo{position:relative;width:52%;height:auto;max-height:58%;opacity:1;z-index:1}
-.cb-cell.is-free .cb-num{font-size:.62rem;letter-spacing:.06em;background:transparent;padding:0}
+.cb-cell.is-free .cb-num,
+.cb-cell.is-free.is-marked .cb-num,
+.cb-cell.is-free.is-win .cb-num{
+  color:#2D1810;background:transparent;padding:0;
+  font-size:14px;font-weight:700;letter-spacing:.04em;line-height:1.1;
+}
 .cb-cell:focus-visible,.cb-call:focus-visible,.cb-new:focus-visible,.cb-win a:focus-visible,.cb-win button:focus-visible{
   outline:3px solid #D4A017;outline-offset:2px;
 }
@@ -142,7 +148,7 @@
 @media (max-width:800px){
   .cb-stage{grid-template-columns:1fr;width:min(26rem,calc(100% - 1rem));margin-top:.4rem}
   .cb-caller{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .5rem;text-align:center;padding:.55rem}
-  .cb-call-kicker,.cb-call-now,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
+  .cb-call-kicker,.cb-call-now,.cb-calls,.cb-recent-label,.cb-recent,.cb-best,.cb-hint{grid-column:1 / -1}
   .cb-call-now{font-size:1.8rem;min-height:1.8rem;margin:0}
   .cb-new{margin-top:0}
   .cb-hero{padding:.4rem .75rem .35rem}
@@ -171,6 +177,7 @@
     <section class="cb-caller" aria-labelledby="cb-call-label">
       <p class="cb-call-kicker" id="cb-call-label">Current call</p>
       <p class="cb-call-now" id="cb-call-now">—</p>
+      <p class="cb-calls" id="cb-calls">Calls: 0</p>
       <button type="button" class="btn btn--pri cb-call" id="cb-call">Call next</button>
       <button type="button" class="btn btn--outline cb-new" id="cb-new">New Card</button>
       <p class="cb-recent-label" id="cb-recent-label">Recent calls</p>
@@ -184,7 +191,7 @@
     <section class="cb-board-wrap" aria-labelledby="cb-card-title">
       <h2 id="cb-card-title" class="cb-sr">Your bingo card</h2>
       <div class="cb-letters" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
-      <div class="cb-card" id="cb-card" role="grid" aria-label="Bingo card"></div>
+      <div class="cb-card" id="cb-card" role="group" aria-label="Bingo card"></div>
     </section>
   </div>
 
@@ -206,7 +213,7 @@
     <ol>
       <li><strong>New Card</strong> deals a random 5×5 card. B is 1–15, I is 16–30, N is 31–45, G is 46–60, and O is 61–75. The middle square is free.</li>
       <li><strong>Call next</strong> draws a number. Tap a square to mark it, and tap again to unmark it.</li>
-      <li><strong>BINGO</strong> when a row, column, or diagonal is filled with called numbers. Then play again, adopt, or donate.</li>
+      <li><strong>BINGO</strong> when a row, column, or diagonal is filled with squares you marked after they were called. The free square counts. Then play again, adopt, or donate.</li>
     </ol>
   </section>
   <p class="cb-note">Cat's Meow Cat Rescue is a foster-based 501(c)(3) in Milwaukie and the Portland metro. This game is only for fun — it does not take applications or gifts. When you want the real thing: <a href="https://app.sparkie.io/application?t=5fab11fbb83c8e002ea3b873&amp;m=CAT_ADOPT" target="_blank" rel="noopener">apply to adopt</a>, see <a href="/#application">how to adopt</a>, <a href="https://app.sparkie.io/application?m=CAT_FOSTER&amp;t=5fab11fbb83c8e002ea3b873" target="_blank" rel="noopener">foster</a>, or <a href="/#help">donate</a>.</p>
